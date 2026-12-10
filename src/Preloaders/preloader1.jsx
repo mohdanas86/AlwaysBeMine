@@ -2,11 +2,18 @@ import { useEffect, useRef } from 'react';
 
 const HeartCanvas = () => {
   const canvasRef = useRef(null);
-  
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+
+    const sizeCanvas = () => {
+      const dpr = getDpr();
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+    };
+
+    sizeCanvas();
 
     const gl = canvas.getContext('webgl');
     if (!gl) {
@@ -16,7 +23,6 @@ const HeartCanvas = () => {
 
     let time = 0.0;
 
-    // Shader sources
     const vertexSource = `
       attribute vec2 position;
       void main() {
@@ -29,20 +35,18 @@ const HeartCanvas = () => {
 
       uniform float width;
       uniform float height;
-      vec2 resolution = vec2(width, height);
-
       uniform float time;
 
       #define POINT_COUNT 8
 
       vec2 points[POINT_COUNT];
-      const float speed = -0.5;
-      const float len = 0.25;
-      float intensity = 1.3;
-      float radius = 0.008;
+      const float speed = -0.45;
+      const float len = 0.27;
+      const float intensity = 1.35;
+      const float radius = 0.0085;
 
       // Signed distance to a quadratic bezier
-      float sdBezier(vec2 pos, vec2 A, vec2 B, vec2 C){    
+      float sdBezier(vec2 pos, vec2 A, vec2 B, vec2 C){
         vec2 a = B - A;
         vec2 b = A - 2.0*B + C;
         vec2 c = a * 2.0;
@@ -51,7 +55,7 @@ const HeartCanvas = () => {
         float kk = 1.0 / dot(b,b);
         float kx = kk * dot(a,b);
         float ky = kk * (2.0*dot(a,a)+dot(d,b)) / 3.0;
-        float kz = kk * dot(d,a);      
+        float kz = kk * dot(d,a);
 
         float res = 0.0;
         float p = ky - kx*kx;
@@ -59,64 +63,59 @@ const HeartCanvas = () => {
         float q = kx*(2.0*kx*kx - 3.0*ky) + kz;
         float h = q*q + 4.0*p3;
 
-        if(h >= 0.0){ 
+        if(h >= 0.0){
           h = sqrt(h);
           vec2 x = (vec2(h, -h) - q) / 2.0;
           vec2 uv = sign(x)*pow(abs(x), vec2(1.0/3.0));
           float t = uv.x + uv.y - kx;
-          t = clamp( t, 0.0, 1.0 );
+          t = clamp(t, 0.0, 1.0);
 
-          // 1 root
           vec2 qos = d + (c + b*t)*t;
           res = length(qos);
         } else {
           float z = sqrt(-p);
-          float v = acos( q/(p*z*2.0) ) / 3.0;
+          float v = acos(q/(p*z*2.0)) / 3.0;
           float m = cos(v);
           float n = sin(v)*1.732050808;
           vec3 t = vec3(m + m, -n - m, n - m) * z - kx;
-          t = clamp( t, 0.0, 1.0 );
+          t = clamp(t, 0.0, 1.0);
 
-          // 3 roots
           vec2 qos = d + (c + b*t.x)*t.x;
           float dis = dot(qos,qos);
-          
           res = dis;
 
           qos = d + (c + b*t.y)*t.y;
           dis = dot(qos,qos);
           res = min(res,dis);
-          
+
           qos = d + (c + b*t.z)*t.z;
           dis = dot(qos,qos);
           res = min(res,dis);
 
-          res = sqrt( res );
+          res = sqrt(res);
         }
         return res;
       }
 
-      // Heart position
       vec2 getHeartPosition(float t){
         return vec2(16.0 * sin(t) * sin(t) * sin(t),
                     -(13.0 * cos(t) - 5.0 * cos(2.0*t)
                     - 2.0 * cos(3.0*t) - cos(4.0*t)));
       }
 
-      // Glow effect
-      float getGlow(float dist, float radius, float intensity){
-        return pow(radius/dist, intensity);
+      float getGlow(float dist, float r, float inten){
+        return pow(r / max(dist, 0.0001), inten);
       }
 
       float getSegment(float t, vec2 pos, float offset, float scale){
         for(int i = 0; i < POINT_COUNT; i++){
-          points[i] = getHeartPosition(offset + float(i)*len + fract(speed * t) * 6.28);
+          points[i] = getHeartPosition(offset + float(i)*len + fract(speed * t) * 6.28318);
         }
-          
+
         vec2 c = (points[0] + points[1]) / 2.0;
         vec2 c_prev;
         float dist = 10000.0;
-          
+
         for(int i = 0; i < POINT_COUNT-1; i++){
           c_prev = c;
           c = (points[i] + points[i+1]) / 2.0;
@@ -126,45 +125,49 @@ const HeartCanvas = () => {
       }
 
       void main(){
-        vec2 uv = gl_FragCoord.xy/resolution.xy;
-        float widthHeightRatio = resolution.x/resolution.y;
-        vec2 centre = vec2(0.5, 0.5);
-        vec2 pos = centre - uv;
-        pos.y /= widthHeightRatio;
-        pos.y += 0.02;
-        float scale = 0.000015 * height;
+        vec2 resolution = vec2(width, height);
+        float minDim = min(resolution.x, resolution.y);
 
-        float t = time;
-          
-        // Get first segment
-        float dist = getSegment(t, pos, 0.0, scale);
+        // Aspect-safe centered coordinates so heart looks balanced on both mobile & desktop
+        vec2 pos = (0.5 * resolution - gl_FragCoord.xy) / minDim;
+        pos.y += 0.035;
+
+        // Subtle living heartbeat pulse
+        float beat = 1.0 + 0.045 * pow(0.5 + 0.5 * sin(time * 3.2), 3.0);
+        float scale = 0.0135 * beat;
+
+        // Deep velvet ruby-rose ambient backdrop matching main theme
+        float centerDist = length(pos);
+        vec3 bg = mix(vec3(0.24, 0.025, 0.11), vec3(0.09, 0.01, 0.045), smoothstep(0.0, 0.72, centerDist));
+
+        // First segment: Vibrant Ruby Pink (#FF1F6B)
+        float dist = getSegment(time, pos, 0.0, scale);
         float glow = getGlow(dist, radius, intensity);
 
-        vec3 col = vec3(0.0);
-        col += 10.0*vec3(smoothstep(0.003, 0.001, dist));
-        col += glow * vec3(1.0,0.05,0.3);
-        
-        // Get second segment
-        dist = getSegment(t, pos, 3.4, scale);
+        vec3 col = bg;
+        col += 3.5 * vec3(1.0, 0.88, 0.94) * smoothstep(0.0035, 0.0008, dist);
+        col += glow * vec3(1.0, 0.08, 0.38);
+
+        // Second segment: Luminous French Rose (#FF74B3)
+        dist = getSegment(time, pos, 3.14159, scale);
         glow = getGlow(dist, radius, intensity);
 
-        col += 10.0*vec3(smoothstep(0.003, 0.001, dist));
-        col += glow * vec3(0.1,0.4,1.0);
+        col += 3.5 * vec3(1.0, 0.92, 0.96) * smoothstep(0.0035, 0.0008, dist);
+        col += glow * vec3(1.0, 0.42, 0.72);
 
         col = 1.0 - exp(-col);
         col = pow(col, vec3(0.4545));
 
-        gl_FragColor = vec4(col,1.0);
+        gl_FragColor = vec4(col, 1.0);
       }
     `;
 
-    // Compile shaders and setup the WebGL program
     function compileShader(shaderSource, shaderType) {
       const shader = gl.createShader(shaderType);
       gl.shaderSource(shader, shaderSource);
       gl.compileShader(shader);
       if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-        console.error("Shader compile failed:", gl.getShaderInfoLog(shader));
+        console.error('Shader compile failed:', gl.getShaderInfoLog(shader));
         return null;
       }
       return shader;
@@ -191,7 +194,7 @@ const HeartCanvas = () => {
     gl.bindBuffer(gl.ARRAY_BUFFER, vertexDataBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, vertexData, gl.STATIC_DRAW);
 
-    const positionHandle = gl.getAttribLocation(program, "position");
+    const positionHandle = gl.getAttribLocation(program, 'position');
     gl.enableVertexAttribArray(positionHandle);
     gl.vertexAttribPointer(positionHandle, 2, gl.FLOAT, false, 8, 0);
 
@@ -199,16 +202,16 @@ const HeartCanvas = () => {
     const widthHandle = gl.getUniformLocation(program, 'width');
     const heightHandle = gl.getUniformLocation(program, 'height');
 
-    gl.uniform1f(widthHandle, window.innerWidth);
-    gl.uniform1f(heightHandle, window.innerHeight);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(widthHandle, canvas.width);
+    gl.uniform1f(heightHandle, canvas.height);
 
-    let lastFrame = Date.now();
+    let lastFrame = performance.now();
     let animationFrameId = null;
 
-    function draw() {
-      const thisFrame = Date.now();
-      time += (thisFrame - lastFrame) / 1000;
-      lastFrame = thisFrame;
+    function draw(now) {
+      time += (now - lastFrame) / 1000;
+      lastFrame = now;
 
       gl.uniform1f(timeHandle, time);
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -217,15 +220,13 @@ const HeartCanvas = () => {
       animationFrameId = requestAnimationFrame(draw);
     }
 
-    draw();
+    animationFrameId = requestAnimationFrame(draw);
 
-    // Handle resize
     const handleResize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+      sizeCanvas();
       gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform1f(widthHandle, window.innerWidth);
-      gl.uniform1f(heightHandle, window.innerHeight);
+      gl.uniform1f(widthHandle, canvas.width);
+      gl.uniform1f(heightHandle, canvas.height);
     };
 
     window.addEventListener('resize', handleResize);
@@ -243,14 +244,24 @@ const HeartCanvas = () => {
   }, []);
 
   return (
-    <div className="relative w-screen h-screen bg-black overflow-hidden">
+    <div
+      className="relative w-screen h-screen overflow-hidden"
+      style={{
+        background: 'radial-gradient(circle at 50% 45%, #4c0519 0%, #24040f 100%)',
+      }}
+    >
       <canvas ref={canvasRef} className="block w-full h-full" />
-      <p
-        className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 text-rose-200/90 text-lg md:text-2xl tracking-wide animate-pulse text-center px-4"
-        style={{ fontFamily: "Charm, serif" }}
-      >
-        Preparing something special for you... ❤️
-      </p>
+      <div className="pointer-events-none absolute bottom-10 inset-x-0 flex flex-col items-center gap-1.5 px-4 text-center">
+        <p
+          className="text-rose-100 text-xl sm:text-2xl md:text-3xl tracking-wide drop-shadow-[0_2px_10px_rgba(244,63,94,0.6)] animate-pulse"
+          style={{ fontFamily: 'Charm, serif' }}
+        >
+          Preparing something special for you... ❤️
+        </p>
+        <span className="text-xs sm:text-sm text-rose-200/70 tracking-wider">
+          Tap anywhere to continue
+        </span>
+      </div>
     </div>
   );
 };

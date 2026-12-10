@@ -21,6 +21,9 @@ import swalbg from "./assets/Lovingbg2_main.jpg";
 import loveu from "./assets/GifData/cutieSwal4.gif";
 
 // Yes GIFs
+import peachCatLift from "./assets/GifData/Peach Cat Peach GIF – Peach Cat Peach Goma – discover and share GIFs.gif";
+import catPlayfulHug from "./assets/GifData/download (3).gif";
+import catWavePair from "./assets/GifData/download.jpg";
 import yesgif0 from "./assets/GifData/Yes/lovecutie0.gif";
 import yesgif1 from "./assets/GifData/Yes/love2.gif";
 import yesgif2 from "./assets/GifData/Yes/love3.gif";
@@ -35,6 +38,8 @@ import yesgif10 from "./assets/GifData/Yes/lovecutie6.gif";
 import yesgif11 from "./assets/GifData/Yes/lovecutie4.gif";
 
 // No GIFs
+import catComfort from "./assets/GifData/download (2).gif";
+import catMissYou from "./assets/GifData/download (4).gif";
 import nogif0 from "./assets/GifData/No/breakRej0.gif";
 import nogif0_1 from "./assets/GifData/No/breakRej0_1.gif";
 import nogif1 from "./assets/GifData/No/breakRej1.gif";
@@ -60,6 +65,9 @@ import nomusic4 from "./assets/AudioTracks/Neutral_Base_IHateU.mp3";
 import nomusic5 from "./assets/AudioTracks/Reject1_TooGood.mp3";
 
 const YES_GIFS = [
+  peachCatLift,
+  catPlayfulHug,
+  catWavePair,
   yesgif0,
   yesgif1,
   yesgif2,
@@ -75,6 +83,8 @@ const YES_GIFS = [
 ];
 
 const NO_GIFS = [
+  catComfort,
+  catMissYou,
   nogif0,
   nogif0_1,
   nogif1,
@@ -191,8 +201,9 @@ export default function App() {
   const isMutedRef = useRef(false);
   const shakeTimerRef = useRef(null);
 
-  // Responsive font size that scales playfully without overflowing mobile screens
-  const yesButtonFontSize = `min(${18 + noCount * 8}px, 14vw, 84px)`;
+  // Responsive size and proportional padding so Yes grows smoothly without squishing or jumping
+  const yesButtonFontSize = `min(${18 + noCount * 5}px, 11vw, 64px)`;
+  const yesButtonPadding = `min(${11 + noCount * 1.4}px, 3vw, 24px) min(${28 + noCount * 3}px, 7vw, 56px)`;
 
   // Smooth preloader fade out while Spline loads underneath
   useEffect(() => {
@@ -398,8 +409,8 @@ export default function App() {
 
   const currentGifSrc = accepted
     ? YES_GIFS[currentGifIndex]
-    : noCount >= 4
-    ? NO_GIFS[(noCount - 4) % NO_GIFS.length]
+    : noCount >= 1
+    ? NO_GIFS[(noCount - 1) % NO_GIFS.length]
     : Lovegif;
 
   const noButtonText = NO_PHRASES[Math.min(noCount, NO_PHRASES.length - 1)];
@@ -538,7 +549,7 @@ export default function App() {
               alt="Happy Valentine celebration"
             />
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-pink-700 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]"
+              className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-rose-950 drop-shadow-[0_2px_12px_rgba(255,224,238,0.9)]"
               style={{ fontFamily: "Charm, serif" }}
             >
               I Love You !!!
@@ -571,13 +582,20 @@ export default function App() {
               Will you be my Valentine?
             </h1>
 
-            <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-5 w-full px-2">
+            <div
+              className={`flex items-center justify-center gap-4 sm:gap-5 w-full px-2 ${
+                noCount >= 4 ? "flex-col" : "flex-col sm:flex-row"
+              }`}
+            >
               <button
                 onMouseEnter={() => spawnFloatingGifs(heartGif, "heart")}
                 onMouseLeave={handleMouseLeave}
                 onClick={handleYesClick}
-                className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-bold py-2.5 px-6 rounded-xl shadow-lg hover:shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all duration-300 ease-out leading-tight max-w-[90vw]"
-                style={{ fontSize: yesButtonFontSize }}
+                className="inline-flex items-center justify-center whitespace-nowrap bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold tracking-wide rounded-full border border-rose-200/60 shadow-[0_10px_25px_-5px_rgba(190,18,60,0.55)] hover:shadow-[0_14px_30px_-5px_rgba(190,18,60,0.7)] hover:scale-105 active:scale-95 transition-all duration-300 ease-out leading-none max-w-[90vw]"
+                style={{
+                  fontSize: yesButtonFontSize,
+                  padding: yesButtonPadding,
+                }}
               >
                 Yes
               </button>
@@ -585,7 +603,7 @@ export default function App() {
                 onMouseEnter={() => spawnFloatingGifs(sadGif, "sad")}
                 onMouseLeave={handleMouseLeave}
                 onClick={handleNoClick}
-                className={`bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 rounded-xl text-white font-bold py-2.5 px-5 text-base sm:text-lg shadow-lg hover:shadow-rose-500/30 active:scale-95 transition-all duration-200 max-w-[90vw] break-words ${
+                className={`inline-flex items-center justify-center bg-white/80 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md py-2.5 px-6 text-base sm:text-lg shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-200 max-w-[90vw] break-words ${
                   shakeNo ? "animate-shake" : ""
                 }`}
               >
