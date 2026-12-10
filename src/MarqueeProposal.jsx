@@ -1,19 +1,18 @@
 import { useState } from "react";
 
 const SENTENCES = [
-  "You light up my world like no one else.",
-  "Every moment with you feels like magic.",
-  "My world begins and ends with you in it.",
-  "You're the reason my heart beats faster.",
-  "Life feels complete when you're around.",
-  "I can't imagine my future without you.",
-  "You're my sunshine on the darkest days.",
-  "With you, every day is a blessing.",
-  "You’re the missing piece that completes my heart.",
-  "You make even ordinary moments feel extraordinary.",
-  "You make my world brighter and happier.",
-  "You're the dream I never want to wake up from.",
-  "Will you be the love of my life forever?",
+  "I was honestly nervous to say this, but I’m so glad I did.",
+  "Thank you for giving me a chance to know you.",
+  "Out of everyone, I really hoped you’d choose me.",
+  "I can’t wait for our first real conversations and shared laughs.",
+  "I promise to listen, care, and always respect your heart.",
+  "Every great story starts with a simple ‘hi’ — and this is ours.",
+  "You have the warmest, most genuine vibe I’ve ever felt.",
+  "Just talking to you already feels like my favorite part of the day.",
+  "I’m genuinely excited to learn all the little things you love.",
+  "No rush, no pressure — just honest feelings from the start.",
+  "You just turned a quiet wish into a memory I’ll never forget.",
+  "Here’s to new beginnings and making you smile every day. ✨",
 ];
 
 const MarqueeProposal = () => {

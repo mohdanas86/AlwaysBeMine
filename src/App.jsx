@@ -113,31 +113,31 @@ const NO_MUSIC = [
 ];
 
 const NO_PHRASES = [
-  "No",
+  "Not yet",
   "Are you sure?",
-  "Really sure?",
-  "Think again!",
-  "Last chance!",
-  "Surely not?",
-  "You might regret this!",
-  "Give it another thought!",
-  "Are you absolutely certain?",
-  "This could be a mistake!",
-  "U Have a heart! 💕",
-  "Don't be so cold!",
-  "Wouldn't you reconsider?",
-  "Is that your final answer?",
-  "You're breaking my heart ;(",
-  "But... why? 😢",
-  "Please, pretty please? 💖",
-  "I can't take this! 😫",
-  "Are you sure you want to do this to me? 😢",
-  "You're gonna hurt my feelings! 😥",
-  "I need you to reconsider, like now! 😓",
-  "I believe in you, don't disappoint me! 💔",
-  "My heart says yes, what about yours? ❤️",
-  "Don't leave me hanging! 😬",
-  "Plsss? :( You're breaking my heart 💔",
+  "Even for just one chat?",
+  "Give me one chance? ✨",
+  "Just getting to know me?",
+  "I promise I’m worth talking to 😊",
+  "Think about it once more! 💭",
+  "What if we actually click? ✨",
+  "Still shy? That’s kinda cute 💕",
+  "You haven’t heard my worst joke yet 😅",
+  "One chance won’t hurt, I promise!",
+  "Wait… really no? 🥺",
+  "Even a tiny maybe?",
+  "My courage took all day for this! 😅",
+  "Pretty please, give us a shot? 🌸",
+  "I’ll always be honest & respectful ✨",
+  "What if I bring your favorite snack? 🍫",
+  "Still thinking? Take your time 💕",
+  "My heart’s kinda rooting for us ❤️",
+  "Don’t leave me hanging like that! 😬",
+  "Just tap Yes and see what happens ✨",
+  "I’m smiling just waiting on you 🥰",
+  "One little Yes starts something sweet 💖",
+  "I really hope you’ll pick me 🌟",
+  "Okay, final plea… choose me? 🥺💕",
 ];
 
 const CELEBRATION_HEARTS = Array.from({ length: 16 }, (_, i) => ({
@@ -274,7 +274,7 @@ export default function App() {
     if (noCount === 25 && !accepted) {
       Swal.fire({
         title:
-          "My love for you is endless, like the stars in the sky—shining for you every night, even if you don’t always notice. 🌟 I’ll wait patiently, proving every day that you’re my everything. ❤️ Please press ‘Yes’ and let’s make this a forever story. 🥰✨<br/>'True love never gives up; it grows stronger with time.'",
+          "I know we’re just starting to talk, and I truly respect whatever you feel. 🌸 I just didn’t want to keep wondering ‘what if’ without telling you how genuine my intentions are. Whenever you’re ready to give me a chance, I’m right here. ✨",
         width: "min(92vw, 760px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -295,12 +295,12 @@ export default function App() {
     if (accepted && !yesPopupShown) {
       Swal.fire({
         title:
-          "I love you so much!! ❤️ You are my everything, my joy, my forever. Every moment with you is a memory I’ll cherish forever, and my heart beats only for you.<br/>Will you be the love of my life forever?",
+          "You just made my whole day!! 💖 Thank you for choosing me and giving us a chance. I can’t wait to talk, laugh, and get to know the real you!",
         width: "min(92vw, 740px)",
         padding: "1.75em",
         color: "#9f1239",
         confirmButtonColor: "#ec4899",
-        confirmButtonText: "Forever & Always 💖",
+        confirmButtonText: "Let’s start our story ✨",
         background: `#fff url(${swalbg})`,
         backdrop: `
           rgba(190, 24, 93, 0.38)
@@ -359,12 +359,12 @@ export default function App() {
       setTeasePopupShown(true);
       Swal.fire({
         title:
-          "I love you sooo Much!!!❤️, You’ve stolen my heart completely!!! 🥰💖 But itni pyaari ladki aur itni jaldi haan? Thoda aur nakhre karke mujhe tarpaao na! 🥰✨",
+          "Wait—you really clicked Yes that fast?! 🥰✨ My heart is racing right now! I was so nervous to finally talk to you… tap Yes one more time so I know I’m not dreaming! 💕",
         width: "min(92vw, 680px)",
         padding: "1.75em",
         color: "#9f1239",
         confirmButtonColor: "#ec4899",
-        confirmButtonText: "Hehe, okay 💕",
+        confirmButtonText: "Okay, tapping again 😊",
         background: `#fff url(${swalbg})`,
         backdrop: `
           rgba(236, 72, 153, 0.25)
@@ -552,13 +552,13 @@ export default function App() {
               className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-rose-950 drop-shadow-[0_2px_12px_rgba(255,224,238,0.9)]"
               style={{ fontFamily: "Charm, serif" }}
             >
-              I Love You !!!
+              You Chose Me!! 💖
             </h1>
             <p
-              className="text-3xl sm:text-4xl md:text-5xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]"
+              className="text-2xl sm:text-3xl md:text-4xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] px-2"
               style={{ fontFamily: "Beau Rivage, serif" }}
             >
-              You’re the love of my life.
+              Thank you for giving me a chance — I promise to make you smile.
             </p>
             <WordMarquee />
           </div>
@@ -567,20 +567,23 @@ export default function App() {
             {noCount > 0 && (
               <span className="mb-3 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm">
                 {noCount === 1
-                  ? "1st hesitation 💔"
-                  : `${noCount} hesitations — my heart is waiting 💕`}
+                  ? "Taking a second to think ✨"
+                  : `${noCount} tries — still hoping you’ll choose me 💕`}
               </span>
             )}
 
             <img
               className="h-44 sm:h-52 md:h-[230px] w-auto max-w-[85vw] object-contain"
               src={currentGifSrc}
-              alt="Valentine animation"
+              alt="Cute cat animation"
             />
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl my-5 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
-              Will you be my Valentine?
+            <h1 className="text-3xl sm:text-5xl md:text-6xl mt-5 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
+              Would you choose me &amp; give us a chance?
             </h1>
+            <p className="text-sm sm:text-lg mb-5 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
+              I know we’ve just started talking, but talking to you already means so much to me ✨
+            </p>
 
             <div
               className={`flex items-center justify-center gap-4 sm:gap-5 w-full px-2 ${
@@ -597,7 +600,7 @@ export default function App() {
                   padding: yesButtonPadding,
                 }}
               >
-                Yes
+                Yes 💕
               </button>
               <button
                 onMouseEnter={() => spawnFloatingGifs(sadGif, "sad")}

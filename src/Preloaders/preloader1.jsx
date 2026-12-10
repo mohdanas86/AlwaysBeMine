@@ -256,7 +256,7 @@ const HeartCanvas = () => {
           className="text-rose-100 text-xl sm:text-2xl md:text-3xl tracking-wide drop-shadow-[0_2px_10px_rgba(244,63,94,0.6)] animate-pulse"
           style={{ fontFamily: 'Charm, serif' }}
         >
-          Preparing something special for you... ❤️
+          I’ve been meaning to tell you something... ✨
         </p>
         <span className="text-xs sm:text-sm text-rose-200/70 tracking-wider">
           Tap anywhere to continue
