@@ -21,7 +21,7 @@
 }
 
 body {
-  background-color: #fff1f2;
+  background: linear-gradient(135deg, #ffe4f0 0%, #ffb3d9 45%, #ff85c1 100%);
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -101,4 +101,51 @@ body {
 
 .animate-heart-rise {
   animation: heartRise var(--rise-duration, 6s) linear infinite;
+}
+
+@keyframes auraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(30px, -24px, 0) scale(1.08);
+  }
+  66% {
+    transform: translate3d(-24px, 20px, 0) scale(0.95);
+  }
+}
+
+@keyframes auraDriftReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(-28px, 22px, 0) scale(0.94);
+  }
+  66% {
+    transform: translate3d(26px, -18px, 0) scale(1.07);
+  }
+}
+
+.animate-aura {
+  animation: auraDrift 14s ease-in-out infinite;
+}
+
+.animate-aura-reverse {
+  animation: auraDriftReverse 17s ease-in-out infinite;
+}
+
+@keyframes ambientFloat {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateY(-18px) scale(1.1);
+    opacity: 0.55;
+  }
+}
+
+.animate-ambient {
+  animation: ambientFloat var(--float-duration, 6s) ease-in-out infinite;
 }

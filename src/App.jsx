@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import Spline from "@splinetool/react-spline";
 import Swal from "sweetalert2";
 import {
   BsVolumeUpFill,
@@ -136,9 +135,18 @@ const CELEBRATION_HEARTS = Array.from({ length: 16 }, (_, i) => ({
   left: `${(i * 6.2 + (i % 3) * 2) % 96 + 2}%`,
   duration: `${4.5 + (i % 5) * 1.1}s`,
   delay: `${(i % 6) * 0.65}s`,
-  size: `${18 + (i % 4) * 7}px`,
-  symbol: i % 3 === 0 ? "💖" : i % 2 === 0 ? "❤️" : "✨",
+  size: `${24 + (i % 4) * 6}px`,
+  symbol: i % 4 === 0 ? "💖" : i % 3 === 0 ? "🤍" : i % 2 === 0 ? "❤️" : "✨",
 }));
+
+const AMBIENT_SPARKLES = [
+  { id: 0, top: "14%", left: "18%", symbol: "❤️", size: "26px", duration: "6s", delay: "0s" },
+  { id: 1, top: "20%", left: "82%", symbol: "✨", size: "28px", duration: "5.2s", delay: "0.8s" },
+  { id: 2, top: "74%", left: "12%", symbol: "🤍", size: "26px", duration: "6.8s", delay: "1.4s" },
+  { id: 3, top: "78%", left: "84%", symbol: "💖", size: "28px", duration: "5.8s", delay: "0.5s" },
+  { id: 4, top: "46%", left: "8%", symbol: "✨", size: "24px", duration: "7s", delay: "1.9s" },
+  { id: 5, top: "42%", left: "90%", symbol: "💘", size: "26px", duration: "6.4s", delay: "1.1s" },
+];
 
 const generateRandomPositionWithSpacing = (existingPositions) => {
   const minDistance = 15;
@@ -258,11 +266,11 @@ export default function App() {
           "My love for you is endless, like the stars in the sky—shining for you every night, even if you don’t always notice. 🌟 I’ll wait patiently, proving every day that you’re my everything. ❤️ Please press ‘Yes’ and let’s make this a forever story. 🥰✨<br/>'True love never gives up; it grows stronger with time.'",
         width: "min(92vw, 760px)",
         padding: "1.75em",
-        color: "#716add",
-        confirmButtonColor: "#e11d48",
+        color: "#9f1239",
+        confirmButtonColor: "#ec4899",
         background: `#fff url(${swalbg})`,
         backdrop: `
-          rgba(0, 104, 123, 0.7)
+          rgba(190, 24, 93, 0.35)
           url(${nogif1})
           right
           no-repeat
@@ -279,12 +287,12 @@ export default function App() {
           "I love you so much!! ❤️ You are my everything, my joy, my forever. Every moment with you is a memory I’ll cherish forever, and my heart beats only for you.<br/>Will you be the love of my life forever?",
         width: "min(92vw, 740px)",
         padding: "1.75em",
-        color: "#716add",
-        confirmButtonColor: "#e11d48",
+        color: "#9f1239",
+        confirmButtonColor: "#ec4899",
         confirmButtonText: "Forever & Always 💖",
         background: `#fff url(${swalbg})`,
         backdrop: `
-          rgba(0,0,123,0.7)
+          rgba(190, 24, 93, 0.38)
           url(${purposerose})
           right
           no-repeat
@@ -343,12 +351,12 @@ export default function App() {
           "I love you sooo Much!!!❤️, You’ve stolen my heart completely!!! 🥰💖 But itni pyaari ladki aur itni jaldi haan? Thoda aur nakhre karke mujhe tarpaao na! 🥰✨",
         width: "min(92vw, 680px)",
         padding: "1.75em",
-        color: "#716add",
-        confirmButtonColor: "#e11d48",
+        color: "#9f1239",
+        confirmButtonColor: "#ec4899",
         confirmButtonText: "Hehe, okay 💕",
         background: `#fff url(${swalbg})`,
         backdrop: `
-          rgba(0,0,123,0.2)
+          rgba(236, 72, 153, 0.25)
           url(${loveu})
           right
           no-repeat
@@ -413,12 +421,72 @@ export default function App() {
         </div>
       )}
 
-      <div className="fixed inset-0 w-screen h-screen -z-10">
-        <Spline scene="https://prod.spline.design/oSxVDduGPlsuUIvT/scene.splinecode" />
+      {/* Dreamy Hot Pink, French Rose & Ruby Pink Animated Mesh Background */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 w-screen h-screen -z-10 overflow-hidden pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(135deg, #ffe4f0 0%, #ffc4df 34%, #ff93c3 68%, #f64a8a 100%)",
+        }}
+      >
+        <div
+          className="animate-aura absolute -top-28 -left-24 w-[65vw] h-[65vw] max-w-[620px] max-h-[620px] rounded-full blur-3xl opacity-45"
+          style={{
+            background: "radial-gradient(circle, #ff2e93 0%, rgba(255,46,147,0) 70%)",
+          }}
+        />
+        <div
+          className="animate-aura-reverse absolute -top-20 -right-24 w-[60vw] h-[60vw] max-w-[560px] max-h-[560px] rounded-full blur-3xl opacity-45"
+          style={{
+            background: "radial-gradient(circle, #f64a8a 0%, rgba(246,74,138,0) 70%)",
+          }}
+        />
+        <div
+          className="animate-aura-reverse absolute -bottom-32 -left-20 w-[60vw] h-[60vw] max-w-[580px] max-h-[580px] rounded-full blur-3xl opacity-45"
+          style={{
+            background: "radial-gradient(circle, #e0115f 0%, rgba(224,17,95,0) 70%)",
+          }}
+        />
+        <div
+          className="animate-aura absolute -bottom-28 -right-20 w-[68vw] h-[68vw] max-w-[640px] max-h-[640px] rounded-full blur-3xl opacity-50"
+          style={{
+            background: "radial-gradient(circle, #ec4899 0%, rgba(236,72,153,0) 70%)",
+          }}
+        />
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[75vw] h-[75vw] max-w-[680px] max-h-[680px] rounded-full blur-3xl opacity-50"
+          style={{
+            background: "radial-gradient(circle, #fff0f6 0%, rgba(255,240,246,0) 70%)",
+          }}
+        />
+        <svg className="absolute inset-0 w-full h-full opacity-[0.03] mix-blend-overlay">
+          <filter id="bgGrain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#bgGrain)" />
+        </svg>
+        {AMBIENT_SPARKLES.map((item) => (
+          <span
+            key={item.id}
+            className="animate-ambient absolute select-none"
+            style={{
+              top: item.top,
+              left: item.left,
+              fontSize: item.size,
+              filter:
+                "drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.35))",
+              animationDelay: item.delay,
+              "--float-duration": item.duration,
+            }}
+          >
+            {item.symbol}
+          </span>
+        ))}
       </div>
 
       {accepted && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-20">
           {CELEBRATION_HEARTS.map((heart) => (
             <span
               key={heart.id}
@@ -426,6 +494,8 @@ export default function App() {
               style={{
                 left: heart.left,
                 fontSize: heart.size,
+                filter:
+                  "drop-shadow(0 0 8px rgba(255, 255, 255, 0.85)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.35))",
                 animationDelay: heart.delay,
                 "--rise-duration": heart.duration,
               }}
@@ -468,13 +538,13 @@ export default function App() {
               alt="Happy Valentine celebration"
             />
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-rose-700 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
+              className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-pink-700 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]"
               style={{ fontFamily: "Charm, serif" }}
             >
               I Love You !!!
             </h1>
             <p
-              className="text-3xl sm:text-4xl md:text-5xl font-medium text-zinc-900 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
+              className="text-3xl sm:text-4xl md:text-5xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]"
               style={{ fontFamily: "Beau Rivage, serif" }}
             >
               You’re the love of my life.
@@ -497,7 +567,7 @@ export default function App() {
               alt="Valentine animation"
             />
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl my-5 px-2 text-center text-zinc-900 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]">
+            <h1 className="text-3xl sm:text-5xl md:text-6xl my-5 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
               Will you be my Valentine?
             </h1>
 
