@@ -12,6 +12,7 @@ import {
 import Preloader from "./Preloaders/preloader1.jsx";
 import MouseStealing from "./MouseStealer.jsx";
 import lovesvg from "./assets/All You Need Is Love SVG Cut File.svg";
+import loveInTheAirSvg from "./assets/Love In The Air SVG Cut File.svg";
 import Lovegif from "./assets/GifData/main_temp.gif";
 import heartGif from "./assets/GifData/happy.gif";
 import sadGif from "./assets/GifData/sad.gif";
@@ -141,12 +142,12 @@ const CELEBRATION_HEARTS = Array.from({ length: 16 }, (_, i) => ({
 
 const generateRandomPositionWithSpacing = (existingPositions) => {
   const minDistance = 15;
-  let position = { top: "50vh", left: "50vw" };
+  let position = { top: "50%", left: "50%" };
 
   for (let attempt = 0; attempt < 30; attempt++) {
     const candidate = {
-      top: `${Math.random() * 84 + 4}vh`,
-      left: `${Math.random() * 86 + 4}vw`,
+      top: `${Math.random() * 70 + 10}%`,
+      left: `${Math.random() * 76 + 6}%`,
     };
 
     const tooClose = existingPositions.some((p) => {
@@ -182,7 +183,8 @@ export default function App() {
   const isMutedRef = useRef(false);
   const shakeTimerRef = useRef(null);
 
-  const yesFontSize = Math.min(noCount * 10 + 18, 96);
+  // Responsive font size that scales playfully without overflowing mobile screens
+  const yesButtonFontSize = `min(${18 + noCount * 8}px, 14vw, 84px)`;
 
   // Smooth preloader fade out while Spline loads underneath
   useEffect(() => {
@@ -436,90 +438,90 @@ export default function App() {
 
       {noCount > 16 && noCount < 25 && !accepted && <MouseStealing />}
 
-      <main className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 py-8 selection:bg-rose-600 selection:text-white text-zinc-900">
+      <img
+        src={accepted ? loveInTheAirSvg : lovesvg}
+        className="fixed animate-pulse top-4 left-4 sm:top-8 sm:left-10 w-24 sm:w-32 md:w-40 pointer-events-none select-none z-10 opacity-95"
+        alt={accepted ? "Love Is In The Air" : "All You Need Is Love"}
+      />
+
+      {!accepted && floatingGifs.length > 0 && (
+        <div className="fixed inset-4 pointer-events-none overflow-hidden z-20">
+          {floatingGifs.map((gif) => (
+            <img
+              key={gif.id}
+              src={gif.src}
+              alt=""
+              aria-hidden="true"
+              className="absolute w-10 h-10 sm:w-12 sm:h-12 animate-bounce pointer-events-none select-none"
+              style={gif.style}
+            />
+          ))}
+        </div>
+      )}
+
+      <main className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 pt-20 pb-20 sm:py-10 selection:bg-rose-600 selection:text-white text-zinc-900">
         {accepted ? (
-          <div className="animate-fade-in-up flex flex-col items-center text-center">
-            <div className="bg-white/40 backdrop-blur-md border-2 border-white/70 shadow-2xl rounded-3xl px-6 py-7 md:px-12 md:py-9 flex flex-col items-center max-w-2xl">
-              <img
-                className="h-48 md:h-[230px] rounded-2xl shadow-lg object-cover border-2 border-white/80"
-                src={currentGifSrc}
-                alt="Happy Valentine celebration"
-              />
-              <h1
-                className="text-4xl md:text-6xl font-bold mt-4 mb-2 text-rose-700 drop-shadow-sm"
-                style={{ fontFamily: "Charm, serif" }}
-              >
-                I Love You !!!
-              </h1>
-              <p
-                className="text-3xl md:text-4xl font-medium text-zinc-900"
-                style={{ fontFamily: "Beau Rivage, serif" }}
-              >
-                You’re the love of my life.
-              </p>
-            </div>
+          <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
+            <img
+              className="h-44 sm:h-52 md:h-[230px] w-auto max-w-[85vw] object-contain"
+              src={currentGifSrc}
+              alt="Happy Valentine celebration"
+            />
+            <h1
+              className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-rose-700 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
+              style={{ fontFamily: "Charm, serif" }}
+            >
+              I Love You !!!
+            </h1>
+            <p
+              className="text-3xl sm:text-4xl md:text-5xl font-medium text-zinc-900 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
+              style={{ fontFamily: "Beau Rivage, serif" }}
+            >
+              You’re the love of my life.
+            </p>
             <WordMarquee />
           </div>
         ) : (
-          <div className="animate-fade-in-up flex flex-col items-center text-center w-full max-w-2xl">
+          <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
+            {noCount > 0 && (
+              <span className="mb-3 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm">
+                {noCount === 1
+                  ? "1st hesitation 💔"
+                  : `${noCount} hesitations — my heart is waiting 💕`}
+              </span>
+            )}
+
             <img
-              src={lovesvg}
-              className="fixed animate-pulse top-6 md:top-10 left-4 md:left-12 w-24 md:w-36 pointer-events-none select-none z-0"
-              alt="All You Need Is Love"
+              className="h-44 sm:h-52 md:h-[230px] w-auto max-w-[85vw] object-contain"
+              src={currentGifSrc}
+              alt="Valentine animation"
             />
 
-            <div className="bg-white/35 backdrop-blur-md border-2 border-white/65 shadow-2xl rounded-3xl px-5 py-7 md:px-10 md:py-9 flex flex-col items-center w-full">
-              {noCount > 0 && (
-                <span className="mb-3 px-3 py-1 rounded-full text-xs md:text-sm bg-rose-100/85 text-rose-700 border border-rose-300 shadow-sm">
-                  {noCount === 1
-                    ? "1st hesitation 💔"
-                    : `${noCount} hesitations — my heart is waiting 💕`}
-                </span>
-              )}
+            <h1 className="text-3xl sm:text-5xl md:text-6xl my-5 px-2 text-center text-zinc-900 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]">
+              Will you be my Valentine?
+            </h1>
 
-              <img
-                className="h-48 md:h-[230px] rounded-2xl shadow-md object-cover border-2 border-white/80"
-                src={currentGifSrc}
-                alt="Valentine animation"
-              />
-
-              <h1 className="text-3xl sm:text-4xl md:text-5xl my-5 text-center text-zinc-900 drop-shadow-sm">
-                Will you be my Valentine?
-              </h1>
-
-              <div className="flex flex-wrap justify-center gap-4 items-center w-full">
-                <button
-                  onMouseEnter={() => spawnFloatingGifs(heartGif, "heart")}
-                  onMouseLeave={handleMouseLeave}
-                  onClick={handleYesClick}
-                  className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-bold py-2.5 px-6 rounded-xl shadow-lg hover:shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all duration-300 ease-out leading-tight"
-                  style={{ fontSize: `${yesFontSize}px` }}
-                >
-                  Yes
-                </button>
-                <button
-                  onMouseEnter={() => spawnFloatingGifs(sadGif, "sad")}
-                  onMouseLeave={handleMouseLeave}
-                  onClick={handleNoClick}
-                  className={`bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 rounded-xl text-white font-bold py-2.5 px-5 shadow-lg hover:shadow-rose-500/30 active:scale-95 transition-all duration-200 ${
-                    shakeNo ? "animate-shake" : ""
-                  }`}
-                >
-                  {noButtonText}
-                </button>
-              </div>
+            <div className="flex flex-wrap justify-center items-center gap-3 sm:gap-5 w-full px-2">
+              <button
+                onMouseEnter={() => spawnFloatingGifs(heartGif, "heart")}
+                onMouseLeave={handleMouseLeave}
+                onClick={handleYesClick}
+                className="bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-600 hover:to-green-600 text-white font-bold py-2.5 px-6 rounded-xl shadow-lg hover:shadow-emerald-500/30 hover:scale-105 active:scale-95 transition-all duration-300 ease-out leading-tight max-w-[90vw]"
+                style={{ fontSize: yesButtonFontSize }}
+              >
+                Yes
+              </button>
+              <button
+                onMouseEnter={() => spawnFloatingGifs(sadGif, "sad")}
+                onMouseLeave={handleMouseLeave}
+                onClick={handleNoClick}
+                className={`bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 rounded-xl text-white font-bold py-2.5 px-5 text-base sm:text-lg shadow-lg hover:shadow-rose-500/30 active:scale-95 transition-all duration-200 max-w-[90vw] break-words ${
+                  shakeNo ? "animate-shake" : ""
+                }`}
+              >
+                {noButtonText}
+              </button>
             </div>
-
-            {floatingGifs.map((gif) => (
-              <img
-                key={gif.id}
-                src={gif.src}
-                alt=""
-                aria-hidden="true"
-                className="fixed w-12 h-12 animate-bounce pointer-events-none select-none z-20"
-                style={gif.style}
-              />
-            ))}
           </div>
         )}
 

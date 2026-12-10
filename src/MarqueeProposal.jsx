@@ -24,7 +24,7 @@ const MarqueeProposal = () => {
   };
 
   return (
-    <div className="w-[92vw] sm:w-[80vw] md:w-[600px] h-16 md:h-[72px] mt-5 rounded-full overflow-hidden relative bg-white/45 backdrop-blur-md border-2 border-white/80 shadow-xl flex items-center">
+    <div className="w-[92vw] sm:w-[80vw] md:w-[600px] h-14 sm:h-16 md:h-[72px] mt-6 rounded-full overflow-hidden relative bg-white/45 backdrop-blur-md border-2 border-white/80 shadow-xl flex items-center">
       <div
         key={currentIndex}
         onAnimationIteration={handleCycle}
@@ -34,7 +34,7 @@ const MarqueeProposal = () => {
         }}
       >
         <span
-          className="text-2xl md:text-3xl font-bold text-rose-950 drop-shadow-sm pr-8"
+          className="text-xl sm:text-2xl md:text-3xl font-bold text-rose-950 drop-shadow-sm pr-8"
           style={{ fontFamily: "Charm, serif" }}
         >
           {SENTENCES[currentIndex]}
