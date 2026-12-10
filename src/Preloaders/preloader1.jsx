@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 const HeartCanvas = () => {
   const canvasRef = useRef(null);
@@ -172,6 +172,7 @@ const HeartCanvas = () => {
 
     const vertexShader = compileShader(vertexSource, gl.VERTEX_SHADER);
     const fragmentShader = compileShader(fragmentSource, gl.FRAGMENT_SHADER);
+    if (!vertexShader || !fragmentShader) return;
 
     const program = gl.createProgram();
     gl.attachShader(program, vertexShader);
@@ -197,11 +198,13 @@ const HeartCanvas = () => {
     const timeHandle = gl.getUniformLocation(program, 'time');
     const widthHandle = gl.getUniformLocation(program, 'width');
     const heightHandle = gl.getUniformLocation(program, 'height');
-    
+
     gl.uniform1f(widthHandle, window.innerWidth);
     gl.uniform1f(heightHandle, window.innerHeight);
 
     let lastFrame = Date.now();
+    let animationFrameId = null;
+
     function draw() {
       const thisFrame = Date.now();
       time += (thisFrame - lastFrame) / 1000;
@@ -211,7 +214,7 @@ const HeartCanvas = () => {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      requestAnimationFrame(draw);
+      animationFrameId = requestAnimationFrame(draw);
     }
 
     draw();
@@ -229,10 +232,27 @@ const HeartCanvas = () => {
 
     return () => {
       window.removeEventListener('resize', handleResize);
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+      }
+      gl.deleteBuffer(vertexDataBuffer);
+      gl.deleteProgram(program);
+      gl.deleteShader(vertexShader);
+      gl.deleteShader(fragmentShader);
     };
   }, []);
 
-  return <canvas ref={canvasRef} />;
+  return (
+    <div className="relative w-screen h-screen bg-black overflow-hidden">
+      <canvas ref={canvasRef} className="block w-full h-full" />
+      <p
+        className="pointer-events-none absolute bottom-10 left-1/2 -translate-x-1/2 text-rose-200/90 text-lg md:text-2xl tracking-wide animate-pulse text-center px-4"
+        style={{ fontFamily: "Charm, serif" }}
+      >
+        Preparing something special for you... ❤️
+      </p>
+    </div>
+  );
 };
 
 export default HeartCanvas;

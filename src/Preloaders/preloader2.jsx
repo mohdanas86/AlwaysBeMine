@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 
 const HeartCanvas = () => {
   useEffect(() => {
@@ -77,6 +77,8 @@ const HeartCanvas = () => {
       const config = { traceK: 0.4, timeDelta: 0.6 };
       let time = 0;
 
+      let animationFrameId = null;
+
       const loop = () => {
         const n = -Math.cos(time);
         pulse((1 + n) * 0.5, (1 + n) * 0.5);
@@ -118,13 +120,23 @@ const HeartCanvas = () => {
           particle.trace.forEach((t) => ctx.fillRect(t.x, t.y, 1, 1));
         });
 
-        window.requestAnimationFrame(loop);
+        animationFrameId = window.requestAnimationFrame(loop);
       };
 
       loop();
+
+      return () => {
+        window.removeEventListener('resize', resizeCanvas);
+        if (animationFrameId !== null) {
+          window.cancelAnimationFrame(animationFrameId);
+        }
+      };
     };
 
-    init();
+    const cleanup = init();
+    return () => {
+      if (typeof cleanup === 'function') cleanup();
+    };
   }, []);
 
   return (

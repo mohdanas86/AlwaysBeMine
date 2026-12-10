@@ -1,13 +1,15 @@
 @import url("https://fonts.googleapis.com/css2?family=Protest+Riot&display=swap");
-@import url('https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Charm:wght@400;700&family=Elsie:wght@400;900&family=Great+Vibes&family=MonteCarlo&family=Parisienne&family=Prata&family=Quintessential&family=Square+Peg&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Charm:wght@400;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
+
 :root {
   font-family: "Protest Riot", system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -17,12 +19,11 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
 body {
-  /* background: url("./assets/bg1.webp"); */
-  background-position: center;
-  background-size: cover;
-  background-attachment: fixed;
-  overflow: hidden;
+  background-color: #fff1f2;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .animate-bounce {
@@ -42,4 +43,62 @@ body {
     transform: translateY(0);
     opacity: 1;
   }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes gentleShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px) rotate(-2deg);
+  }
+  40% {
+    transform: translateX(6px) rotate(2deg);
+  }
+  60% {
+    transform: translateX(-4px) rotate(-1deg);
+  }
+  80% {
+    transform: translateX(4px) rotate(1deg);
+  }
+}
+
+.animate-shake {
+  animation: gentleShake 0.38s ease-in-out;
+}
+
+@keyframes heartRise {
+  0% {
+    transform: translateY(0) scale(0.8) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-105vh) scale(1.25) rotate(20deg);
+    opacity: 0;
+  }
+}
+
+.animate-heart-rise {
+  animation: heartRise var(--rise-duration, 6s) linear infinite;
 }
