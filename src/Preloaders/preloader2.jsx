@@ -14,8 +14,6 @@ const HeartCanvas = () => {
 
       ctx.fillStyle = 'rgba(0,0,0,1)';
       ctx.fillRect(0, 0, width, height);
-      ctx.font = '30px Arial';
-      ctx.fillText('Tuan', 10, 50);
 
       const heartPosition = (rad) => [
         Math.pow(Math.sin(rad), 3),
