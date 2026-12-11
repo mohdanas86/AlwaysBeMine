@@ -616,6 +616,16 @@ export default function App() {
           </div>
         )}
 
+        {/* Credit Badge */}
+        <a
+          href="http://anasalamportfolio.netlify.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fixed bottom-4 left-4 z-30 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
+        >
+          Developed by Anas
+        </a>
+
         {/* Audio & Playback Control Dock */}
         <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 bg-white/75 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3 py-1.5">
           {currentTrackTitle && (
