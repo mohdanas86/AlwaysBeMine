@@ -171,6 +171,8 @@ const AMBIENT_SPARKLES = [
 ];
 
 const BURST_SYMBOLS = ["💖", "✨", "💕", "🤍", "❤️", "💘"];
+const POSITIVE_BURST_SYMBOLS = ["💖", "💕", "🥰", "✨", "💘", "🌹"];
+const NEGATIVE_BURST_SYMBOLS = ["🥺", "💔", "😢", "😿", "🥀", "💭"];
 
 const generateRandomPositionWithSpacing = (existingPositions) => {
   const minDistance = 15;
@@ -390,7 +392,8 @@ export default function App() {
     setFloatingGifs([]);
   };
 
-  const handleNoClick = () => {
+  const handleNoClick = (event) => {
+    spawnBurstFromEvent(event, NEGATIVE_BURST_SYMBOLS);
     const nextCount = noCount + 1;
     setNoCount(nextCount);
 
@@ -406,7 +409,8 @@ export default function App() {
     }
   };
 
-  const handleYesClick = () => {
+  const handleYesClick = (event) => {
+    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
     if (noCount < 4 && !teasePopupShown) {
       setTeasePopupShown(true);
       const teaseIntro = recipientName
@@ -444,24 +448,22 @@ export default function App() {
     setNoDodgeOffset({ x, y });
   };
 
-  const handleBackgroundBurst = (event) => {
-    if (event.target.closest("button, a, .grab-zone, .swal2-container")) return;
-
+  const spawnBurstAt = (x, y, symbols = BURST_SYMBOLS) => {
     const burstId = `${Date.now()}-${Math.random()}`;
-    const particles = Array.from({ length: 7 }, (_, idx) => {
-      const angle = (idx / 7) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
-      const distance = 36 + Math.random() * 44;
+    const particles = Array.from({ length: 8 }, (_, idx) => {
+      const angle = (idx / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      const distance = 38 + Math.random() * 48;
       return {
         id: `${burstId}-${idx}`,
-        symbol: BURST_SYMBOLS[(idx + Math.floor(Math.random() * BURST_SYMBOLS.length)) % BURST_SYMBOLS.length],
+        symbol: symbols[(idx + Math.floor(Math.random() * symbols.length)) % symbols.length],
         dx: `${Math.round(Math.cos(angle) * distance)}px`,
-        dy: `${Math.round(Math.sin(angle) * distance - 16)}px`,
+        dy: `${Math.round(Math.sin(angle) * distance - 18)}px`,
         rot: `${Math.round((Math.random() - 0.5) * 60)}deg`,
-        size: `${18 + Math.floor(Math.random() * 8)}px`,
+        size: `${19 + Math.floor(Math.random() * 8)}px`,
       };
     });
 
-    setTapBursts((prev) => [...prev.slice(-5), { id: burstId, x: event.clientX, y: event.clientY, particles }]);
+    setTapBursts((prev) => [...prev.slice(-6), { id: burstId, x, y, particles }]);
 
     const timerId = setTimeout(() => {
       setTapBursts((prev) => prev.filter((burst) => burst.id !== burstId));
@@ -469,12 +471,30 @@ export default function App() {
     burstTimersRef.current.push(timerId);
   };
 
+  const spawnBurstFromEvent = (event, symbols) => {
+    if (!event) return;
+    if (event.clientX || event.clientY) {
+      spawnBurstAt(event.clientX, event.clientY, symbols);
+      return;
+    }
+    const rect = event.currentTarget?.getBoundingClientRect?.();
+    if (rect) {
+      spawnBurstAt(rect.left + rect.width / 2, rect.top + rect.height / 2, symbols);
+    }
+  };
+
+  const handleBackgroundBurst = (event) => {
+    if (event.target.closest("button, a, .grab-zone, .swal2-container")) return;
+    spawnBurstAt(event.clientX, event.clientY, BURST_SYMBOLS);
+  };
+
   const sweetReplyText = recipientName
     ? `Hey Anas! It's ${recipientName} — I tapped Yes 💖 Let's talk!`
     : "Hey Anas! I tapped Yes 💖 Let's talk!";
   const replyWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(sweetReplyText)}`;
 
-  const handleCopyReply = async () => {
+  const handleCopyReply = async (event) => {
+    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
     try {
       await navigator.clipboard.writeText(sweetReplyText);
       setReplyCopied(true);
@@ -708,6 +728,7 @@ export default function App() {
                 href={replyWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={(event) => spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS)}
                 className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
               >
                 Message me back 💕
