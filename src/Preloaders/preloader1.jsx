@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const HeartCanvas = () => {
+const HeartCanvas = ({ recipientName = '' }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -256,7 +256,9 @@ const HeartCanvas = () => {
           className="text-rose-100 text-xl sm:text-2xl md:text-3xl tracking-wide drop-shadow-[0_2px_10px_rgba(244,63,94,0.6)] animate-pulse"
           style={{ fontFamily: 'Charm, serif' }}
         >
-          I’ve been meaning to tell you something... ✨
+          {recipientName
+            ? `Hey ${recipientName}, I’ve been meaning to tell you something... ✨`
+            : 'I’ve been meaning to tell you something... ✨'}
         </p>
         <span className="text-xs sm:text-sm text-rose-200/70 tracking-wider">
           Tap anywhere to continue

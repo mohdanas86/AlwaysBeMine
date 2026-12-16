@@ -149,3 +149,22 @@ body {
 .animate-ambient {
   animation: ambientFloat var(--float-duration, 6s) ease-in-out infinite;
 }
+
+@keyframes heartBurst {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--burst-x, 0px)), calc(-50% + var(--burst-y, -48px)))
+      scale(1.25) rotate(var(--burst-rot, 18deg));
+    opacity: 0;
+  }
+}
+
+.animate-heart-burst {
+  animation: heartBurst 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

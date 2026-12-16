@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import Swal from "sweetalert2";
 import {
   BsVolumeUpFill,
@@ -10,6 +10,7 @@ import {
 
 import Preloader from "./Preloaders/preloader1.jsx";
 import MouseStealing from "./MouseStealer.jsx";
+import { getRecipientName } from "./utils/getRecipientName.js";
 import lovesvg from "./assets/All You Need Is Love SVG Cut File.svg";
 import loveInTheAirSvg from "./assets/Love In The Air SVG Cut File.svg";
 import Lovegif from "./assets/GifData/main_temp.gif";
@@ -167,6 +168,8 @@ const AMBIENT_SPARKLES = [
   { id: 5, top: "42%", left: "90%", symbol: "💘", size: "26px", duration: "6.4s", delay: "1.1s" },
 ];
 
+const BURST_SYMBOLS = ["💖", "✨", "💕", "🤍", "❤️", "💘"];
+
 const generateRandomPositionWithSpacing = (existingPositions) => {
   const minDistance = 15;
   let position = { top: "50%", left: "50%" };
@@ -191,6 +194,8 @@ const generateRandomPositionWithSpacing = (existingPositions) => {
 };
 
 export default function App() {
+  const recipientName = useMemo(() => getRecipientName(), []);
+
   const [showPreloader, setShowPreloader] = useState(true);
   const [fadePreloader, setFadePreloader] = useState(false);
 
@@ -201,7 +206,10 @@ export default function App() {
   const [currentGifIndex, setCurrentGifIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
   const [shakeNo, setShakeNo] = useState(false);
+  const [noDodgeOffset, setNoDodgeOffset] = useState({ x: 0, y: 0 });
   const [floatingGifs, setFloatingGifs] = useState([]);
+  const [tapBursts, setTapBursts] = useState([]);
+  const [replyCopied, setReplyCopied] = useState(false);
 
   const [activePlaylist, setActivePlaylist] = useState(null);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
@@ -209,6 +217,8 @@ export default function App() {
   const audioRef = useRef(null);
   const isMutedRef = useRef(false);
   const shakeTimerRef = useRef(null);
+  const burstTimersRef = useRef([]);
+  const copyTimerRef = useRef(null);
 
   // Responsive size and proportional padding so Yes grows smoothly without squishing or jumping
   const yesButtonFontSize = `min(${18 + noCount * 5}px, 11vw, 64px)`;
@@ -224,8 +234,9 @@ export default function App() {
     };
   }, []);
 
-  // Cleanup audio and shake timer on unmount
+  // Cleanup audio and timers on unmount
   useEffect(() => {
+    const burstTimers = burstTimersRef.current;
     return () => {
       if (audioRef.current) {
         audioRef.current.pause();
@@ -234,6 +245,10 @@ export default function App() {
       if (shakeTimerRef.current) {
         clearTimeout(shakeTimerRef.current);
       }
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
+      burstTimers.forEach((timerId) => clearTimeout(timerId));
     };
   }, []);
 
@@ -281,9 +296,10 @@ export default function App() {
   // Show milestone popup at 25 "No" clicks
   useEffect(() => {
     if (noCount === 25 && !accepted) {
+      const leadIn = recipientName ? `${recipientName}, I` : "I";
       Swal.fire({
         title:
-          "I know we’re just starting to talk, and I truly respect whatever you feel. 🌸 I just didn’t want to keep wondering ‘what if’ without telling you how genuine my intentions are. Whenever you’re ready to give me a chance, I’m right here. ✨",
+          `${leadIn} know we’re just starting to talk, and I truly respect whatever you feel. 🌸 I just didn’t want to keep wondering ‘what if’ without telling you how genuine my intentions are. Whenever you’re ready to give me a chance, I’m right here. ✨`,
         width: "min(92vw, 760px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -297,14 +313,17 @@ export default function App() {
         `,
       });
     }
-  }, [noCount, accepted]);
+  }, [noCount, accepted, recipientName]);
 
   // Show celebration popup when accepted
   useEffect(() => {
     if (accepted && !yesPopupShown) {
+      const headline = recipientName
+        ? `${recipientName}, you just made my whole day!! 💖`
+        : "You just made my whole day!! 💖";
       Swal.fire({
         title:
-          "You just made my whole day!! 💖 Thank you for choosing me and giving us a chance. I can’t wait to talk, laugh, and get to know the real you!",
+          `${headline} Thank you for choosing me and giving us a chance. I can’t wait to talk, laugh, and get to know the real you!`,
         width: "min(92vw, 740px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -320,7 +339,7 @@ export default function App() {
       });
       setYesPopupShown(true);
     }
-  }, [accepted, yesPopupShown]);
+  }, [accepted, yesPopupShown, recipientName]);
 
   const spawnFloatingGifs = (sources, prefix) => {
     const srcList = Array.isArray(sources) ? sources : [sources];
@@ -367,9 +386,12 @@ export default function App() {
   const handleYesClick = () => {
     if (noCount < 4 && !teasePopupShown) {
       setTeasePopupShown(true);
+      const teaseIntro = recipientName
+        ? `Wait, ${recipientName}—you really clicked Yes that fast?! 🥰✨`
+        : "Wait—you really clicked Yes that fast?! 🥰✨";
       Swal.fire({
         title:
-          "Wait—you really clicked Yes that fast?! 🥰✨ My heart is racing right now! I was so nervous to finally talk to you… tap Yes one more time so I know I’m not dreaming! 💕",
+          `${teaseIntro} My heart is racing right now! I was so nervous to finally talk to you… tap Yes one more time so I know I’m not dreaming! 💕`,
         width: "min(92vw, 680px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -387,8 +409,58 @@ export default function App() {
     }
 
     setFloatingGifs([]);
+    setNoDodgeOffset({ x: 0, y: 0 });
     setAccepted(true);
     playTrack(YES_MUSIC, 0);
+  };
+
+  const handleNoDodge = () => {
+    if (noCount < 12 || accepted) return;
+    const x = Math.round((Math.random() - 0.5) * 150);
+    const y = Math.round((Math.random() - 0.5) * 72);
+    setNoDodgeOffset({ x, y });
+  };
+
+  const handleBackgroundBurst = (event) => {
+    if (event.target.closest("button, a, .grab-zone, .swal2-container")) return;
+
+    const burstId = `${Date.now()}-${Math.random()}`;
+    const particles = Array.from({ length: 7 }, (_, idx) => {
+      const angle = (idx / 7) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
+      const distance = 36 + Math.random() * 44;
+      return {
+        id: `${burstId}-${idx}`,
+        symbol: BURST_SYMBOLS[(idx + Math.floor(Math.random() * BURST_SYMBOLS.length)) % BURST_SYMBOLS.length],
+        dx: `${Math.round(Math.cos(angle) * distance)}px`,
+        dy: `${Math.round(Math.sin(angle) * distance - 16)}px`,
+        rot: `${Math.round((Math.random() - 0.5) * 60)}deg`,
+        size: `${18 + Math.floor(Math.random() * 8)}px`,
+      };
+    });
+
+    setTapBursts((prev) => [...prev.slice(-5), { id: burstId, x: event.clientX, y: event.clientY, particles }]);
+
+    const timerId = setTimeout(() => {
+      setTapBursts((prev) => prev.filter((burst) => burst.id !== burstId));
+    }, 900);
+    burstTimersRef.current.push(timerId);
+  };
+
+  const sweetReplyText = recipientName
+    ? `Hey Anas! It's ${recipientName} — I tapped Yes 💖 Let's talk!`
+    : "Hey Anas! I tapped Yes 💖 Let's talk!";
+  const replyWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(sweetReplyText)}`;
+
+  const handleCopyReply = async () => {
+    try {
+      await navigator.clipboard.writeText(sweetReplyText);
+      setReplyCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setReplyCopied(false), 2200);
+    } catch {
+      // Fallback: open WhatsApp share link if clipboard is unavailable
+      window.open(replyWhatsAppUrl, "_blank", "noopener,noreferrer");
+    }
   };
 
   const handleNextTrack = () => {
@@ -410,6 +482,8 @@ export default function App() {
     setYesPopupShown(false);
     setCurrentGifIndex(0);
     setFloatingGifs([]);
+    setNoDodgeOffset({ x: 0, y: 0 });
+    setReplyCopied(false);
   };
 
   const skipPreloader = () => {
@@ -438,7 +512,7 @@ export default function App() {
             fadePreloader ? "opacity-0 pointer-events-none" : "opacity-100"
           }`}
         >
-          <Preloader />
+          <Preloader recipientName={recipientName} />
         </div>
       )}
 
@@ -550,7 +624,33 @@ export default function App() {
         </div>
       )}
 
-      <main className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 pt-20 pb-20 sm:py-10 selection:bg-rose-600 selection:text-white text-zinc-900">
+      {tapBursts.length > 0 && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-40">
+          {tapBursts.map((burst) =>
+            burst.particles.map((particle) => (
+              <span
+                key={particle.id}
+                className="fixed select-none animate-heart-burst"
+                style={{
+                  left: `${burst.x}px`,
+                  top: `${burst.y}px`,
+                  fontSize: particle.size,
+                  "--burst-x": particle.dx,
+                  "--burst-y": particle.dy,
+                  "--burst-rot": particle.rot,
+                }}
+              >
+                {particle.symbol}
+              </span>
+            ))
+          )}
+        </div>
+      )}
+
+      <main
+        onClick={handleBackgroundBurst}
+        className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 pt-20 pb-20 sm:py-10 selection:bg-rose-600 selection:text-white text-zinc-900"
+      >
         {accepted ? (
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
             <img
@@ -562,7 +662,7 @@ export default function App() {
               className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-rose-950 drop-shadow-[0_2px_12px_rgba(255,224,238,0.9)]"
               style={{ fontFamily: "Charm, serif" }}
             >
-              You Chose Me!! 💖
+              {recipientName ? `You Chose Me, ${recipientName}!! 💖` : "You Chose Me!! 💖"}
             </h1>
             <p
               className="text-2xl sm:text-3xl md:text-4xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] px-2"
@@ -570,6 +670,23 @@ export default function App() {
             >
               Thank you for giving me a chance — I promise to make you smile.
             </p>
+            <div className="mt-5 mb-2 flex flex-wrap items-center justify-center gap-3 px-2">
+              <a
+                href={replyWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
+              >
+                Message me back 💕
+              </a>
+              <button
+                type="button"
+                onClick={handleCopyReply}
+                className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
+              >
+                {replyCopied ? "Copied! 💌" : "Copy sweet reply 💌"}
+              </button>
+            </div>
             <WordMarquee />
           </div>
         ) : (
@@ -589,7 +706,9 @@ export default function App() {
             />
 
             <h1 className="text-3xl sm:text-5xl md:text-6xl mt-5 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
-              Would you choose me &amp; give us a chance?
+              {recipientName
+                ? `${recipientName}, would you choose me & give us a chance?`
+                : "Would you choose me & give us a chance?"}
             </h1>
             <p className="text-sm sm:text-lg mb-5 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
               I know we’ve just started talking, but talking to you already means so much to me ✨
@@ -614,16 +733,27 @@ export default function App() {
               >
                 Yes 💕
               </button>
-              <button
-                onMouseEnter={() => spawnFloatingGifs(sadGif, "sad")}
-                onMouseLeave={handleMouseLeave}
-                onClick={handleNoClick}
-                className={`inline-flex items-center justify-center bg-white/80 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md py-2.5 px-6 text-base sm:text-lg shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-200 max-w-[90vw] break-words ${
-                  shakeNo ? "animate-shake" : ""
-                }`}
+              <div
+                className="transition-transform duration-200 ease-out"
+                style={{
+                  transform: `translate(${noDodgeOffset.x}px, ${noDodgeOffset.y}px)`,
+                }}
               >
-                {noButtonText}
-              </button>
+                <button
+                  onMouseEnter={() => {
+                    spawnFloatingGifs(sadGif, "sad");
+                    handleNoDodge();
+                  }}
+                  onTouchStart={handleNoDodge}
+                  onMouseLeave={handleMouseLeave}
+                  onClick={handleNoClick}
+                  className={`inline-flex items-center justify-center bg-white/80 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md py-2.5 px-6 text-base sm:text-lg shadow-md hover:shadow-lg hover:scale-[1.02] active:scale-95 transition-all duration-200 max-w-[90vw] break-words ${
+                    shakeNo ? "animate-shake" : ""
+                  }`}
+                >
+                  {noButtonText}
+                </button>
+              </div>
             </div>
           </div>
         )}
