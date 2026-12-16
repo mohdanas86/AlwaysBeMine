@@ -247,3 +247,292 @@ body {
   transform-origin: center bottom;
   animation: candleFlicker 0.65s ease-in-out infinite alternate;
 }
+
+/* =====================================================================
+   BIRTHDAY 3D STORY STAGE, ENVELOPE & POLAROID CHOREOGRAPHY
+===================================================================== */
+.bday-stage {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.bday-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 1rem 5.5rem;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform, opacity, clip-path;
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    clip-path 1s cubic-bezier(0.77, 0, 0.175, 1),
+    visibility 0.9s;
+}
+
+.bday-scene.before {
+  transform: translateY(-5vh) scale(0.96);
+  opacity: 0;
+}
+
+.bday-scene.after {
+  transform: translateY(7vh) scale(1.02);
+  opacity: 0;
+}
+
+.bday-scene-curtain {
+  clip-path: circle(0% at 50% 58%);
+  transform: scale(1.04);
+}
+
+.bday-scene-curtain.active {
+  clip-path: circle(155% at 50% 58%);
+  transform: scale(1);
+}
+
+.bday-scene-curtain.before {
+  clip-path: circle(155% at 50% 58%);
+  transform: translateY(-6vh) scale(0.96);
+}
+
+.bday-scene.active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  overflow-y: auto;
+}
+
+.bday-stagger {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bday-scene.active .bday-stagger {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bday-scene.active .bday-stagger-1 { transition-delay: 0.1s; }
+.bday-scene.active .bday-stagger-2 { transition-delay: 0.24s; }
+.bday-scene.active .bday-stagger-3 { transition-delay: 0.4s; }
+.bday-scene.active .bday-stagger-4 { transition-delay: 0.56s; }
+
+@keyframes waxSealPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.38), 0 16px 34px -8px rgba(190, 24, 93, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgba(225, 29, 72, 0), 0 20px 42px -8px rgba(190, 24, 93, 0.62);
+  }
+}
+
+.wax-seal-btn {
+  animation: waxSealPulse 2.6s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.wax-seal-btn:hover {
+  transform: scale(1.06) rotate(-1.5deg);
+}
+
+.wax-seal-btn:active {
+  transform: scale(0.95);
+}
+
+@keyframes smokeWispDrift {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.6);
+  }
+  25% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-42px) translateX(8px) scale(2);
+  }
+}
+
+.animate-smoke-wisp {
+  animation: smokeWispDrift 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Tactile 3D-Perspective Envelope in PookieTap Rose-Blush Palette */
+.bday-envelope-container {
+  position: relative;
+  width: min(90vw, 430px);
+  height: 270px;
+  perspective: 1200px;
+  cursor: pointer;
+}
+
+.bday-envelope-back {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(145deg, #ffe4ef 0%, #fbcfe8 100%);
+  border-radius: 18px;
+  box-shadow: 0 26px 56px -16px rgba(159, 18, 57, 0.32);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+}
+
+.bday-letter-paper {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  height: 238px;
+  background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
+  border-radius: 14px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 0 12px 28px -10px rgba(159, 18, 57, 0.22);
+  border: 1px solid rgba(244, 114, 182, 0.35);
+  transform: translateY(0);
+  transition:
+    transform 0.95s cubic-bezier(0.34, 1.22, 0.64, 1),
+    height 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.8s ease;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.bday-envelope-container.is-open .bday-letter-paper {
+  transform: translateY(-96px);
+  height: 295px;
+  box-shadow: 0 24px 52px -14px rgba(159, 18, 57, 0.3);
+  z-index: 5;
+}
+
+.bday-letter-line {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+
+.bday-envelope-container.is-open .bday-letter-line {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.bday-envelope-container.is-open .bday-letter-line-1 { transition-delay: 0.32s; }
+.bday-envelope-container.is-open .bday-letter-line-2 { transition-delay: 0.52s; }
+.bday-envelope-container.is-open .bday-letter-line-3 { transition-delay: 0.72s; }
+
+.bday-envelope-front {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(155deg, transparent 49.6%, #fff1f6 50%),
+    linear-gradient(205deg, transparent 49.6%, #fce7f3 50%);
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 -1px 0 rgba(244, 63, 94, 0.2);
+}
+
+.bday-envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 152px;
+  background: linear-gradient(180deg, #f9a8d4 0%, #fbcfe8 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.32s;
+  z-index: 4;
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+}
+
+.bday-envelope-container.is-open .bday-envelope-flap {
+  transform: rotateX(180deg);
+  z-index: 1;
+}
+
+.bday-envelope-seal {
+  position: absolute;
+  top: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.bday-envelope-container.is-open .bday-envelope-seal {
+  opacity: 0;
+  transform: translateX(-50%) scale(0.5);
+  pointer-events: none;
+}
+
+/* Polaroid Memory Deck */
+.bday-polaroid-deck {
+  position: relative;
+  width: min(88vw, 340px);
+  height: 365px;
+}
+
+.bday-polaroid-card {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-radius: 20px;
+  padding: 1rem 1rem 1.4rem;
+  box-shadow: 0 22px 48px -14px rgba(159, 18, 57, 0.26);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition:
+    transform 0.72s cubic-bezier(0.34, 1.32, 0.64, 1),
+    opacity 0.55s ease,
+    box-shadow 0.4s ease;
+  will-change: transform, opacity;
+}
+
+.bday-polaroid-card:hover {
+  box-shadow: 0 28px 56px -14px rgba(190, 24, 93, 0.34);
+}
+
+/* Progress Navigation Dots */
+.bday-nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(159, 18, 57, 0.25);
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.bday-nav-dot.active {
+  height: 26px;
+  background: #e11d48;
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.45);
+}
+
+@media (max-width: 640px) {
+  .bday-nav-dot.active {
+    height: 8px;
+    width: 24px;
+  }
+}

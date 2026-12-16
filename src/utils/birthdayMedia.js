@@ -19,6 +19,49 @@ import sfxHappyPop from "../assets/Birthday/Audio/sfx_happy_1.mp3";
 import sfxHappyReveal from "../assets/Birthday/Audio/sfx_happy_2.mp3";
 import sfxPartyCheer from "../assets/Birthday/Audio/sfx_party_1.mp3";
 
+export const BIRTHDAY_MEMORIES = [
+  {
+    id: 0,
+    number: "01",
+    title: "Your warm laugh",
+    caption:
+      "The kind that turns an ordinary, tiring evening into a memory nobody wants to end.",
+    accent: "#be185d",
+    bg: "linear-gradient(145deg, #ffe4f0 0%, #fbcfe8 100%)",
+    gif: peachBdayPair,
+  },
+  {
+    id: 1,
+    number: "02",
+    title: "Your quiet strength",
+    caption:
+      "How steadily and kindly you show up for people you care about—even when you're tired.",
+    accent: "#9f1239",
+    bg: "linear-gradient(145deg, #fff1f2 0%, #fecdd3 100%)",
+    gif: catWishCake,
+  },
+  {
+    id: 2,
+    number: "03",
+    title: "The little talks",
+    caption:
+      "Late-night chats, random memes, and small moments that quietly become my favorite part of the day.",
+    accent: "#b45309",
+    bg: "linear-gradient(145deg, #fef3c7 0%, #fde68a 100%)",
+    gif: peachMochiCake,
+  },
+  {
+    id: 3,
+    number: "04",
+    title: "Everything ahead",
+    caption:
+      "Gentle mornings, safe hugs, answered prayers, and brighter chapters still waiting to unfold for you.",
+    accent: "#831843",
+    bg: "linear-gradient(145deg, #fae8ff 0%, #f5d0fe 100%)",
+    gif: catCakeSurprised,
+  },
+];
+
 export {
   peachBdayPair,
   peachMochiCake,

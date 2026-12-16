@@ -228,10 +228,19 @@ export default function Birthday3DScene({
                 </div>
               ))}
 
-              {/* Floating Topper Heart */}
+              {/* Warm Halo Glow Behind Lit Candles */}
+              <div
+                aria-hidden="true"
+                style={{ transform: "translateY(-64px) translateZ(10px)" }}
+                className={`absolute w-32 h-20 rounded-full blur-2xl transition-opacity duration-500 pointer-events-none ${
+                  litCount > 0 ? "opacity-85 bg-amber-300/60" : "opacity-0"
+                }`}
+              />
+
+              {/* Floating Candles with Flickering Flames & Smoke Wisps */}
               <div
                 style={{ transform: "translateY(-54px) translateZ(14px)" }}
-                className="absolute flex items-center gap-2.5"
+                className="absolute flex items-center gap-3"
               >
                 {candlesLit.map((lit, idx) => (
                   <button
@@ -248,14 +257,22 @@ export default function Birthday3DScene({
                     }
                     className="relative flex flex-col items-center cursor-pointer group focus:outline-none"
                   >
+                    {!lit && (
+                      <span
+                        aria-hidden="true"
+                        className="animate-smoke-wisp absolute -top-4 text-sm pointer-events-none select-none"
+                      >
+                        ☁️
+                      </span>
+                    )}
                     <span
                       className={`text-base sm:text-lg transition-all duration-300 ${
                         lit
                           ? "animate-candle-flame opacity-100 scale-110 drop-shadow-[0_0_10px_rgba(253,224,71,0.95)]"
-                          : "opacity-45 scale-75"
+                          : "opacity-35 scale-75"
                       }`}
                     >
-                      {lit ? "🔥" : "💨"}
+                      {lit ? "🔥" : "•"}
                     </span>
                     <span className="w-2.5 h-8 rounded-full bg-gradient-to-b from-pink-100 to-rose-400 border border-white shadow-sm group-hover:scale-110 transition-transform" />
                   </button>
