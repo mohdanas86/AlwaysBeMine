@@ -931,25 +931,25 @@ const ROUTE_CONFIG = {
     Component: HomePage,
     canonicalPath: "/",
     description:
-      "Send a cute, interactive surprise or proposal page on PookieTap (pookietap.online) to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable.",
+      "Send a cute proposal or surprise link on PookieTap to your partner, crush, friends, or besties. Custom cat reactions, music & instant replies.",
   },
   "/home": {
     Component: HomePage,
     canonicalPath: "/",
     description:
-      "Send a cute, interactive surprise or proposal page on PookieTap (pookietap.online) to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable.",
+      "Send a cute proposal or surprise link on PookieTap to your partner, crush, friends, or besties. Custom cat reactions, music & instant replies.",
   },
   "/proposal": {
     Component: ProposalApp,
     canonicalPath: "/proposal",
     description:
-      "Ask someone out or share heartfelt feelings on PookieTap (/proposal) with adorable cat reactions, romantic music, and one-tap replies.",
+      "Ask someone out on PookieTap with cute cat reactions, romantic music playlists, heartfelt notes, and one-tap replies.",
   },
   "/hash": {
     Component: HashPage,
     canonicalPath: "/hash",
     description:
-      "Create a personalized PookieTap link on pookietap.online and send a cute, interactive surprise to your partner, crush, friends, or besties.",
+      "Create a personalized PookieTap surprise link in seconds for your partner, crush, friends, or besties.",
   },
 };
 
