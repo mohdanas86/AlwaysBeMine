@@ -707,7 +707,7 @@ export default function App() {
         {accepted ? (
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
             <img
-              className="h-44 sm:h-52 md:h-[230px] w-auto max-w-[85vw] object-contain"
+              className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
               src={currentGifSrc}
               alt="Happy Valentine celebration"
             />
@@ -754,7 +754,7 @@ export default function App() {
             )}
 
             <img
-              className="h-44 sm:h-52 md:h-[230px] w-auto max-w-[85vw] object-contain"
+              className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
               src={currentGifSrc}
               alt="Cute cat animation"
             />
