@@ -197,6 +197,33 @@ export default function HashPage() {
               Type a name above to create a link ✨
             </div>
           )}
+
+          {/* Share use-cases for search visitors (without revealing link internals) */}
+          <section aria-label="Who can you share this with" className="mt-6 pt-5 border-t border-rose-200/70">
+            <h2 className="text-sm sm:text-base font-bold text-rose-950 mb-3">
+              Made for Every Special Person 💕
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-left">
+              <div className="rounded-xl bg-rose-50/75 border border-rose-200/70 p-3">
+                <h3 className="text-xs font-bold text-rose-900 mb-1">Partner &amp; Crush ❤️</h3>
+                <p className="text-xs text-rose-800/85 leading-relaxed">
+                  Ask them out or plan a sweet surprise with cute cat reactions and romantic songs.
+                </p>
+              </div>
+              <div className="rounded-xl bg-rose-50/75 border border-rose-200/70 p-3">
+                <h3 className="text-xs font-bold text-rose-900 mb-1">Besties &amp; Friends 🫶</h3>
+                <p className="text-xs text-rose-800/85 leading-relaxed">
+                  Send a playful personalized link to make your best friend smile on any day.
+                </p>
+              </div>
+              <div className="rounded-xl bg-rose-50/75 border border-rose-200/70 p-3">
+                <h3 className="text-xs font-bold text-rose-900 mb-1">Instant Sharing 💬</h3>
+                <p className="text-xs text-rose-800/85 leading-relaxed">
+                  Copy once and send anywhere — WhatsApp, Instagram DM, Snapchat, or SMS.
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </main>

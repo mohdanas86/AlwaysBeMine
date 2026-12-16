@@ -719,6 +719,10 @@ function ProposalApp() {
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
             <img
               className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
+              width={230}
+              height={230}
+              fetchPriority="high"
+              decoding="async"
               src={currentGifSrc}
               alt="Happy Valentine celebration"
             />
@@ -766,6 +770,10 @@ function ProposalApp() {
 
             <img
               className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
+              width={230}
+              height={230}
+              fetchPriority="high"
+              decoding="async"
               src={currentGifSrc}
               alt="Cute cat animation"
             />
@@ -820,6 +828,18 @@ function ProposalApp() {
                 </button>
               </div>
             </div>
+
+            {!recipientName && noCount === 0 && (
+              <a
+                href="/hash"
+                className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-white/65 hover:bg-white/90 backdrop-blur-md border border-rose-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-rose-900 shadow-sm hover:shadow-md transition-all"
+              >
+                <span>Want to send this to your partner, friend, or bestie?</span>
+                <span className="font-semibold text-rose-700 underline decoration-rose-300 underline-offset-2">
+                  Create your link ✨
+                </span>
+              </a>
+            )}
           </div>
         )}
 
@@ -911,6 +931,16 @@ export default function App() {
       document.head.appendChild(canonicalEl);
     }
     canonicalEl.setAttribute("href", canonicalUrl);
+
+    const metaDescEl = document.querySelector('meta[name="description"]');
+    if (metaDescEl) {
+      metaDescEl.setAttribute(
+        "content",
+        isHashRoute
+          ? "Create a personalized AlwaysBeMine link in seconds and send a cute, interactive surprise to your partner, crush, friends, or besties."
+          : "Send a cute, interactive cat proposal and surprise page to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable."
+      );
+    }
 
     const ogUrlEl = document.querySelector('meta[property="og:url"]');
     if (ogUrlEl) {

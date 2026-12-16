@@ -15,9 +15,15 @@
   />
   <meta name="author" content="Anas Alam" />
   <meta name="theme-color" content="#f64a8a" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <link rel="canonical" href="https://alwaysbemine.netlify.app/" />
 
-  <!-- Open Graph (kept warm & surprise-friendly when sharing a link) -->
+  <!-- Performance preconnect for Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Open Graph (warm & surprise-friendly when sharing a link) -->
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Hey, I Have Something to Ask You ✨" />
   <meta
     property="og:description"
@@ -25,16 +31,22 @@
   />
   <meta property="og:site_name" content="AlwaysBeMine" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="/apple-touch-icon.png" />
+  <meta property="og:url" content="https://alwaysbemine.netlify.app/" />
+  <meta property="og:image" content="/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AlwaysBeMine — Hey, I Have Something to Ask You" />
 
   <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Hey, I Have Something to Ask You ✨" />
   <meta
     name="twitter:description"
     content="I’ve been wanting to tell you something special — open this when you have a moment 💕"
   />
-  <meta name="twitter:image" content="/apple-touch-icon.png" />
+  <meta name="twitter:image" content="/og-image.png" />
+  <meta name="twitter:image:alt" content="AlwaysBeMine — Hey, I Have Something to Ask You" />
 
   <!-- Icons & PWA Manifest -->
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
@@ -47,18 +59,54 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "AlwaysBeMine",
-      "alternateName": "AlwaysBeMine Proposal & Custom Share Link",
-      "description": "A cute, interactive surprise and proposal web app you can personalize with a custom link and share with your partner, crush, friends, or besties.",
-      "applicationCategory": "LifestyleApplication",
-      "operatingSystem": "Web",
-      "isAccessibleForFree": true,
-      "author": {
-        "@type": "Person",
-        "name": "Anas Alam",
-        "url": "https://anasalamportfolio.netlify.app/"
-      }
+      "@graph": [
+        {
+          "@type": "WebApplication",
+          "name": "AlwaysBeMine",
+          "alternateName": "AlwaysBeMine Proposal & Custom Share Link",
+          "url": "https://alwaysbemine.netlify.app/",
+          "image": "https://alwaysbemine.netlify.app/og-image.png",
+          "description": "A cute, interactive surprise and proposal web app you can personalize with a custom link and share with your partner, crush, friends, or besties.",
+          "applicationCategory": "LifestyleApplication",
+          "operatingSystem": "Web",
+          "browserRequirements": "Requires JavaScript",
+          "isAccessibleForFree": true,
+          "author": {
+            "@type": "Person",
+            "name": "Anas Alam",
+            "url": "https://anasalamportfolio.netlify.app/"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How can I send a personalized AlwaysBeMine link to my partner, crush, friend, or bestie?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Open the /hash page, type their name, copy the generated link, and send it directly on WhatsApp, Instagram DM, or SMS."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is AlwaysBeMine free to use on mobile and desktop?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, AlwaysBeMine is 100% free and responsive across mobile phones, tablets, and desktop browsers with cute cat animations, interactive music, and direct reply buttons."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "What happens when they tap Yes on the page?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "The page celebrates with rising hearts, joyful cat animations, romantic music, custom heartfelt notes, and one-tap reply buttons so they can message you back right away."
+              }
+            }
+          ]
+        }
+      ]
     }
   </script>
 
@@ -74,12 +122,16 @@
 <body>
   <div id="root"></div>
   <noscript>
-    <main style="font-family: system-ui, sans-serif; padding: 2rem; max-width: 680px; margin: auto; color: #881337;">
-      <h1>AlwaysBeMine — Cute Interactive Proposal &amp; Surprise Page</h1>
+    <main style="font-family: system-ui, sans-serif; padding: 2rem; max-width: 720px; margin: auto; color: #881337;">
+      <h1>AlwaysBeMine — Cute Interactive Proposal &amp; Surprise Link</h1>
       <p>
-        Create and share a cute, interactive cat-themed surprise link with your partner, crush, friend, or bestie.
-        Visit <strong>/hash</strong> to generate a personalized link in seconds.
+        Create and share a cute, interactive cat-themed surprise page with your partner, crush, friends, or besties.
       </p>
+      <ul>
+        <li>Personalized custom share links via <a href="/hash">/hash</a></li>
+        <li>Cute animated cat reactions, music controls, and celebratory hearts</li>
+        <li>One-tap WhatsApp and copyable sweet reply messages</li>
+      </ul>
     </main>
   </noscript>
   <script type="module" src="/src/main.jsx"></script>
