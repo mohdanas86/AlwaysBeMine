@@ -1,4 +1,7 @@
-const HeartCanvas = ({ recipientName = '' }) => {
+const HeartCanvas = ({
+  recipientName = '',
+  subtitle = 'I’ve been meaning to tell you something... ✨',
+}) => {
   return (
     <div
       className="relative w-screen h-screen overflow-hidden flex flex-col items-center justify-center px-4"
@@ -72,8 +75,8 @@ const HeartCanvas = ({ recipientName = '' }) => {
           style={{ fontFamily: 'Charm, serif' }}
         >
           {recipientName
-            ? `Hey ${recipientName}, I’ve been meaning to tell you something... ✨`
-            : 'I’ve been meaning to tell you something... ✨'}
+            ? `Hey ${recipientName}, ${subtitle}`
+            : subtitle}
         </p>
         <span className="text-xs sm:text-sm text-rose-200/75 tracking-wider">
           Tap anywhere to continue

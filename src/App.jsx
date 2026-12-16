@@ -4,6 +4,7 @@ import HomePage from "./HomePage.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
 
 const ProposalPage = lazy(() => import("./ProposalPage.jsx"));
+const Birthday3DPage = lazy(() => import("./Birthday3DPage.jsx"));
 const HashPage = lazy(() => import("./HashPage.jsx"));
 const NotFoundPage = lazy(() => import("./NotFoundPage.jsx"));
 
@@ -111,6 +112,18 @@ const ROUTE_CONFIG = {
     canonicalPath: "/proposal",
     description:
       "Free cute cat yes or no proposal link with romantic music, playful reactions, and one-tap WhatsApp replies—no login needed.",
+  },
+  "/birthday-3d": {
+    Component: Birthday3DPage,
+    canonicalPath: "/birthday-3d",
+    description:
+      "Free interactive 3D birthday surprise link with spinning 3D gift & candle cake, loving messages, cute cats, and emotional music.",
+  },
+  "/birthday": {
+    Component: Birthday3DPage,
+    canonicalPath: "/birthday-3d",
+    description:
+      "Free interactive 3D birthday surprise link with spinning 3D gift & candle cake, loving messages, cute cats, and emotional music.",
   },
   "/hash": {
     Component: HashPage,

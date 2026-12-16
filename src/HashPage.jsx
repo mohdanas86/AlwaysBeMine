@@ -6,8 +6,23 @@ const SAMPLE_NAMES = ["Anas", "Sana", "John", "Priya"];
 const DEFAULT_PARAMS = { utmSource: "direct", sid: "84920", version: "2.4", ref: "web", ts: "99102" };
 const REF_OPTIONS = ["web", "app", "bio", "chat"];
 const UTM_OPTIONS = ["direct", "share", "mobile", "feed"];
+const OCCASION_OPTIONS = [
+  { id: "proposal", label: "Proposal / Crush 💕", path: "/proposal" },
+  { id: "birthday-3d", label: "3D Birthday 🎂", path: "/birthday-3d" },
+];
 
 export default function HashPage() {
+  const initialOccasion =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search)
+      .get("occasion")
+      ?.toLowerCase()
+      ?.startsWith("birthday")
+      ? "birthday-3d"
+      : "proposal";
+
+  const [occasion, setOccasion] = useState(initialOccasion);
+  const [includeName, setIncludeName] = useState(true);
   const [nameInput, setNameInput] = useState("Anas");
   const [capitalizeFirst, setCapitalizeFirst] = useState(false);
   const [linkParams, setLinkParams] = useState(DEFAULT_PARAMS);
@@ -28,13 +43,21 @@ export default function HashPage() {
     return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
   }, [nameInput, capitalizeFirst]);
 
+  const selectedOccasion =
+    OCCASION_OPTIONS.find((item) => item.id === occasion) || OCCASION_OPTIONS[0];
+
   const { cleanedName, query } = useMemo(
     () => buildStealthQuery(effectiveInput, linkParams),
     [effectiveInput, linkParams]
   );
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const fullUrl = query ? `${origin}/proposal${query}` : `${origin}/proposal`;
+  const relativeTarget = includeName
+    ? query
+      ? `${selectedOccasion.path}${query}`
+      : ""
+    : selectedOccasion.path;
+  const fullUrl = relativeTarget ? `${origin}${relativeTarget}` : "";
 
   const handleCopy = async (text, mode) => {
     if (!text) return;
@@ -80,7 +103,13 @@ export default function HashPage() {
                 href="/proposal"
                 className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-rose-800 hover:text-rose-950 bg-white/90 hover:bg-rose-50 border border-rose-200 rounded-full px-3.5 py-1.5 transition-colors"
               >
-                <span>Open Proposal 💕</span>
+                <span>Proposal 💕</span>
+              </a>
+              <a
+                href="/birthday-3d"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-rose-800 hover:text-rose-950 bg-white/90 hover:bg-rose-50 border border-rose-200 rounded-full px-3.5 py-1.5 transition-colors"
+              >
+                <span>3D Birthday 🎂</span>
               </a>
             </div>
             <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
@@ -95,11 +124,67 @@ export default function HashPage() {
             Create Share Link ✨
           </h1>
           <p className="text-xs sm:text-sm text-rose-900/80 mb-5">
-            Enter a name to make a free pookie surprise link (no login) ready for WhatsApp, Instagram DM, or SMS.
+            Choose an occasion and share a free pookie link (no login) with or without a name on WhatsApp, Instagram DM, or SMS.
           </p>
 
+          {/* Occasion & Personalization Controls */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <div>
+              <span className="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1.5">
+                1. Occasion
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {OCCASION_OPTIONS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setOccasion(item.id)}
+                    className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                      occasion === item.id
+                        ? "bg-rose-600 text-white border-rose-600 shadow-sm"
+                        : "bg-white/90 text-rose-900 border-rose-200 hover:bg-rose-50"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold uppercase tracking-wider text-rose-800 mb-1.5">
+                2. Personalization
+              </span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIncludeName(true)}
+                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                    includeName
+                      ? "bg-rose-600 text-white border-rose-600 shadow-sm"
+                      : "bg-white/90 text-rose-900 border-rose-200 hover:bg-rose-50"
+                  }`}
+                >
+                  With Name ✨
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIncludeName(false)}
+                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                    !includeName
+                      ? "bg-rose-600 text-white border-rose-600 shadow-sm"
+                      : "bg-white/90 text-rose-900 border-rose-200 hover:bg-rose-50"
+                  }`}
+                >
+                  Without Name 🌐
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* Name Input */}
-          <div className="space-y-3 mb-5">
+          {includeName && (
+            <div className="space-y-3 mb-5">
             <label htmlFor="recipient-name-input" className="block text-sm font-semibold text-rose-950">
               Name
             </label>
@@ -158,12 +243,13 @@ export default function HashPage() {
               </label>
             </div>
           </div>
+          )}
 
           {/* Generated Link Output */}
-          {query ? (
+          {fullUrl ? (
             <div className="rounded-2xl border border-rose-200 bg-rose-50/80 p-4 space-y-3">
               <span className="block text-xs font-semibold uppercase tracking-wider text-rose-700">
-                Your Link
+                {includeName ? "Personalized Link" : "Universal Link (Works for Anyone)"}
               </span>
 
               <div className="rounded-xl bg-white border border-rose-200/90 p-3 text-xs sm:text-sm font-mono text-zinc-800 break-all select-all">
@@ -181,17 +267,19 @@ export default function HashPage() {
                   <span>{copiedMode === "full" ? "Link Copied!" : "Copy Link"}</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleCopy(query, "query")}
-                  className="inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 text-rose-900 font-semibold rounded-full border border-rose-300 px-4 py-2 text-xs sm:text-sm shadow-sm transition-colors"
-                >
-                  {copiedMode === "query" ? <BsCheck2 size={16} /> : <BsClipboard size={14} />}
-                  <span>{copiedMode === "query" ? "Params Copied!" : "Copy Query"}</span>
-                </button>
+                {includeName && query && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(query, "query")}
+                    className="inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 text-rose-900 font-semibold rounded-full border border-rose-300 px-4 py-2 text-xs sm:text-sm shadow-sm transition-colors"
+                  >
+                    {copiedMode === "query" ? <BsCheck2 size={16} /> : <BsClipboard size={14} />}
+                    <span>{copiedMode === "query" ? "Params Copied!" : "Copy Query"}</span>
+                  </button>
+                )}
 
                 <a
-                  href={`/proposal${query}`}
+                  href={relativeTarget}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 text-rose-900 font-semibold rounded-full border border-rose-300 px-4 py-2 text-xs sm:text-sm shadow-sm transition-colors"

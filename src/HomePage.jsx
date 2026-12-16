@@ -27,11 +27,13 @@ const OCCASIONS = [
   },
   {
     id: "birthday",
-    title: "Free Birthday Surprise Link",
-    badge: "Coming Soon",
-    live: false,
+    title: "3D Birthday Surprise Page",
+    badge: "New • Live",
+    live: true,
+    href: "/birthday-3d",
+    cta: "Open 3D Birthday",
     description:
-      "Interactive birthday surprise pages with custom songs, celebration confetti, and heartfelt cards for friends and loved ones.",
+      "An emotional, loving 3D gift box & interactive candle cake surprise with cute cat reactions, celebration music, and caring replies.",
     Icon: BsGift,
   },
   {
@@ -90,6 +92,14 @@ export default function HomePage() {
               >
                 <span>Open Proposal Page 💕</span>
                 <BsArrowRight size={16} />
+              </a>
+
+              <a
+                href="/birthday-3d"
+                className="inline-flex items-center gap-2 bg-white hover:bg-rose-50 text-rose-900 font-semibold rounded-full border border-rose-300 px-6 py-3 text-sm sm:text-base shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all"
+              >
+                <BsGift size={17} />
+                <span>3D Birthday Surprise 🎂</span>
               </a>
 
               <a

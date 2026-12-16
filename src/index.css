@@ -230,3 +230,20 @@ body {
     transform: translateX(-100%);
   }
 }
+
+@keyframes candleFlicker {
+  0%, 100% {
+    transform: scale(1) rotate(-2deg);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scale(1.08, 1.16) rotate(2deg);
+    opacity: 1;
+  }
+}
+
+.animate-candle-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: candleFlicker 0.65s ease-in-out infinite alternate;
+}

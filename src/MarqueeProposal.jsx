@@ -15,11 +15,11 @@ const SENTENCES = [
   "Here’s to new beginnings and making you smile every day. ✨",
 ];
 
-const MarqueeProposal = () => {
+const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const handleCycle = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % SENTENCES.length);
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % sentences.length);
   };
 
   return (
@@ -36,7 +36,7 @@ const MarqueeProposal = () => {
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]" />
             <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-rose-700/90">
-              From My Heart
+              {label}
             </span>
           </div>
           <button
@@ -69,7 +69,7 @@ const MarqueeProposal = () => {
               className="text-xl sm:text-2xl md:text-[26px] font-bold text-rose-950 drop-shadow-sm pr-10"
               style={{ fontFamily: "Charm, serif" }}
             >
-              {SENTENCES[currentIndex]}
+              {sentences[currentIndex]}
             </span>
           </div>
         </div>
