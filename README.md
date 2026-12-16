@@ -1,8 +1,8 @@
-# 🥰 Always Be Mine 🥰
+# 🥰 PookieTap (`pookietap.online`) 🥰
 
 ## Welcome to the **Proposal Website**! 💖
 
-**AlwaysBeMine** is a romantic, interactive web experience designed to express genuine feelings and ask someone special to give you a chance. With cute cat GIFs, smooth animations, music playback, and heartfelt messages, this project offers a memorable way to open up and make the moment unforgettable. ❤️
+**PookieTap** (`https://pookietap.online`) is a romantic, interactive web experience designed to express genuine feelings and share sweet personalized surprises with your partner, crush, friends, or besties. With cute cat GIFs, smooth animations, music playback, and heartfelt messages, this project offers a memorable way to make their day unforgettable. ❤️
 
 ## ✨ Features
 

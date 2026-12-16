@@ -15,7 +15,7 @@ export default function HashPage() {
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
-    document.title = "Create Custom Share Link for Partner, Friends & Besties | AlwaysBeMine ✨";
+    document.title = "Create Custom Share Link for Partner, Friends & Besties | PookieTap ✨";
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };

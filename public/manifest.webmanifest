@@ -1,7 +1,7 @@
 {
-  "name": "AlwaysBeMine — Cute Proposal & Share Link",
-  "short_name": "AlwaysBeMine",
-  "description": "Send a cute interactive proposal and surprise link to your partner, crush, friends, or besties.",
+  "name": "PookieTap - Cute Surprise & Proposal Link",
+  "short_name": "PookieTap",
+  "description": "Send a cute interactive proposal and surprise link on pookietap.online to your partner, crush, friends, or besties.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffe4f0",

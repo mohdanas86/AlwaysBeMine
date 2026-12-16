@@ -272,7 +272,7 @@ function ProposalApp() {
   useEffect(() => {
     document.title = recipientName
       ? `${recipientName}, Can I Have a Moment With You? ✨`
-      : "AlwaysBeMine — Cute Proposal & Surprise Link for Partner, Crush & Besties ✨";
+      : "PookieTap — Cute Proposal & Surprise Link for Partner, Crush & Besties ✨";
   }, [recipientName]);
 
   const [showPreloader, setShowPreloader] = useState(true);
@@ -922,7 +922,10 @@ export default function App() {
     window.location.pathname.replace(/\/+$/, "").toLowerCase() === "/hash";
 
   useEffect(() => {
-    const canonicalUrl = `${window.location.origin}${isHashRoute ? "/hash" : "/"}`;
+    const isLocalhost =
+      window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+    const canonicalOrigin = isLocalhost ? window.location.origin : "https://pookietap.online";
+    const canonicalUrl = `${canonicalOrigin}${isHashRoute ? "/hash" : "/"}`;
 
     let canonicalEl = document.querySelector('link[rel="canonical"]');
     if (!canonicalEl) {
@@ -937,8 +940,8 @@ export default function App() {
       metaDescEl.setAttribute(
         "content",
         isHashRoute
-          ? "Create a personalized AlwaysBeMine link in seconds and send a cute, interactive surprise to your partner, crush, friends, or besties."
-          : "Send a cute, interactive cat proposal and surprise page to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable."
+          ? "Create a personalized PookieTap link on pookietap.online and send a cute, interactive surprise to your partner, crush, friends, or besties."
+          : "Send a cute, interactive cat proposal and surprise page on PookieTap (pookietap.online) to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable."
       );
     }
 
