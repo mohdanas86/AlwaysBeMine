@@ -11,6 +11,7 @@ import {
 } from "react-icons/bs";
 
 import CustomCursor from "./CustomCursor.jsx";
+import HashPage from "./HashPage.jsx";
 import Preloader from "./Preloaders/preloader1.jsx";
 import MouseStealing from "./MouseStealer.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
@@ -198,7 +199,74 @@ const generateRandomPositionWithSpacing = (existingPositions) => {
   return position;
 };
 
-export default function App() {
+function PinkMeshBackground() {
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 w-screen h-screen -z-10 overflow-hidden pointer-events-none"
+      style={{
+        background:
+          "linear-gradient(135deg, #ffe4f0 0%, #ffc4df 34%, #ff93c3 68%, #f64a8a 100%)",
+      }}
+    >
+      <div
+        className="animate-aura absolute -top-28 -left-24 w-[65vw] h-[65vw] max-w-[620px] max-h-[620px] rounded-full blur-3xl opacity-45"
+        style={{
+          background: "radial-gradient(circle, #ff2e93 0%, rgba(255,46,147,0) 70%)",
+        }}
+      />
+      <div
+        className="animate-aura-reverse absolute -top-20 -right-24 w-[60vw] h-[60vw] max-w-[560px] max-h-[560px] rounded-full blur-3xl opacity-45"
+        style={{
+          background: "radial-gradient(circle, #f64a8a 0%, rgba(246,74,138,0) 70%)",
+        }}
+      />
+      <div
+        className="animate-aura-reverse absolute -bottom-32 -left-20 w-[60vw] h-[60vw] max-w-[580px] max-h-[580px] rounded-full blur-3xl opacity-45"
+        style={{
+          background: "radial-gradient(circle, #e0115f 0%, rgba(224,17,95,0) 70%)",
+        }}
+      />
+      <div
+        className="animate-aura absolute -bottom-28 -right-20 w-[68vw] h-[68vw] max-w-[640px] max-h-[640px] rounded-full blur-3xl opacity-50"
+        style={{
+          background: "radial-gradient(circle, #ec4899 0%, rgba(236,72,153,0) 70%)",
+        }}
+      />
+      <div
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[75vw] h-[75vw] max-w-[680px] max-h-[680px] rounded-full blur-3xl opacity-50"
+        style={{
+          background: "radial-gradient(circle, #fff0f6 0%, rgba(255,240,246,0) 70%)",
+        }}
+      />
+      <svg className="absolute inset-0 w-full h-full opacity-[0.03] mix-blend-overlay">
+        <filter id="bgGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#bgGrain)" />
+      </svg>
+      {AMBIENT_SPARKLES.map((item) => (
+        <span
+          key={item.id}
+          className="animate-ambient absolute select-none"
+          style={{
+            top: item.top,
+            left: item.left,
+            fontSize: item.size,
+            filter:
+              "drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.35))",
+            animationDelay: item.delay,
+            "--float-duration": item.duration,
+          }}
+        >
+          {item.symbol}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function ProposalApp() {
   const recipientName = useMemo(() => getRecipientName(), []);
 
   const [showPreloader, setShowPreloader] = useState(true);
@@ -558,7 +626,6 @@ export default function App() {
 
   return (
     <>
-      <CustomCursor />
       {showPreloader && (
         <div
           onClick={skipPreloader}
@@ -570,70 +637,6 @@ export default function App() {
           <Preloader recipientName={recipientName} />
         </div>
       )}
-
-      {/* Dreamy Hot Pink, French Rose & Ruby Pink Animated Mesh Background */}
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 w-screen h-screen -z-10 overflow-hidden pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(135deg, #ffe4f0 0%, #ffc4df 34%, #ff93c3 68%, #f64a8a 100%)",
-        }}
-      >
-        <div
-          className="animate-aura absolute -top-28 -left-24 w-[65vw] h-[65vw] max-w-[620px] max-h-[620px] rounded-full blur-3xl opacity-45"
-          style={{
-            background: "radial-gradient(circle, #ff2e93 0%, rgba(255,46,147,0) 70%)",
-          }}
-        />
-        <div
-          className="animate-aura-reverse absolute -top-20 -right-24 w-[60vw] h-[60vw] max-w-[560px] max-h-[560px] rounded-full blur-3xl opacity-45"
-          style={{
-            background: "radial-gradient(circle, #f64a8a 0%, rgba(246,74,138,0) 70%)",
-          }}
-        />
-        <div
-          className="animate-aura-reverse absolute -bottom-32 -left-20 w-[60vw] h-[60vw] max-w-[580px] max-h-[580px] rounded-full blur-3xl opacity-45"
-          style={{
-            background: "radial-gradient(circle, #e0115f 0%, rgba(224,17,95,0) 70%)",
-          }}
-        />
-        <div
-          className="animate-aura absolute -bottom-28 -right-20 w-[68vw] h-[68vw] max-w-[640px] max-h-[640px] rounded-full blur-3xl opacity-50"
-          style={{
-            background: "radial-gradient(circle, #ec4899 0%, rgba(236,72,153,0) 70%)",
-          }}
-        />
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[75vw] h-[75vw] max-w-[680px] max-h-[680px] rounded-full blur-3xl opacity-50"
-          style={{
-            background: "radial-gradient(circle, #fff0f6 0%, rgba(255,240,246,0) 70%)",
-          }}
-        />
-        <svg className="absolute inset-0 w-full h-full opacity-[0.03] mix-blend-overlay">
-          <filter id="bgGrain">
-            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#bgGrain)" />
-        </svg>
-        {AMBIENT_SPARKLES.map((item) => (
-          <span
-            key={item.id}
-            className="animate-ambient absolute select-none"
-            style={{
-              top: item.top,
-              left: item.left,
-              fontSize: item.size,
-              filter:
-                "drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.35))",
-              animationDelay: item.delay,
-              "--float-duration": item.duration,
-            }}
-          >
-            {item.symbol}
-          </span>
-        ))}
-      </div>
 
       {accepted && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-20">
@@ -883,6 +886,20 @@ export default function App() {
           )}
         </div>
       </main>
+    </>
+  );
+}
+
+export default function App() {
+  const isHashRoute =
+    typeof window !== "undefined" &&
+    window.location.pathname.replace(/\/+$/, "").toLowerCase() === "/hash";
+
+  return (
+    <>
+      <CustomCursor />
+      <PinkMeshBackground />
+      {isHashRoute ? <HashPage /> : <ProposalApp />}
     </>
   );
 }
