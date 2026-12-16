@@ -227,10 +227,10 @@ export default function ProposalPage() {
   const yesButtonFontSize = `min(${18 + noCount * 5}px, 11vw, 64px)`;
   const yesButtonPadding = `min(${11 + noCount * 1.4}px, 3vw, 24px) min(${28 + noCount * 3}px, 7vw, 56px)`;
 
-  // Smooth preloader fade out while Spline loads underneath
+  // Smooth preloader fade out
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setFadePreloader(true), 2400);
-    const hideTimer = setTimeout(() => setShowPreloader(false), 3000);
+    const fadeTimer = setTimeout(() => setFadePreloader(true), 1200);
+    const hideTimer = setTimeout(() => setShowPreloader(false), 1650);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
@@ -289,21 +289,28 @@ export default function ProposalPage() {
     });
   }, []);
 
-  // Preload upcoming GIFs in the background so transitions never flicker
+  // Preload upcoming GIFs gently in the background without blocking initial page load
   useEffect(() => {
-    const urlsToPreload = accepted
-      ? [1, 2, 3].map((offset) => YES_GIFS[(currentGifIndex + offset) % YES_GIFS.length])
-      : [
-          ...([0, 1, 2].map((offset) => NO_GIFS[(noCount + offset) % NO_GIFS.length])),
-          YES_GIFS[0],
-        ];
+    const timer = setTimeout(() => {
+      const urlsToPreload = accepted
+        ? [1, 2].map((offset) => YES_GIFS[(currentGifIndex + offset) % YES_GIFS.length])
+        : noCount === 0
+        ? [NO_GIFS[0], YES_GIFS[0]]
+        : [
+            NO_GIFS[noCount % NO_GIFS.length],
+            NO_GIFS[(noCount + 1) % NO_GIFS.length],
+            YES_GIFS[0],
+          ];
 
-    urlsToPreload.forEach((src) => {
-      if (!src || preloadedGifsRef.current.has(src)) return;
-      preloadedGifsRef.current.add(src);
-      const img = new Image();
-      img.src = src;
-    });
+      urlsToPreload.forEach((src) => {
+        if (!src || preloadedGifsRef.current.has(src)) return;
+        preloadedGifsRef.current.add(src);
+        const img = new Image();
+        img.src = src;
+      });
+    }, noCount === 0 && !accepted ? 1200 : 150);
+
+    return () => clearTimeout(timer);
   }, [accepted, noCount, currentGifIndex]);
 
   // Cycle celebration GIFs every 5 seconds when accepted
@@ -611,7 +618,7 @@ export default function ProposalPage() {
       )}
 
       {tapBursts.length > 0 && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-40">
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-[2000]">
           {tapBursts.map((burst) =>
             burst.particles.map((particle) => (
               <span
@@ -621,6 +628,8 @@ export default function ProposalPage() {
                   left: `${burst.x}px`,
                   top: `${burst.y}px`,
                   fontSize: particle.size,
+                  filter:
+                    "drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.35))",
                   "--burst-x": particle.dx,
                   "--burst-y": particle.dy,
                   "--burst-rot": particle.rot,

@@ -8,12 +8,12 @@ const HashPage = lazy(() => import("./HashPage.jsx"));
 const NotFoundPage = lazy(() => import("./NotFoundPage.jsx"));
 
 const AMBIENT_SPARKLES = [
-  { id: 0, top: "14%", left: "18%", symbol: "❤️", size: "26px", duration: "6s", delay: "0s" },
-  { id: 1, top: "20%", left: "82%", symbol: "✨", size: "28px", duration: "5.2s", delay: "0.8s" },
-  { id: 2, top: "74%", left: "12%", symbol: "🤍", size: "26px", duration: "6.8s", delay: "1.4s" },
-  { id: 3, top: "78%", left: "84%", symbol: "💖", size: "28px", duration: "5.8s", delay: "0.5s" },
-  { id: 4, top: "46%", left: "8%", symbol: "✨", size: "24px", duration: "7s", delay: "1.9s" },
-  { id: 5, top: "42%", left: "90%", symbol: "💘", size: "26px", duration: "6.4s", delay: "1.1s" },
+  { id: 0, top: "10%", left: "6%", symbol: "❤️", size: "24px", duration: "6s", delay: "0s" },
+  { id: 1, top: "14%", left: "88%", symbol: "✨", size: "26px", duration: "5.2s", delay: "0.8s" },
+  { id: 2, top: "76%", left: "5%", symbol: "🤍", size: "24px", duration: "6.8s", delay: "1.4s" },
+  { id: 3, top: "78%", left: "89%", symbol: "💖", size: "26px", duration: "5.8s", delay: "0.5s" },
+  { id: 4, top: "44%", left: "4%", symbol: "✨", size: "22px", duration: "7s", delay: "1.9s" },
+  { id: 5, top: "42%", left: "91%", symbol: "💘", size: "24px", duration: "6.4s", delay: "1.1s" },
 ];
 
 function PinkMeshBackground() {
@@ -56,12 +56,16 @@ function PinkMeshBackground() {
           background: "radial-gradient(circle, #fff0f6 0%, rgba(255,240,246,0) 70%)",
         }}
       />
-      <svg className="absolute inset-0 w-full h-full opacity-[0.03] mix-blend-overlay">
-        <filter id="bgGrain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#bgGrain)" />
-      </svg>
+    </div>
+  );
+}
+
+function AmbientSparklesOverlay() {
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 w-screen h-screen z-20 overflow-hidden pointer-events-none"
+    >
       {AMBIENT_SPARKLES.map((item) => (
         <span
           key={item.id}
@@ -71,7 +75,7 @@ function PinkMeshBackground() {
             left: item.left,
             fontSize: item.size,
             filter:
-              "drop-shadow(0 0 8px rgba(255, 255, 255, 0.9)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.35))",
+              "drop-shadow(0 0 8px rgba(255, 255, 255, 0.95)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.4))",
             animationDelay: item.delay,
             "--float-duration": item.duration,
           }}
@@ -175,6 +179,7 @@ export default function App() {
     <>
       <CustomCursor />
       <PinkMeshBackground />
+      <AmbientSparklesOverlay />
       <Suspense fallback={null}>
         <ActivePage />
       </Suspense>

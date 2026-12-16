@@ -149,16 +149,44 @@ body {
 @keyframes ambientFloat {
   0%, 100% {
     transform: translateY(0px) scale(1);
-    opacity: 0.28;
+    opacity: 0.78;
   }
   50% {
-    transform: translateY(-18px) scale(1.1);
-    opacity: 0.55;
+    transform: translateY(-16px) scale(1.12);
+    opacity: 1;
   }
 }
 
 .animate-ambient {
   animation: ambientFloat var(--float-duration, 6s) ease-in-out infinite;
+}
+
+.preloader-heart-trace {
+  stroke-dasharray: 180 120;
+  animation: heartTrace 2.4s linear infinite;
+}
+
+.preloader-heart-trace-reverse {
+  stroke-dasharray: 140 160;
+  animation: heartTraceReverse 2.4s linear infinite;
+}
+
+@keyframes heartTrace {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -300;
+  }
+}
+
+@keyframes heartTraceReverse {
+  from {
+    stroke-dashoffset: 150;
+  }
+  to {
+    stroke-dashoffset: 450;
+  }
 }
 
 @keyframes heartBurst {

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/ards-project/ard-spec/main/spec/schemas/ai-catalog.schema.json",
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "PookieTap",
+    "identifier": "did:web:pookietap.online",
+    "documentationUrl": "https://pookietap.online/llms.txt",
+    "logoUrl": "https://pookietap.online/apple-touch-icon.png"
+  },
+  "entries": [
+    {
+      "@context": {
+        "@vocab": "https://agenticresourcediscovery.org/ns#"
+      },
+      "identifier": "urn:air:pookietap.online:web:link-builder",
+      "displayName": "PookieTap Personalized Surprise Link Builder",
+      "type": "web-app",
+      "description": "Free no-login web tool to generate personalized cute cat proposal and surprise links for partners, crushes, friends, and besties.",
+      "url": "https://pookietap.online/hash",
+      "version": "1.0.0",
+      "tags": ["proposal", "surprise", "pookie", "besties", "free"],
+      "representativeQueries": [
+        "Create a free cute cat proposal link with no login",
+        "Generate a personalized surprise link for my crush or bestie",
+        "Send an interactive yes or no link on WhatsApp"
+      ],
+      "updatedAt": "2026-12-16T18:50:00+05:30"
+    }
+  ]
+}
