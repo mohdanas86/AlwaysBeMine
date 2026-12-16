@@ -6,6 +6,8 @@ import {
   BsSkipForwardFill,
   BsArrowCounterclockwise,
   BsMusicNoteBeamed,
+  BsPlayFill,
+  BsPauseFill,
 } from "react-icons/bs";
 
 import Preloader from "./Preloaders/preloader1.jsx";
@@ -213,12 +215,14 @@ export default function App() {
 
   const [activePlaylist, setActivePlaylist] = useState(null);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   const audioRef = useRef(null);
   const isMutedRef = useRef(false);
   const shakeTimerRef = useRef(null);
   const burstTimersRef = useRef([]);
   const copyTimerRef = useRef(null);
+  const preloadedGifsRef = useRef(new Set());
 
   // Responsive size and proportional padding so Yes grows smoothly without squishing or jumping
   const yesButtonFontSize = `min(${18 + noCount * 5}px, 11vw, 64px)`;
@@ -274,15 +278,34 @@ export default function App() {
     setActivePlaylist(playlist);
     setCurrentTrackIndex(index);
 
+    audio.addEventListener("play", () => setIsPlaying(true));
+    audio.addEventListener("pause", () => setIsPlaying(false));
     audio.addEventListener("ended", () => {
       const nextIndex = (index + 1) % playlist.length;
       playTrack(playlist, nextIndex);
     });
 
     audio.play().catch(() => {
-      // Ignore autoplay errors if blocked by browser policy
+      setIsPlaying(false);
     });
   }, []);
+
+  // Preload upcoming GIFs in the background so transitions never flicker
+  useEffect(() => {
+    const urlsToPreload = accepted
+      ? [1, 2, 3].map((offset) => YES_GIFS[(currentGifIndex + offset) % YES_GIFS.length])
+      : [
+          ...([0, 1, 2].map((offset) => NO_GIFS[(noCount + offset) % NO_GIFS.length])),
+          YES_GIFS[0],
+        ];
+
+    urlsToPreload.forEach((src) => {
+      if (!src || preloadedGifsRef.current.has(src)) return;
+      preloadedGifsRef.current.add(src);
+      const img = new Image();
+      img.src = src;
+    });
+  }, [accepted, noCount, currentGifIndex]);
 
   // Cycle celebration GIFs every 5 seconds when accepted
   useEffect(() => {
@@ -469,6 +492,15 @@ export default function App() {
     playTrack(activePlaylist, nextIndex);
   };
 
+  const handleTogglePlayPause = () => {
+    if (!audioRef.current) return;
+    if (audioRef.current.paused) {
+      audioRef.current.play().catch(() => {});
+    } else {
+      audioRef.current.pause();
+    }
+  };
+
   const handleReset = () => {
     if (audioRef.current) {
       audioRef.current.pause();
@@ -476,6 +508,7 @@ export default function App() {
     }
     setActivePlaylist(null);
     setCurrentTrackIndex(0);
+    setIsPlaying(false);
     setNoCount(0);
     setAccepted(false);
     setTeasePopupShown(false);
@@ -772,21 +805,32 @@ export default function App() {
         <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 bg-white/75 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3 py-1.5">
           {currentTrackTitle && (
             <div className="hidden sm:flex items-center gap-1.5 pr-1 text-xs text-rose-800 max-w-[160px] truncate">
-              <BsMusicNoteBeamed className="shrink-0 animate-pulse" />
+              <BsMusicNoteBeamed className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`} />
               <span className="truncate">{currentTrackTitle}</span>
             </div>
           )}
 
           {activePlaylist && (
-            <button
-              type="button"
-              onClick={handleNextTrack}
-              aria-label="Next song"
-              title="Next song"
-              className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-            >
-              <BsSkipForwardFill size={18} />
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleTogglePlayPause}
+                aria-label={isPlaying ? "Pause music" : "Play music"}
+                title={isPlaying ? "Pause music" : "Play music"}
+                className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+              >
+                {isPlaying ? <BsPauseFill size={19} /> : <BsPlayFill size={19} />}
+              </button>
+              <button
+                type="button"
+                onClick={handleNextTrack}
+                aria-label="Next song"
+                title="Next song"
+                className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+              >
+                <BsSkipForwardFill size={18} />
+              </button>
+            </>
           )}
 
           <button
