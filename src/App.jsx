@@ -12,6 +12,7 @@ import {
 
 import CustomCursor from "./CustomCursor.jsx";
 import HashPage from "./HashPage.jsx";
+import NotFoundPage from "./NotFoundPage.jsx";
 import Preloader from "./Preloaders/preloader1.jsx";
 import MouseStealing from "./MouseStealer.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
@@ -398,7 +399,7 @@ function ProposalApp() {
     if (noCount === 25 && !accepted) {
       const leadIn = recipientName ? `${recipientName}, I` : "I";
       Swal.fire({
-        title:
+        titleText:
           `${leadIn} know we’re just starting to talk, and I truly respect whatever you feel. 🌸 I just didn’t want to keep wondering ‘what if’ without telling you how genuine my intentions are. Whenever you’re ready to give me a chance, I’m right here. ✨`,
         width: "min(92vw, 760px)",
         padding: "1.75em",
@@ -422,7 +423,7 @@ function ProposalApp() {
         ? `${recipientName}, you just made my whole day!! 💖`
         : "You just made my whole day!! 💖";
       Swal.fire({
-        title:
+        titleText:
           `${headline} Thank you for choosing me and giving us a chance. I can’t wait to talk, laugh, and get to know the real you!`,
         width: "min(92vw, 740px)",
         padding: "1.75em",
@@ -492,7 +493,7 @@ function ProposalApp() {
         ? `Wait, ${recipientName}—you really clicked Yes that fast?! 🥰✨`
         : "Wait—you really clicked Yes that fast?! 🥰✨";
       Swal.fire({
-        title:
+        titleText:
           `${teaseIntro} My heart is racing right now! I was so nervous to finally talk to you… tap Yes one more time so I know I’m not dreaming! 💕`,
         width: "min(92vw, 680px)",
         padding: "1.75em",
@@ -845,7 +846,7 @@ function ProposalApp() {
 
         {/* Credit Badge */}
         <a
-          href="http://anasalamportfolio.netlify.app/"
+          href="https://anasalamportfolio.netlify.app/"
           target="_blank"
           rel="noopener noreferrer"
           className="fixed bottom-4 left-4 z-30 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
@@ -917,17 +918,37 @@ function ProposalApp() {
 }
 
 export default function App() {
-  const isHashRoute =
-    typeof window !== "undefined" &&
-    window.location.pathname.replace(/\/+$/, "").toLowerCase() === "/hash";
+  const normalizedPath =
+    typeof window !== "undefined"
+      ? window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/"
+      : "/";
+  const isHomeRoute = normalizedPath === "/";
+  const isHashRoute = normalizedPath === "/hash";
+  const isNotFound = !isHomeRoute && !isHashRoute;
 
   useEffect(() => {
+    const robotsEl = document.querySelector('meta[name="robots"]');
+    if (robotsEl) {
+      robotsEl.setAttribute(
+        "content",
+        isNotFound
+          ? "noindex, nofollow"
+          : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+      );
+    }
+
+    const existingCanonical = document.querySelector('link[rel="canonical"]');
+    if (isNotFound) {
+      if (existingCanonical) existingCanonical.remove();
+      return;
+    }
+
     const isLocalhost =
       window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
     const canonicalOrigin = isLocalhost ? window.location.origin : "https://pookietap.online";
     const canonicalUrl = `${canonicalOrigin}${isHashRoute ? "/hash" : "/"}`;
 
-    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    let canonicalEl = existingCanonical;
     if (!canonicalEl) {
       canonicalEl = document.createElement("link");
       canonicalEl.setAttribute("rel", "canonical");
@@ -954,13 +975,13 @@ export default function App() {
       meta.setAttribute("content", canonicalUrl);
       document.head.appendChild(meta);
     }
-  }, [isHashRoute]);
+  }, [isHashRoute, isNotFound]);
 
   return (
     <>
       <CustomCursor />
       <PinkMeshBackground />
-      {isHashRoute ? <HashPage /> : <ProposalApp />}
+      {isHashRoute ? <HashPage /> : isHomeRoute ? <ProposalApp /> : <NotFoundPage />}
     </>
   );
 }

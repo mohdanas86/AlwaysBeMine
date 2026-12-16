@@ -2,8 +2,10 @@
  * Sanitizes and normalizes a recipient name consistently for encoding and decoding.
  */
 export function sanitizeRecipientName(rawName = "") {
-  return rawName
-    .replace(/[<>]/g, "")
+  return String(rawName)
+    // Strip HTML brackets, ASCII control characters, and Unicode bidi override chars
+    // eslint-disable-next-line no-control-regex
+    .replace(/[<> \u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, (ch) => (ch === " " ? " " : ""))
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 24);
