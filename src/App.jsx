@@ -269,6 +269,12 @@ function PinkMeshBackground() {
 function ProposalApp() {
   const recipientName = useMemo(() => getRecipientName(), []);
 
+  useEffect(() => {
+    document.title = recipientName
+      ? `${recipientName}, Can I Have a Moment With You? ✨`
+      : "AlwaysBeMine — Cute Proposal & Surprise Link for Partner, Crush & Besties ✨";
+  }, [recipientName]);
+
   const [showPreloader, setShowPreloader] = useState(true);
   const [fadePreloader, setFadePreloader] = useState(false);
 
@@ -894,6 +900,28 @@ export default function App() {
   const isHashRoute =
     typeof window !== "undefined" &&
     window.location.pathname.replace(/\/+$/, "").toLowerCase() === "/hash";
+
+  useEffect(() => {
+    const canonicalUrl = `${window.location.origin}${isHashRoute ? "/hash" : "/"}`;
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement("link");
+      canonicalEl.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute("href", canonicalUrl);
+
+    const ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (ogUrlEl) {
+      ogUrlEl.setAttribute("content", canonicalUrl);
+    } else {
+      const meta = document.createElement("meta");
+      meta.setAttribute("property", "og:url");
+      meta.setAttribute("content", canonicalUrl);
+      document.head.appendChild(meta);
+    }
+  }, [isHashRoute]);
 
   return (
     <>

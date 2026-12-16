@@ -1,0 +1,26 @@
+{
+  "name": "AlwaysBeMine — Cute Proposal & Share Link",
+  "short_name": "AlwaysBeMine",
+  "description": "Send a cute interactive proposal and surprise link to your partner, crush, friends, or besties.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffe4f0",
+  "theme_color": "#f64a8a",
+  "icons": [
+    {
+      "src": "/favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

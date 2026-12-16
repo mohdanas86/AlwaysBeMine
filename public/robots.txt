@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace with your live domain once deployed if submitting directly to Google Search Console
+Sitemap: https://alwaysbemine.netlify.app/sitemap.xml
