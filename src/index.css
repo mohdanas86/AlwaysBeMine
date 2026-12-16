@@ -28,7 +28,13 @@ body::-webkit-scrollbar {
   -moz-osx-font-smoothing: grayscale;
 }
 
-html,
+html {
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
 body {
   background: linear-gradient(135deg, #ffe4f0 0%, #ffb3d9 45%, #ff85c1 100%);
   overflow-x: hidden;

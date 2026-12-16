@@ -20,7 +20,7 @@ function PinkMeshBackground() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 w-screen h-screen -z-10 overflow-hidden pointer-events-none"
+      className="fixed inset-0 w-screen h-screen z-0 overflow-hidden pointer-events-none"
       style={{
         background:
           "linear-gradient(135deg, #ffe4f0 0%, #ffc4df 34%, #ff93c3 68%, #f64a8a 100%)",
@@ -56,6 +56,12 @@ function PinkMeshBackground() {
           background: "radial-gradient(circle, #fff0f6 0%, rgba(255,240,246,0) 70%)",
         }}
       />
+      <svg className="absolute inset-0 w-full h-full opacity-[0.03] mix-blend-overlay">
+        <filter id="bgGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#bgGrain)" />
+      </svg>
     </div>
   );
 }
