@@ -11,6 +11,7 @@ import {
 } from "react-icons/bs";
 
 import CustomCursor from "./CustomCursor.jsx";
+import HomePage from "./HomePage.jsx";
 import HashPage from "./HashPage.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
 import Preloader from "./Preloaders/preloader1.jsx";
@@ -273,7 +274,7 @@ function ProposalApp() {
   useEffect(() => {
     document.title = recipientName
       ? `${recipientName}, Can I Have a Moment With You? ✨`
-      : "PookieTap — Cute Proposal & Surprise Link for Partner, Crush & Besties ✨";
+      : "PookieTap Proposal — Ask Someone Out With Cute Cats ✨";
   }, [recipientName]);
 
   const [showPreloader, setShowPreloader] = useState(true);
@@ -831,15 +832,23 @@ function ProposalApp() {
             </div>
 
             {!recipientName && noCount === 0 && (
-              <a
-                href="/hash"
-                className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-white/65 hover:bg-white/90 backdrop-blur-md border border-rose-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-rose-900 shadow-sm hover:shadow-md transition-all"
-              >
-                <span>Want to send this to your partner, friend, or bestie?</span>
-                <span className="font-semibold text-rose-700 underline decoration-rose-300 underline-offset-2">
-                  Create your link ✨
-                </span>
-              </a>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
+                <a
+                  href="/"
+                  className="inline-flex items-center gap-1 rounded-full bg-white/65 hover:bg-white/90 backdrop-blur-md border border-rose-200/80 px-3.5 py-1.5 text-xs sm:text-sm font-medium text-rose-900 shadow-sm hover:shadow-md transition-all"
+                >
+                  ← Home
+                </a>
+                <a
+                  href="/hash"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white/65 hover:bg-white/90 backdrop-blur-md border border-rose-200/80 px-4 py-1.5 text-xs sm:text-sm font-medium text-rose-900 shadow-sm hover:shadow-md transition-all"
+                >
+                  <span>Want to send this to your partner, friend, or bestie?</span>
+                  <span className="font-semibold text-rose-700 underline decoration-rose-300 underline-offset-2">
+                    Create your link ✨
+                  </span>
+                </a>
+              </div>
             )}
           </div>
         )}
@@ -917,14 +926,47 @@ function ProposalApp() {
   );
 }
 
+const ROUTE_CONFIG = {
+  "/": {
+    Component: HomePage,
+    canonicalPath: "/",
+    description:
+      "Send a cute, interactive surprise or proposal page on PookieTap (pookietap.online) to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable.",
+  },
+  "/home": {
+    Component: HomePage,
+    canonicalPath: "/",
+    description:
+      "Send a cute, interactive surprise or proposal page on PookieTap (pookietap.online) to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable.",
+  },
+  "/proposal": {
+    Component: ProposalApp,
+    canonicalPath: "/proposal",
+    description:
+      "Ask someone out or share heartfelt feelings on PookieTap (/proposal) with adorable cat reactions, romantic music, and one-tap replies.",
+  },
+  "/hash": {
+    Component: HashPage,
+    canonicalPath: "/hash",
+    description:
+      "Create a personalized PookieTap link on pookietap.online and send a cute, interactive surprise to your partner, crush, friends, or besties.",
+  },
+};
+
 export default function App() {
   const normalizedPath =
     typeof window !== "undefined"
       ? window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/"
       : "/";
-  const isHomeRoute = normalizedPath === "/";
-  const isHashRoute = normalizedPath === "/hash";
-  const isNotFound = !isHomeRoute && !isHashRoute;
+  const hasPersonalizedName = useMemo(() => Boolean(getRecipientName()), []);
+
+  // Keep existing personalized root links (/?utm_source=...&p1=... or /?name=...) opening ProposalApp directly
+  const resolvedRoute =
+    normalizedPath === "/" && hasPersonalizedName
+      ? ROUTE_CONFIG["/proposal"]
+      : ROUTE_CONFIG[normalizedPath] || null;
+  const isNotFound = !resolvedRoute;
+  const ActivePage = resolvedRoute ? resolvedRoute.Component : NotFoundPage;
 
   useEffect(() => {
     const robotsEl = document.querySelector('meta[name="robots"]');
@@ -946,7 +988,7 @@ export default function App() {
     const isLocalhost =
       window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
     const canonicalOrigin = isLocalhost ? window.location.origin : "https://pookietap.online";
-    const canonicalUrl = `${canonicalOrigin}${isHashRoute ? "/hash" : "/"}`;
+    const canonicalUrl = `${canonicalOrigin}${resolvedRoute.canonicalPath}`;
 
     let canonicalEl = existingCanonical;
     if (!canonicalEl) {
@@ -958,12 +1000,7 @@ export default function App() {
 
     const metaDescEl = document.querySelector('meta[name="description"]');
     if (metaDescEl) {
-      metaDescEl.setAttribute(
-        "content",
-        isHashRoute
-          ? "Create a personalized PookieTap link on pookietap.online and send a cute, interactive surprise to your partner, crush, friends, or besties."
-          : "Send a cute, interactive cat proposal and surprise page on PookieTap (pookietap.online) to your partner, crush, friend, or bestie. Create a personalized share link, play romantic music, and make their day unforgettable."
-      );
+      metaDescEl.setAttribute("content", resolvedRoute.description);
     }
 
     const ogUrlEl = document.querySelector('meta[property="og:url"]');
@@ -975,13 +1012,13 @@ export default function App() {
       meta.setAttribute("content", canonicalUrl);
       document.head.appendChild(meta);
     }
-  }, [isHashRoute, isNotFound]);
+  }, [isNotFound, resolvedRoute]);
 
   return (
     <>
       <CustomCursor />
       <PinkMeshBackground />
-      {isHashRoute ? <HashPage /> : isHomeRoute ? <ProposalApp /> : <NotFoundPage />}
+      <ActivePage />
     </>
   );
 }

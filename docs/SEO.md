@@ -15,6 +15,19 @@
   - Dynamically forces `<link rel="canonical">` and `og:url` to `https://pookietap.online/` (or `/hash`) on production so Netlify preview domains and shared query-parameter links consolidate into your main Google listing.
   - Shows a subtle `"Create your link ✨"` link to `/hash` on `/` **only when no recipient name is in the URL**, while keeping personalized surprise links private.
 
+## Home Page (`/`) & Adding Future Occasions (`/birthday`, `/bestie`, etc.)
+
+- **Now**:
+  - `/` (and `/home`) renders [HomePage.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/HomePage.jsx), showcasing PookieTap's occasions and linking to `/proposal` and `/hash`.
+  - `/proposal` renders the interactive proposal experience (`ProposalApp`).
+  - Existing personalized root links (`/?p1=...` or `/?name=...`) still automatically render `ProposalApp` directly so older shared links never break.
+  - Any unknown path (e.g. `/home1234654`) shows [NotFoundPage.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/NotFoundPage.jsx) with `noindex, nofollow`.
+- **When You Add More Occasions**:
+  1. Add each new occasion component as a route in `ROUTE_CONFIG` inside [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx) (e.g. `"/birthday"`, `"/bestie"`, `"/anniversary"`) with its own `canonicalPath` and keyword-targeted `description`.
+  2. Flip its card in [HomePage.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/HomePage.jsx) from `"Coming Soon"` to `live: true` with its route `href`.
+  3. Add an occasion picker in [HashPage.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/HashPage.jsx) to generate `/birthday?...`, `/proposal?...`, etc.
+  4. Add each new URL (`/birthday`, `/bestie`, etc.) to [sitemap.xml](file:///c:/Users/anasa/sih/py/AlwaysBeMine/public/sitemap.xml) so Google indexes every occasion separately.
+
 ## Steps to List `pookietap.online` on Google
 
 1. **Connect `pookietap.online` to Your Hosting (Netlify)**:

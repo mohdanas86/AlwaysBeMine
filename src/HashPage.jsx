@@ -33,7 +33,7 @@ export default function HashPage() {
   );
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const fullUrl = query ? `${origin}/${query}` : origin;
+  const fullUrl = query ? `${origin}/proposal${query}` : `${origin}/proposal`;
 
   const handleCopy = async (text, mode) => {
     if (!text) return;
@@ -67,13 +67,21 @@ export default function HashPage() {
         <div className="rounded-[22px] bg-white/85 backdrop-blur-xl p-5 sm:p-8">
           {/* Top bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <a
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rose-800 hover:text-rose-950 bg-rose-100/80 hover:bg-rose-200/80 border border-rose-200 rounded-full px-3.5 py-1.5 transition-colors"
-            >
-              <BsArrowLeft size={14} />
-              <span>Back to Proposal</span>
-            </a>
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-rose-800 hover:text-rose-950 bg-rose-100/80 hover:bg-rose-200/80 border border-rose-200 rounded-full px-3.5 py-1.5 transition-colors"
+              >
+                <BsArrowLeft size={14} />
+                <span>Home</span>
+              </a>
+              <a
+                href="/proposal"
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-rose-800 hover:text-rose-950 bg-white/90 hover:bg-rose-50 border border-rose-200 rounded-full px-3.5 py-1.5 transition-colors"
+              >
+                <span>Open Proposal 💕</span>
+              </a>
+            </div>
             <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
               Link Builder
             </span>
@@ -182,7 +190,7 @@ export default function HashPage() {
                 </button>
 
                 <a
-                  href={`/${query}`}
+                  href={`/proposal${query}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 bg-white hover:bg-rose-50 text-rose-900 font-semibold rounded-full border border-rose-300 px-4 py-2 text-xs sm:text-sm shadow-sm transition-colors"
