@@ -5,42 +5,42 @@ import heroCatGif from "./assets/GifData/main_temp.gif";
 const OCCASIONS = [
   {
     id: "proposal",
-    title: "Crush & Partner Proposal",
-    badge: "Live",
+    title: "Cute Cat Proposal Page",
+    badge: "Free • Live",
     live: true,
     href: "/proposal",
     cta: "Open Proposal",
     description:
-      "Ask someone out or share heartfelt feelings with playful cat reactions, custom songs, and instant replies.",
+      "A free cute cat yes-or-no proposal link with romantic music, playful reactions, and one-tap WhatsApp replies.",
     Icon: BsHeartFill,
   },
   {
     id: "hash",
-    title: "Custom Share Link Builder",
-    badge: "Live",
+    title: "Free Personalized Link Maker",
+    badge: "Free • Live",
     live: true,
     href: "/hash",
     cta: "Create Link",
     description:
-      "Type their name and get a personalized link ready to send on WhatsApp, Instagram DM, or SMS in seconds.",
+      "Make a custom pookie link with no login—ready to drop in WhatsApp, Instagram DM, or SMS for your crush or bestie.",
     Icon: BsLink45Deg,
   },
   {
     id: "birthday",
-    title: "Birthday Surprise Page",
+    title: "Free Birthday Surprise Link",
     badge: "Coming Soon",
     live: false,
     description:
-      "Interactive birthday wishes, playful animations, music playlists, and celebration cards for your favorite people.",
+      "Interactive birthday surprise pages with custom songs, celebration confetti, and heartfelt cards for friends and loved ones.",
     Icon: BsGift,
   },
   {
     id: "bestie",
-    title: "Besties & Friends Appreciation",
+    title: "Cute Surprise Link for Besties",
     badge: "Coming Soon",
     live: false,
     description:
-      "Cute inside-joke cards and playful friendship surprises designed to brighten your bestie's whole week.",
+      "Playful cute cat cards and funny yes-or-no surprises made to brighten your best friend's whole week.",
     Icon: BsStars,
   },
 ];
@@ -48,7 +48,7 @@ const OCCASIONS = [
 export default function HomePage() {
   useEffect(() => {
     document.title =
-      "PookieTap — Cute Proposal & Surprise Link for Partner, Crush & Besties ✨";
+      "PookieTap — Free Cute Cat Proposal & Surprise Link for Crush & Besties ✨";
   }, []);
 
   return (
@@ -75,12 +75,12 @@ export default function HomePage() {
               className="min-h-[76px] sm:min-h-[112px] flex items-center justify-center text-3xl sm:text-5xl font-bold text-rose-950 leading-tight mb-3 max-w-2xl"
               style={{ fontFamily: "Charm, Georgia, serif" }}
             >
-              Send Cute Interactive Surprises to Someone Special ✨
+              Free Cute Cat Proposal &amp; Surprise Links ✨
             </h1>
 
             <p className="text-sm sm:text-base text-rose-900/85 max-w-xl mb-6 leading-relaxed">
-              Create and share playful, cat-themed pages for your partner, crush, friends, or
-              besties — complete with music, heartfelt notes, and instant replies.
+              Send a free pookie link (no login needed) to your partner, crush, friends, or besties
+              — with cute cat reactions, romantic music, and instant WhatsApp replies.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -112,10 +112,10 @@ export default function HomePage() {
                 className="text-2xl sm:text-3xl font-bold text-rose-950 drop-shadow-[0_1px_10px_rgba(255,255,255,0.85)]"
                 style={{ fontFamily: "Charm, serif" }}
               >
-                Choose an Occasion 🎀
+                Free Surprise Links for Partner, Crush &amp; Besties 🎀
               </h2>
               <p className="text-xs sm:text-sm text-rose-950/85">
-                Start with a romantic proposal today — birthdays and more occasions are on the way.
+                Start with a free cute cat yes-or-no proposal link today — birthdays &amp; bestie cards are coming soon.
               </p>
             </div>
           </div>
@@ -178,7 +178,7 @@ export default function HomePage() {
             className="text-xl sm:text-2xl font-bold text-rose-950 mb-4"
             style={{ fontFamily: "Charm, serif" }}
           >
-            How PookieTap Works ✨
+            How Free PookieTap Links Work (No Login Needed) ✨
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
             <div className="rounded-2xl bg-rose-50/80 border border-rose-200/70 p-4">

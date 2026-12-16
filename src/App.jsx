@@ -88,25 +88,25 @@ const ROUTE_CONFIG = {
     Component: HomePage,
     canonicalPath: "/",
     description:
-      "Send a cute proposal or surprise link on PookieTap to your partner, crush, friends, or besties. Custom cat reactions, music & instant replies.",
+      "Send a free pookie surprise or cute cat proposal link with no login. Made for your partner, crush, friends, or besties on WhatsApp & Instagram.",
   },
   "/home": {
     Component: HomePage,
     canonicalPath: "/",
     description:
-      "Send a cute proposal or surprise link on PookieTap to your partner, crush, friends, or besties. Custom cat reactions, music & instant replies.",
+      "Send a free pookie surprise or cute cat proposal link with no login. Made for your partner, crush, friends, or besties on WhatsApp & Instagram.",
   },
   "/proposal": {
     Component: ProposalPage,
     canonicalPath: "/proposal",
     description:
-      "Ask someone out on PookieTap with cute cat reactions, romantic music playlists, heartfelt notes, and one-tap replies.",
+      "Free cute cat yes or no proposal link with romantic music, playful reactions, and one-tap WhatsApp replies—no login needed.",
   },
   "/hash": {
     Component: HashPage,
     canonicalPath: "/hash",
     description:
-      "Create a personalized PookieTap surprise link in seconds for your partner, crush, friends, or besties.",
+      "Create a free personalized pookie link with no login for WhatsApp or Instagram DM—share with your partner, crush, or besties.",
   },
 };
 

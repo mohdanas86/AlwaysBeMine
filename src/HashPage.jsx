@@ -15,7 +15,8 @@ export default function HashPage() {
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
-    document.title = "Create Custom Share Link for Partner, Friends & Besties | PookieTap ✨";
+    document.title =
+      "Free Personalized Link Maker for Crush, WhatsApp & Besties | PookieTap ✨";
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
@@ -94,7 +95,7 @@ export default function HashPage() {
             Create Share Link ✨
           </h1>
           <p className="text-xs sm:text-sm text-rose-900/80 mb-5">
-            Enter a name to generate a personalized link ready to copy and share.
+            Enter a name to make a free pookie surprise link (no login) ready for WhatsApp, Instagram DM, or SMS.
           </p>
 
           {/* Name Input */}
