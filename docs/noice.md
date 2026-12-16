@@ -1,0 +1,44 @@
+# Application Noise & Clutter Audit
+
+A complete list of visual, UX, code, and asset "noise" found across the app—organized by **where it appears on the web**, **what it is**, and **why you may want to remove or trim it**.
+
+---
+
+## 1. Visual & Background Noise (Visible on the Page)
+
+| Item                                             | Where on the Web                                                             | What It Is                                                                                                                                                             | Why Remove It                                                                                                                                                                           |
+| :----------------------------------------------- | :--------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Hover GIF Swarms (`floatingGifs`)**            | Proposal screen (`z-20` full-screen overlay) when hovering **Yes** or **No** | `spawnFloatingGifs` in [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L369-L390) spawns 10 bouncing GIFs scattered across the viewport on mouseover. | Creates heavy visual clutter alongside button hover effects, background sparkles, and click emoji bursts—and never triggers on mobile touch screens.                                    |
+| **Ambient Corner Sparkles (`AMBIENT_SPARKLES`)** | Fixed background layer (`-z-10`) on both Proposal and Celebration screens    | 6 floating emojis (`❤️`, `✨`, `🤍`, `💖`, `💘`) around screen edges in [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L165-L171).                   | Competes visually with the celebration rising hearts (`CELEBRATION_HEARTS`), tap bursts, and corner wordmark SVG.                                                                       |
+| **Top-Left Pulsing Wordmark SVG**                | Fixed `top-4 left-4` corner on both Proposal and Celebration screens         | `lovesvg` / `loveInTheAirSvg` with `animate-pulse` in [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L659-L663).                                     | Crowds small phone screens near the top spacing and steals focus from the main cat GIF and headline.                                                                                    |
+| **SVG Fractal Noise Grain (`#bgGrain`)**         | Full-screen background layer (`-z-10`) on all screens                        | Inline `<feTurbulence>` SVG filter at `opacity-[0.03]` in [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L611-L616).                                 | Virtually invisible at 3% opacity while forcing extra GPU/CPU filter compositing on top of 5 blurred aura divs (can cause frame drops on older phones).                                 |
+| **Pulsing "Tries" Counter Pill**                 | Above the main GIF on the Proposal screen once `noCount > 0`                 | `"Taking a second to think ✨"` / `"X tries — still hoping..."` badge in [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L748-L754).                  | Showing an explicit rejection counter (`14 tries`, `22 tries`) can feel pushy or repetitive during a first-time approach; the **No** button text and cat GIFs already express the mood. |
+
+---
+
+## 2. Interaction & Flow Noise (UX Friction)
+
+| Item                                           | Where on the Web                                                                                       | What It Is                                                                                                                                                                            | Why Remove / Simplify It                                                                                                                                                            |
+| :--------------------------------------------- | :----------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **3-Second WebGL Preloader**                   | Initial page load (`z-50` full-screen dark overlay)                                                    | `Preloader` ([preloader1.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/Preloaders/preloader1.jsx)) stays up for `2.4s–3.0s` unless tapped.                                      | Forces her to wait before seeing the actual proposal and adds WebGL shader startup overhead on entry.                                                                               |
+| **Blocking SweetAlert2 Popups (`Swal.fire`)**  | Modal overlays on early **Yes** (`noCount < 4`), `noCount === 25`, and right after **Yes** is accepted | Auto-triggered popups in [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L322-L367) and [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L410-L435). | When she finally taps **Yes**, the modal covers the celebration GIFs, custom heading, marquee card, and **Message me back** buttons until dismissed.                                |
+| **Simultaneous Button Dodge + Cursor Stealer** | Proposal screen **No** button (`noCount >= 12`) + bottom-right cat (`noCount > 16 && < 25`)            | `handleNoDodge` moves the **No** button while [MouseStealer.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/MouseStealer.jsx) hides the cursor for `5.5s`.                        | Having both cursor-hiding and button-dodging active together (`17–24` clicks) can feel frustrating rather than cute; keeping only one (or lowering `noCount` threshold) is cleaner. |
+
+---
+
+## 3. Code, Tracking & Dependency Noise
+
+| Item                                             | Where in Code                                                                   | What It Is                                                                                                                        | Why Remove It                                                                                                                       |
+| :----------------------------------------------- | :------------------------------------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------- |
+| **Third-Party Microsoft Clarity Script**         | [index.html](file:///c:/Users/anasa/sih/py/AlwaysBeMine/index.html#L18-L24)     | Injects `https://www.clarity.ms/tag/kwx3exx6k9`.                                                                                  | Leftover analytics tag from the original template; sends visitor/session data to an external third-party tracking ID you don't own. |
+| **Unused `@splinetool/react-spline` Dependency** | [package.json](file:///c:/Users/anasa/sih/py/AlwaysBeMine/package.json#L13)     | `"@splinetool/react-spline": "^4.0.0"` + stale comment on [App.jsx](file:///c:/Users/anasa/sih/py/AlwaysBeMine/src/App.jsx#L233). | Never imported anywhere in `src/`; bloats `node_modules` and `npm install` time.                                                    |
+| **Unused `sass` & `sass-embedded` Dependencies** | [package.json](file:///c:/Users/anasa/sih/py/AlwaysBeMine/package.json#L29-L30) | `"sass"` and `"sass-embedded"` devDependencies.                                                                                   | Zero `.scss`/`.sass` files exist in the codebase (styling uses plain CSS + Tailwind).                                               |
+
+---
+
+## Quick Removal Checklist (Recommended First Cuts)
+
+1. **Remove Microsoft Clarity tracker** from `index.html` (privacy/cleanup).
+2. **Delete the 9 unreferenced asset files** (~3.8 MB) and uninstall `@splinetool/react-spline`, `sass`, `sass-embedded`.
+3. **Remove `#bgGrain` SVG turbulence filter** and **`AMBIENT_SPARKLES`** from `App.jsx` for cleaner visuals and smoother mobile performance.
+4. **Remove `floatingGifs` hover swarm** and/or **the rejection count pill** so the proposal card stays calm and focused.

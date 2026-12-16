@@ -10,6 +10,7 @@ import {
   BsPauseFill,
 } from "react-icons/bs";
 
+import CustomCursor from "./CustomCursor.jsx";
 import Preloader from "./Preloaders/preloader1.jsx";
 import MouseStealing from "./MouseStealer.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
@@ -557,6 +558,7 @@ export default function App() {
 
   return (
     <>
+      <CustomCursor />
       {showPreloader && (
         <div
           onClick={skipPreloader}

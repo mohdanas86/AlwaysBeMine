@@ -230,12 +230,14 @@ const MouseStealer = () => {
         clearTimeout(timerRef.current);
       }
       document.body.style.cursor = "";
+      delete document.body.dataset.cursorStolen;
     };
   }, []);
 
   const handleCursorGrabbed = () => {
     setCursorGrabbed(true);
     document.body.style.cursor = "none";
+    document.body.dataset.cursorStolen = "true";
 
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -244,6 +246,7 @@ const MouseStealer = () => {
     timerRef.current = setTimeout(() => {
       setCursorGrabbed(false);
       document.body.style.cursor = "";
+      delete document.body.dataset.cursorStolen;
     }, 5500);
   };
 
