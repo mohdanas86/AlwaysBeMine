@@ -18,9 +18,21 @@
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <link rel="canonical" href="https://pookietap.online/" />
 
-  <!-- Performance preconnect for Google Fonts -->
+  <!-- Performance preconnect & non-blocking Google Fonts (CSP-safe via main.jsx) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    id="google-fonts"
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Charm:wght@400;700&family=Protest+Riot&display=swap"
+    media="print"
+  />
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Charm:wght@400;700&family=Protest+Riot&display=swap"
+    />
+  </noscript>
 
   <!-- Open Graph (warm & surprise-friendly when sharing a link) -->
   <meta property="og:locale" content="en_US" />

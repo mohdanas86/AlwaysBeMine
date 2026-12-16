@@ -85,23 +85,6 @@ const MarqueeProposal = () => {
           </span>
           <span className="h-px flex-1 bg-gradient-to-l from-transparent via-rose-300/75 to-rose-400/70" />
         </div>
-
-        <style>{`
-          .marquee-track {
-            animation: marquee 11s linear infinite;
-          }
-          .marquee-container:hover .marquee-track {
-            animation-play-state: paused;
-          }
-          @keyframes marquee {
-            0% {
-              transform: translateX(0);
-            }
-            100% {
-              transform: translateX(-100%);
-            }
-          }
-        `}</style>
       </div>
     </div>
   );

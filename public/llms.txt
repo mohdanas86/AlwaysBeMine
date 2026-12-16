@@ -1,0 +1,15 @@
+# PookieTap
+
+> PookieTap (https://pookietap.online) is a free, interactive web app for creating and sharing cute cat-themed surprise and proposal pages with your partner, crush, friends, or besties.
+
+## Pages
+
+- [PookieTap Home](https://pookietap.online/): Overview of interactive surprise pages and occasions.
+- [Cute Proposal Page](https://pookietap.online/proposal): Interactive cat reaction page with romantic music playlists and one-tap WhatsApp or clipboard replies.
+- [Custom Share Link Builder](https://pookietap.online/hash): Create a personalized link ready to send on WhatsApp, Instagram DM, Snapchat, or SMS.
+
+## Features
+
+- Works on mobile and desktop browsers with no sign-up required.
+- Responsive cute cat animations, celebratory hearts, and playback controls.
+- Upcoming occasions include birthday surprises and friendship appreciation pages.

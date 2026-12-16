@@ -72,8 +72,8 @@ export default function HomePage() {
             />
 
             <h1
-              className="text-3xl sm:text-5xl font-bold text-rose-950 leading-tight mb-3 max-w-2xl"
-              style={{ fontFamily: "Charm, serif" }}
+              className="min-h-[76px] sm:min-h-[112px] flex items-center justify-center text-3xl sm:text-5xl font-bold text-rose-950 leading-tight mb-3 max-w-2xl"
+              style={{ fontFamily: "Charm, Georgia, serif" }}
             >
               Send Cute Interactive Surprises to Someone Special ✨
             </h1>
