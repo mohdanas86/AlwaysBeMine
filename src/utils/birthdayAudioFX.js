@@ -38,8 +38,12 @@ export function playSoftChime(soundEnabled = true) {
   playTone(ctx, 783.99, 0.75, 0.18, 0.04);
 }
 
-export function playSoftClick(soundEnabled = true) {
+export function playNote(freq = 440, duration = 0.5, vol = 0.03, soundEnabled = true) {
   const ctx = getAudioContext(soundEnabled);
   if (!ctx) return;
-  playTone(ctx, 440, 0.2, 0, 0.025);
+  playTone(ctx, freq, duration, 0, vol);
+}
+
+export function playSoftClick(soundEnabled = true) {
+  playNote(440, 0.2, 0.025, soundEnabled);
 }

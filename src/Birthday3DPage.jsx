@@ -3,12 +3,16 @@ import {
   BsArrowCounterclockwise,
   BsArrowLeft,
   BsArrowRight,
+  BsDownload,
+  BsFileEarmarkImage,
+  BsFileEarmarkPdf,
   BsHeartFill,
-  BsLink45Deg,
+  BsMicFill,
   BsMusicNoteBeamed,
   BsPauseFill,
   BsPencilSquare,
   BsPlayFill,
+  BsShareFill,
   BsSkipForwardFill,
   BsStars,
   BsVolumeMuteFill,
@@ -18,72 +22,35 @@ import {
   BsX,
 } from "react-icons/bs";
 import Preloader from "./Preloaders/preloader1.jsx";
-import WordMarquee from "./MarqueeProposal.jsx";
 import AmbientBokehCanvas from "./components/AmbientBokehCanvas.jsx";
-import Birthday3DScene from "./components/Birthday3DScene.jsx";
+import BirthdayCakeSVG from "./components/BirthdayCakeSVG.jsx";
+import CustomizeKeepsakeDrawer from "./components/CustomizeKeepsakeDrawer.jsx";
 import EnvelopeLetter from "./components/EnvelopeLetter.jsx";
 import PolaroidDeck from "./components/PolaroidDeck.jsx";
-import { getRecipientName, sanitizeRecipientName } from "./utils/getRecipientName.js";
-import lovesvg from "./assets/All You Need Is Love SVG Cut File.svg";
-import loveInTheAirSvg from "./assets/Love In The Air SVG Cut File.svg";
+import { getRecipientName } from "./utils/getRecipientName.js";
 import {
-  CELEBRATION_MUSIC,
-  SHY_CAT_GIFS,
-  SOOTHING_CARE_MUSIC,
-  heartGif,
-  heartHoverGif,
-  sadGif,
-} from "./utils/mediaCatalog.js";
+  CHAPTER_LIST,
+  DEFAULT_POLAROID_PHOTOS,
+  KEEPSAKE_PRESETS,
+  THEME_OPTIONS,
+  decodeLoveShare,
+  downloadVibrantKeepsakePng,
+  encodeLoveShare,
+} from "./utils/birthdayKeepsakeConfig.js";
 import {
-  BIRTHDAY_FINALE_GIFS,
-  BIRTHDAY_MEMORIES,
-  BIRTHDAY_MUSIC,
-  BIRTHDAY_SFX,
-  peachHoldingCake,
-} from "./utils/birthdayMedia.js";
-import { playSoftChime, playSoftClick } from "./utils/birthdayAudioFX.js";
+  downloadFullStoryImage,
+  downloadFullStoryPdf,
+} from "./utils/birthdayStoryExport.js";
+import { CELEBRATION_MUSIC, SOOTHING_CARE_MUSIC } from "./utils/mediaCatalog.js";
+import { BIRTHDAY_MUSIC, BIRTHDAY_SFX } from "./utils/birthdayMedia.js";
+import { playNote, playSoftChime, playSoftClick } from "./utils/birthdayAudioFX.js";
 import {
-  fireMiniBurst,
+  fireConfettiBurst,
   firePartyCannons,
+  fireStardust,
   playBirthdaySfx,
 } from "./utils/confettiFX.js";
 
-const CHAPTERS = [
-  { id: 0, label: "01 / Arrival", navLabel: "Arrival" },
-  { id: 1, label: "02 / The Wish", navLabel: "Birthday Cake" },
-  { id: 2, label: "03 / The Letter", navLabel: "Heartfelt Letter" },
-  { id: 3, label: "04 / Moments", navLabel: "Memory Moments" },
-  { id: 4, label: "05 / Celebration", navLabel: "Celebration" },
-];
-
-const DEFAULT_MESSAGE =
-  "Thank you for bringing warmth, quiet courage, and effortless laughter into every day. May this new year meet you with gentle mornings, deep joy, and every dream you have been quietly holding onto.";
-
-const SHY_PHRASES = [
-  "Wait… I'm blushing 🥺",
-  "Did you really make this for me? 🥹",
-  "Okay… let me take a tiny breath first 🌸",
-  "Wait, I'm already smiling 💖",
-];
-
-const LOVING_SENTENCES = [
-  "Every room gets warmer and gentler just because you're in it 💖",
-  "On days life feels heavy, remember how deeply loved and valued you are ✨",
-  "May this year bring you peaceful mornings, belly laughs, and safe hugs 🫂",
-  "You deserve someone who notices the little things and roots for you always 🌹",
-  "Thank you for being you — celebrating today feels like a gift itself 🎂",
-];
-
-const CELEBRATION_HEARTS = Array.from({ length: 14 }, (_, i) => ({
-  id: i,
-  left: `${((i * 6.8 + (i % 3) * 2) % 94) + 3}%`,
-  duration: `${4.6 + (i % 5) * 1.1}s`,
-  delay: `${(i % 6) * 0.65}s`,
-  size: `${20 + (i % 4) * 5}px`,
-  symbol: i % 4 === 0 ? "💖" : i % 3 === 0 ? "🎂" : i % 2 === 0 ? "❤️" : "✨",
-}));
-
-const BURST_SYMBOLS = ["💖", "✨", "🎂", "💕", "🤍", "🌹"];
 const BIRTHDAY_PLAYLIST = [
   BIRTHDAY_MUSIC[0],
   CELEBRATION_MUSIC[0],
@@ -93,114 +60,156 @@ const BIRTHDAY_PLAYLIST = [
   SOOTHING_CARE_MUSIC[0],
 ];
 
-function sanitizeBodyText(value = "", maxLen = 280) {
-  return String(value)
-    // eslint-disable-next-line no-control-regex
-    .replace(/[<>`\u0000-\u001F\u007F]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, maxLen);
-}
+function computeSharedTime(sinceDateStr) {
+  const start = new Date(`${sinceDateStr || "2022-05-14"}T00:00:00`);
+  const now = new Date();
+  let diff = Number.isNaN(start.getTime()) ? 0 : Math.max(0, now - start);
+  const sec = 1000;
+  const min = sec * 60;
+  const hr = min * 60;
+  const day = hr * 24;
+  const years = Math.floor(diff / (day * 365.25));
+  diff -= years * day * 365.25;
+  const days = Math.floor(diff / day);
+  diff -= days * day;
+  const hrs = Math.floor(diff / hr);
+  diff -= hrs * hr;
+  const mins = Math.floor(diff / min);
+  diff -= mins * min;
+  const secs = Math.floor(diff / sec);
 
-function encodeSharePayload(payload) {
-  const bytes = new TextEncoder().encode(JSON.stringify(payload));
-  let binary = "";
-  bytes.forEach((b) => {
-    binary += String.fromCharCode(b);
-  });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function decodeSharePayload(hashString = "") {
-  if (!hashString.startsWith("#bday=")) return null;
-  try {
-    const raw = hashString.slice(6).replace(/-/g, "+").replace(/_/g, "/");
-    const padded = raw.padEnd(raw.length + ((4 - (raw.length % 4)) % 4), "=");
-    const binary = atob(padded);
-    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-    const parsed = JSON.parse(new TextDecoder().decode(bytes));
-    return parsed && typeof parsed === "object" ? parsed : null;
-  } catch {
-    return null;
-  }
+  return {
+    years,
+    days,
+    hrs: String(hrs).padStart(2, "0"),
+    mins: String(mins).padStart(2, "0"),
+    secs: String(secs).padStart(2, "0"),
+  };
 }
 
 export default function Birthday3DPage() {
   const urlRecipient = useMemo(() => getRecipientName(), []);
-  const urlHashData = useMemo(
+  const urlHydrated = useMemo(
     () =>
-      typeof window !== "undefined"
-        ? decodeSharePayload(window.location.hash)
-        : null,
+      typeof window !== "undefined" ? decodeLoveShare(window.location.hash) : null,
     []
   );
+  const urlThemeParam = useMemo(() => {
+    if (typeof window === "undefined") return null;
+    const val = new URLSearchParams(window.location.search)
+      .get("theme")
+      ?.toLowerCase();
+    return val === "midnight" ? "midnight" : val === "pink" ? "pink" : null;
+  }, []);
 
-  const [recipientName, setRecipientName] = useState(
-    () => sanitizeRecipientName(urlHashData?.to) || urlRecipient || ""
+  // Theme & keepsake state
+  const [theme, setTheme] = useState(
+    () => urlHydrated?.theme || urlThemeParam || "pink"
   );
-  const [senderName, setSenderName] = useState(
-    () => sanitizeRecipientName(urlHashData?.from) || "Anas"
+  const [toName, setToName] = useState(
+    () => urlHydrated?.to || urlRecipient || ""
   );
-  const [customMessage, setCustomMessage] = useState(
-    () => sanitizeBodyText(urlHashData?.msg, 280) || DEFAULT_MESSAGE
+  const [fromName, setFromName] = useState(() => urlHydrated?.from || "Anas");
+  const [showSince, setShowSince] = useState(() =>
+    typeof urlHydrated?.showSince === "boolean" ? urlHydrated.showSince : true
+  );
+  const [sinceDate, setSinceDate] = useState(
+    () => urlHydrated?.sinceDate || "2022-05-14"
+  );
+  const [letter, setLetter] = useState(
+    () => urlHydrated?.letter || KEEPSAKE_PRESETS.wife.letter
+  );
+  const [reasons, setReasons] = useState(
+    () => urlHydrated?.reasons || [...KEEPSAKE_PRESETS.wife.reasons]
+  );
+  const [flippedReasons, setFlippedReasons] = useState([
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+  ]);
+  const [photos, setPhotos] = useState(DEFAULT_POLAROID_PHOTOS);
+  const [coupons, setCoupons] = useState(
+    () =>
+      urlHydrated?.coupons ||
+      KEEPSAKE_PRESETS.wife.coupons.map((c) => ({ ...c, redeemed: false }))
   );
 
+  // Story stage & UI state
   const [showPreloader, setShowPreloader] = useState(true);
   const [fadePreloader, setFadePreloader] = useState(false);
-
   const [scene, setScene] = useState(0);
-  const [shyCount, setShyCount] = useState(0);
-  const [candlesLit, setCandlesLit] = useState([true, true, true]);
-  const [envelopeOpen, setEnvelopeOpen] = useState(false);
   const [memoryIndex, setMemoryIndex] = useState(0);
-  const [finaleGifIdx, setFinaleGifIdx] = useState(0);
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [draftTo, setDraftTo] = useState("");
-  const [draftFrom, setDraftFrom] = useState("");
-  const [draftMsg, setDraftMsg] = useState("");
+  // Envelope & typewriter
+  const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const [typedLetter, setTypedLetter] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
 
+  // 5-candle SVG cake, mic blow & sky lanterns
+  const [candles, setCandles] = useState([true, true, true, true, true]);
+  const [micActive, setMicActive] = useState(false);
+  const [wishText, setWishText] = useState("");
+  const [releasedWishes, setReleasedWishes] = useState([]);
+  const [exportingType, setExportingType] = useState(null);
+
+  // Counter, sound & music
+  const [sharedTime, setSharedTime] = useState(() =>
+    computeSharedTime(urlHydrated?.sinceDate || "2022-05-14")
+  );
   const [toastMsg, setToastMsg] = useState("");
-  const [tapBursts, setTapBursts] = useState([]);
-  const [floatingGifs, setFloatingGifs] = useState([]);
-
-  // Audio controls
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+
+  const lanternsRef = useRef([]);
   const audioRef = useRef(null);
   const soundEnabledRef = useRef(true);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
   const toastTimerRef = useRef(null);
-  const burstTimersRef = useRef([]);
+  const typeTimerRef = useRef(null);
+  const blowTimersRef = useRef([]);
+  const wheelLockRef = useRef(false);
+  const micStreamRef = useRef(null);
+  const micCtxRef = useRef(null);
+  const micRafRef = useRef(null);
+  const prevAllCandlesOutRef = useRef(false);
 
-  const displayName = recipientName || "Gorgeous";
+  const isMidnight = theme === "midnight";
+  const displayName = toName || "Maya";
+  const allCandlesOut = candles.every((lit) => !lit);
 
   useEffect(() => {
-    document.title = recipientName
-      ? `For ${recipientName} — 3D Interactive Birthday Note | PookieTap ✨`
-      : "For You — 3D Interactive Birthday Experience | PookieTap ✨";
-  }, [recipientName]);
+    document.title = toName
+      ? `For ${toName} — Birthday Keepsake | PookieTap`
+      : isMidnight
+        ? "Midnight Rose & Champagne Gold — For My Love | PookieTap"
+        : "For You — Interactive Birthday Keepsake | PookieTap";
+  }, [toName, isMidnight]);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setFadePreloader(true), 1100);
-    const t2 = setTimeout(() => setShowPreloader(false), 1550);
+    const t1 = setTimeout(() => setFadePreloader(true), 1000);
+    const t2 = setTimeout(() => setShowPreloader(false), 1450);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
   }, []);
 
+  // Live "Time We've Shared" counter ticking every second
   useEffect(() => {
-    const burstTimers = burstTimersRef.current;
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      burstTimers.forEach((id) => clearTimeout(id));
-    };
-  }, []);
+    setSharedTime(computeSharedTime(sinceDate));
+    if (!showSince) return undefined;
+    const timer = setInterval(() => {
+      setSharedTime(computeSharedTime(sinceDate));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [showSince, sinceDate]);
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -209,18 +218,68 @@ export default function Birthday3DPage() {
     }
   }, [soundEnabled]);
 
+  const stopMic = useCallback(() => {
+    if (micRafRef.current) {
+      cancelAnimationFrame(micRafRef.current);
+      micRafRef.current = null;
+    }
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach((t) => t.stop());
+      micStreamRef.current = null;
+    }
+    if (micCtxRef.current) {
+      micCtxRef.current.close().catch(() => {});
+      micCtxRef.current = null;
+    }
+    setMicActive(false);
+  }, []);
+
+  const clearBlowTimers = useCallback(() => {
+    blowTimersRef.current.forEach((id) => clearTimeout(id));
+    blowTimersRef.current = [];
+  }, []);
+
   useEffect(() => {
-    if (scene !== 4) return undefined;
-    const interval = setInterval(() => {
-      setFinaleGifIdx((prev) => (prev + 1) % BIRTHDAY_FINALE_GIFS.length);
-    }, 4800);
-    return () => clearInterval(interval);
-  }, [scene]);
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (typeTimerRef.current) clearInterval(typeTimerRef.current);
+      clearBlowTimers();
+      stopMic();
+    };
+  }, [stopMic, clearBlowTimers]);
+
+  // Fire celebration FX exactly once when the 5th candle goes out
+  useEffect(() => {
+    if (allCandlesOut && !prevAllCandlesOutRef.current) {
+      prevAllCandlesOutRef.current = true;
+      stopMic();
+      playSoftChime(soundEnabledRef.current);
+      playBirthdaySfx(BIRTHDAY_SFX.reveal, !soundEnabledRef.current, 0.5);
+      fireConfettiBurst(
+        window.innerWidth / 2,
+        window.innerHeight * 0.45,
+        95,
+        themeRef.current
+      );
+      fireStardust(
+        window.innerWidth / 2,
+        window.innerHeight * 0.42,
+        45,
+        themeRef.current
+      );
+    } else if (!allCandlesOut) {
+      prevAllCandlesOutRef.current = false;
+    }
+  }, [allCandlesOut, stopMic]);
 
   const showToast = useCallback((msg) => {
     setToastMsg(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMsg(""), 2500);
+    toastTimerRef.current = setTimeout(() => setToastMsg(""), 2600);
   }, []);
 
   const playMusicTrack = useCallback((idx) => {
@@ -242,171 +301,315 @@ export default function Birthday3DPage() {
       playMusicTrack((idx + 1) % BIRTHDAY_PLAYLIST.length);
     });
 
-    audio.play().catch(() => {
-      setIsPlaying(false);
-    });
-  }, []);
-
-  const spawnBurstAt = useCallback((x, y, symbols = BURST_SYMBOLS) => {
-    const burstId = `${Date.now()}-${Math.random()}`;
-    const particles = Array.from({ length: 8 }, (_, idx) => {
-      const angle = (idx / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.45;
-      const dist = 38 + Math.random() * 48;
-      return {
-        id: `${burstId}-${idx}`,
-        symbol: symbols[(idx + Math.floor(Math.random() * symbols.length)) % symbols.length],
-        dx: `${Math.round(Math.cos(angle) * dist)}px`,
-        dy: `${Math.round(Math.sin(angle) * dist - 18)}px`,
-        rot: `${Math.round((Math.random() - 0.5) * 56)}deg`,
-        size: `${18 + Math.floor(Math.random() * 8)}px`,
-      };
-    });
-
-    setTapBursts((prev) => [...prev.slice(-6), { id: burstId, x, y, particles }]);
-    const tid = setTimeout(() => {
-      setTapBursts((prev) => prev.filter((item) => item.id !== burstId));
-    }, 900);
-    burstTimersRef.current.push(tid);
+    audio.play().catch(() => setIsPlaying(false));
   }, []);
 
   const goToScene = useCallback(
-    (index) => {
-      const clamped = Math.max(0, Math.min(4, index));
+    (idx) => {
+      const clamped = Math.max(0, Math.min(5, idx));
       if (clamped === scene) return;
+      if (scene === 4) stopMic();
       setScene(clamped);
-      playSoftClick(soundEnabledRef.current);
-      if (clamped === 4) {
-        setTimeout(() => firePartyCannons(), 320);
+      playNote(392, 0.5, 0.02, soundEnabledRef.current);
+      if (clamped === 5) {
+        setTimeout(() => firePartyCannons(themeRef.current), 340);
       }
     },
-    [scene]
+    [scene, stopMic]
   );
 
-  // Keyboard navigation matching story flow
+  // Keyboard & mouse-wheel navigation matching Bday.html
   useEffect(() => {
-    const handleKey = (e) => {
-      if (modalOpen) return;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === " ") {
-        if (e.key === " ") e.preventDefault();
+    const onKeyDown = (e) => {
+      if (drawerOpen || lightboxIdx !== null) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
         goToScene(scene + 1);
       } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
         goToScene(scene - 1);
       }
     };
-    window.addEventListener("keydown", handleKey);
-    return () => window.removeEventListener("keydown", handleKey);
-  }, [scene, modalOpen, goToScene]);
 
-  const handleOpenIntroCurtain = (e) => {
-    if (e?.clientX) spawnBurstAt(e.clientX, e.clientY);
+    const onWheel = (e) => {
+      if (drawerOpen || lightboxIdx !== null) return;
+      if (wheelLockRef.current || Math.abs(e.deltaY) < 28) return;
+      wheelLockRef.current = true;
+      if (e.deltaY > 0) goToScene(scene + 1);
+      else goToScene(scene - 1);
+      setTimeout(() => {
+        wheelLockRef.current = false;
+      }, 750);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, [scene, drawerOpen, lightboxIdx, goToScene]);
+
+  const handleOpenGift = () => {
     playSoftChime(soundEnabled);
-    playBirthdaySfx(BIRTHDAY_SFX.party, !soundEnabled, 0.4);
-    if (!audioRef.current) {
-      playMusicTrack(0);
-    }
+    playBirthdaySfx(BIRTHDAY_SFX.party, !soundEnabled, 0.42);
+    if (!audioRef.current) playMusicTrack(0);
     goToScene(1);
   };
 
-  const handleShyTap = (e) => {
-    e.stopPropagation();
-    spawnBurstAt(e.clientX, e.clientY, ["🥺", "🌸", "💖", "✨"]);
-    playSoftClick(soundEnabled);
-    setShyCount((prev) => prev + 1);
-  };
-
-  const handleBlowAllCandles = () => {
-    if (candlesLit.every((lit) => !lit)) return;
-    setCandlesLit([false, false, false]);
-    playSoftChime(soundEnabled);
-    playBirthdaySfx(BIRTHDAY_SFX.reveal, !soundEnabled, 0.5);
-    firePartyCannons();
-  };
-
-  const handleToggleSingleCandle = (idx) => {
-    setCandlesLit((prev) => {
+  const handleFlipReason = (idx, e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setFlippedReasons((prev) => {
       const next = [...prev];
       next[idx] = !next[idx];
-      const allOut = next.every((lit) => !lit);
-      if (allOut) {
-        playSoftChime(soundEnabled);
-        playBirthdaySfx(BIRTHDAY_SFX.reveal, !soundEnabled, 0.5);
-        firePartyCannons();
-      } else {
-        playSoftClick(soundEnabled);
-        fireMiniBurst();
+      if (next[idx]) {
+        fireStardust(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          26,
+          theme
+        );
+        playNote(587.33, 0.55, 0.03, soundEnabled);
       }
       return next;
     });
+  };
+
+  const handleRevealAllReasons = () => {
+    setFlippedReasons([true, true, true, true, true, true]);
+    playSoftChime(soundEnabled);
+    fireStardust(window.innerWidth / 2, window.innerHeight * 0.5, 55, theme);
   };
 
   const handleToggleEnvelope = () => {
-    setEnvelopeOpen((prev) => {
-      const next = !prev;
-      if (next) {
-        playSoftChime(soundEnabled);
-        fireMiniBurst();
-      } else {
-        playSoftClick(soundEnabled);
-      }
-      return next;
-    });
-  };
+    const nextOpen = !envelopeOpen;
+    setEnvelopeOpen(nextOpen);
+    if (typeTimerRef.current) clearInterval(typeTimerRef.current);
 
-  const openPersonalizeModal = () => {
-    setDraftTo(recipientName);
-    setDraftFrom(senderName);
-    setDraftMsg(customMessage);
-    setModalOpen(true);
-  };
-
-  const savePersonalization = () => {
-    const cleanTo = sanitizeRecipientName(draftTo);
-    const cleanFrom = sanitizeRecipientName(draftFrom) || "Anas";
-    const cleanMsg = sanitizeBodyText(draftMsg, 280) || DEFAULT_MESSAGE;
-    setRecipientName(cleanTo);
-    setSenderName(cleanFrom);
-    setCustomMessage(cleanMsg);
-    setModalOpen(false);
-    showToast("Birthday note personalized ✨");
-  };
-
-  const handleSendHug = (e) => {
-    playSoftChime(soundEnabled);
-    playBirthdaySfx(BIRTHDAY_SFX.party, !soundEnabled, 0.45);
-    firePartyCannons();
-    spawnBurstAt(e.clientX, e.clientY, BURST_SYMBOLS);
-    showToast("Warmest birthday hug sent! 💖");
-  };
-
-  const handleSharePersonalizedLink = async () => {
-    const payload = {
-      to: recipientName || "Gorgeous",
-      from: senderName || "Anas",
-      msg: customMessage,
-    };
-    const encoded = encodeSharePayload(payload);
-    const url = `${window.location.origin}${window.location.pathname}#bday=${encoded}`;
-    window.history.replaceState(null, "", `#bday=${encoded}`);
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast("Personalized 3D link copied! 🔗");
-    } catch {
-      showToast("Link updated in your address bar!");
+    if (nextOpen) {
+      playSoftChime(soundEnabled);
+      fireStardust(window.innerWidth / 2, window.innerHeight * 0.5, 32, theme);
+      setTypedLetter("");
+      setIsTyping(true);
+      let idx = 0;
+      typeTimerRef.current = setInterval(() => {
+        idx += 1;
+        setTypedLetter(letter.slice(0, idx));
+        if (idx >= letter.length) {
+          clearInterval(typeTimerRef.current);
+          setIsTyping(false);
+        }
+      }, 24);
+    } else {
+      setIsTyping(false);
+      playSoftClick(soundEnabled);
     }
   };
 
-  const handleReplay = () => {
-    setCandlesLit([true, true, true]);
-    setEnvelopeOpen(false);
-    setMemoryIndex(0);
-    setShyCount(0);
-    goToScene(0);
+  const handleSkipTypewriter = () => {
+    if (typeTimerRef.current) clearInterval(typeTimerRef.current);
+    setTypedLetter(letter);
+    setIsTyping(false);
   };
 
-  const handleBackgroundBurst = (event) => {
-    if (event.target.closest("button, a, input, textarea, .bday-envelope-container")) return;
-    spawnBurstAt(event.clientX, event.clientY, BURST_SYMBOLS);
-    if (scene === 4) fireMiniBurst(event.clientX, event.clientY);
+  const handleToggleCandle = useCallback((idx) => {
+    setCandles((prev) => {
+      if (!prev[idx]) return prev;
+      const next = [...prev];
+      next[idx] = false;
+      playNote(523.25 + idx * 55, 0.4, 0.025, soundEnabledRef.current);
+      return next;
+    });
+  }, []);
+
+  // Staggered candle blowout (110ms per candle matching Bday.html)
+  const handleBlowAllCandles = useCallback(() => {
+    stopMic();
+    clearBlowTimers();
+    candles.forEach((lit, idx) => {
+      if (!lit) return;
+      const id = setTimeout(() => {
+        setCandles((prev) => {
+          if (!prev[idx]) return prev;
+          const next = [...prev];
+          next[idx] = false;
+          playNote(523.25 + idx * 55, 0.4, 0.025, soundEnabledRef.current);
+          return next;
+        });
+      }, idx * 110);
+      blowTimersRef.current.push(id);
+    });
+  }, [candles, stopMic, clearBlowTimers]);
+
+  const handleStartMicBlow = async () => {
+    if (micActive) {
+      stopMic();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast("Mic not supported — tap the button to blow!");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      micStreamRef.current = stream;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      micCtxRef.current = ctx;
+      if (ctx.state === "suspended") await ctx.resume();
+
+      const source = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
+      const data = new Uint8Array(analyser.frequencyBinCount);
+      setMicActive(true);
+
+      const checkBlow = () => {
+        if (!micStreamRef.current) return;
+        analyser.getByteFrequencyData(data);
+        const avg = data.reduce((sum, v) => sum + v, 0) / data.length;
+        if (avg > 48) {
+          handleBlowAllCandles();
+          return;
+        }
+        micRafRef.current = requestAnimationFrame(checkBlow);
+      };
+      micRafRef.current = requestAnimationFrame(checkBlow);
+    } catch {
+      stopMic();
+      showToast("Mic permission denied — tap to blow out!");
+    }
+  };
+
+  const handleReleaseLantern = () => {
+    const wish = wishText.trim() || "Forever & always";
+    setWishText("");
+    setReleasedWishes((prev) => [...prev, wish]);
+    lanternsRef.current.push({
+      x: window.innerWidth * (0.28 + Math.random() * 0.44),
+      y: window.innerHeight - 40,
+      vy: 1.05 + Math.random() * 0.45,
+      t: Math.random() * 6,
+      life: 1,
+      wish,
+    });
+    playSoftChime(soundEnabled);
+    showToast("Your wish is floating into the night sky");
+  };
+
+  const handleDownloadFullStory = async (format) => {
+    if (exportingType) return;
+    setExportingType(format);
+    const payload = {
+      theme,
+      to: displayName,
+      from: fromName,
+      showSince,
+      sinceDate,
+      sharedTime,
+      reasons,
+      flippedReasons,
+      photos,
+      letter,
+      candles,
+      releasedWishes,
+      coupons,
+    };
+    try {
+      if (format === "pdf") {
+        await downloadFullStoryPdf(payload);
+        showToast("Your full story PDF is saved!");
+      } else {
+        await downloadFullStoryImage(payload);
+        showToast("Your full story image is saved!");
+      }
+    } finally {
+      setExportingType(null);
+    }
+  };
+
+  const handleRedeemCoupon = (idx, e) => {
+    if (coupons[idx]?.redeemed) return;
+    setCoupons((prev) =>
+      prev.map((c, i) => (i === idx ? { ...c, redeemed: true } : c))
+    );
+    playSoftChime(soundEnabled);
+    playBirthdaySfx(BIRTHDAY_SFX.party, !soundEnabled, 0.42);
+    fireStardust(e.clientX, e.clientY, 36, theme);
+    showToast("Voucher redeemed with love!");
+  };
+
+  const handleShareLink = async (overrideConfig = null) => {
+    const source = overrideConfig || {
+      theme,
+      to: toName || "Maya",
+      from: fromName || "Anas",
+      showSince,
+      sinceDate,
+      letter,
+      reasons,
+      coupons,
+    };
+    const encoded = encodeLoveShare({
+      theme: source.theme || theme,
+      to: source.to,
+      from: source.from,
+      showSince: source.showSince,
+      sinceDate: source.sinceDate,
+      letter: source.letter,
+      reasons: source.reasons,
+      coupons: source.coupons.map((c) => ({ t: c.title, d: c.desc })),
+    });
+    const url = `${window.location.origin}${window.location.pathname}#love=${encoded}`;
+    window.history.replaceState(null, "", `#love=${encoded}`);
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("Shareable link copied!");
+    } catch {
+      showToast("Link saved in address bar!");
+    }
+  };
+
+  const handleSaveCustomize = (cleaned, andShare = false) => {
+    setToName(cleaned.to);
+    setFromName(cleaned.from);
+    setShowSince(cleaned.showSince);
+    setSinceDate(cleaned.sinceDate);
+    setLetter(cleaned.letter);
+    setTypedLetter(cleaned.letter);
+    setReasons(cleaned.reasons);
+    setPhotos(cleaned.photos);
+    setCoupons(cleaned.coupons);
+    setDrawerOpen(false);
+    if (andShare) {
+      handleShareLink({ ...cleaned, theme });
+    } else {
+      showToast("Keepsake updated!");
+    }
+  };
+
+  const handleApplyPreset = (presetId) => {
+    const p = KEEPSAKE_PRESETS[presetId];
+    if (!p) return;
+    setShowSince(p.showSince);
+    setLetter(p.letter);
+    setTypedLetter(p.letter);
+    setReasons([...p.reasons]);
+    setCoupons(p.coupons.map((c) => ({ ...c, redeemed: false })));
+    showToast(`${p.label} preset loaded!`);
+  };
+
+  const handleReplay = () => {
+    clearBlowTimers();
+    stopMic();
+    setFlippedReasons([false, false, false, false, false, false]);
+    setCandles([true, true, true, true, true]);
+    setReleasedWishes([]);
+    setEnvelopeOpen(false);
+    setTypedLetter("");
+    setIsTyping(false);
+    setMemoryIndex(0);
+    goToScene(0);
   };
 
   const handleTogglePlayPause = () => {
@@ -414,41 +617,33 @@ export default function Birthday3DPage() {
       playMusicTrack(currentTrackIndex);
       return;
     }
-    if (audioRef.current.paused) {
-      audioRef.current.play().catch(() => {});
-    } else {
-      audioRef.current.pause();
-    }
+    if (audioRef.current.paused) audioRef.current.play().catch(() => {});
+    else audioRef.current.pause();
   };
 
-  const spawnHoverGifs = (sources) => {
-    const srcList = Array.isArray(sources) ? sources : [sources];
-    const items = Array.from({ length: 8 }, (_, idx) => ({
-      id: `${idx}-${Math.random()}`,
-      src: srcList[idx % srcList.length],
-      style: {
-        top: `${12 + (idx * 17) % 72}%`,
-        left: `${6 + (idx * 23) % 82}%`,
-        animationDuration: `${1.2 + (idx % 3) * 0.5}s`,
-      },
-    }));
-    setFloatingGifs(items);
-  };
-
-  const candlesAllBlown = candlesLit.every((lit) => !lit);
-  const currentChapter = CHAPTERS[scene] || CHAPTERS[0];
-  const introCatSrc =
-    shyCount >= 1
-      ? SHY_CAT_GIFS[(shyCount - 1) % SHY_CAT_GIFS.length]
-      : peachHoldingCake;
-  const celebrationCat =
-    BIRTHDAY_FINALE_GIFS[finaleGifIdx] || BIRTHDAY_FINALE_GIFS[0];
+  const unlockedReasonsCount = flippedReasons.filter(Boolean).length;
+  const currentChapter = CHAPTER_LIST[scene] || CHAPTER_LIST[0];
   const currentTrackTitle = BIRTHDAY_PLAYLIST[currentTrackIndex]?.title;
-  const whatsappText = `Hey ${senderName || "there"}! Just unwrapped my 3D birthday surprise and my heart is smiling 🥹🎂💖 Thank you for making me feel so loved!`;
-  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    `Hey ${fromName || "there"}! Just opened my birthday keepsake and my heart is smiling! Thank you!`
+  )}`;
+
+  // Dual-theme styling tokens
+  const glassPillClass = isMidnight
+    ? "bg-[#1a070d]/60 backdrop-blur-md border border-[#e6c38d]/25 text-[#f5e1be] hover:text-[#e6c38d]"
+    : "bg-white/80 hover:bg-white backdrop-blur-md border border-rose-200 text-rose-900";
+  const headingTextClass = isMidnight
+    ? "text-[#fdf6f0]"
+    : "text-rose-950 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]";
+  const subTextClass = isMidnight ? "text-[#fdf6f0]/75" : "text-rose-900/85";
+  const mutedSubClass = isMidnight ? "text-[#fdf6f0]/60" : "text-rose-900/75";
+  const eyebrowClass = isMidnight ? "text-[#e6c38d]" : "text-rose-700";
+  const primaryBtnClass = isMidnight
+    ? "bg-[#e6c38d] hover:bg-[#f5e1be] text-[#0f0408] shadow-lg"
+    : "bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white border border-rose-200/60 shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)]";
 
   return (
-    <>
+    <div className={isMidnight ? "bday-theme-midnight" : ""}>
       {showPreloader && (
         <div
           onClick={() => {
@@ -461,132 +656,141 @@ export default function Birthday3DPage() {
           }`}
         >
           <Preloader
-            recipientName={recipientName}
+            recipientName={toName}
             subtitle={
-              recipientName
-                ? "holding a warm 3D birthday hug for your heart... 💖"
-                : "Holding a warm 3D birthday hug for your heart... 💖"
+              toName
+                ? "holding a birthday note just for your heart..."
+                : "Holding a birthday note just for your heart..."
             }
           />
         </div>
       )}
 
-      {/* Pink Ambient Bokeh & Spotlight */}
-      <AmbientBokehCanvas />
-
-      {/* Rising Hearts Overlay on Finale */}
-      {scene === 4 && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-20">
-          {CELEBRATION_HEARTS.map((heart) => (
-            <span
-              key={heart.id}
-              className="fixed -bottom-10 animate-heart-rise select-none"
-              style={{
-                left: heart.left,
-                fontSize: heart.size,
-                filter:
-                  "drop-shadow(0 0 8px rgba(255, 255, 255, 0.85)) drop-shadow(0 2px 6px rgba(131, 24, 67, 0.35))",
-                animationDelay: heart.delay,
-                "--rise-duration": heart.duration,
-              }}
-            >
-              {heart.symbol}
-            </span>
-          ))}
-        </div>
+      {/* Midnight Rose Fullscreen Velvet Backdrop + Vignette */}
+      {isMidnight && (
+        <>
+          <div
+            aria-hidden="true"
+            className={`bday-backdrop-midnight fixed inset-0 w-screen h-screen z-[1] pointer-events-none ${
+              allCandlesOut ? "warm-glow" : ""
+            }`}
+          />
+          <div
+            aria-hidden="true"
+            className="fixed inset-0 pointer-events-none z-[3]"
+            style={{
+              background:
+                "radial-gradient(ellipse at center, transparent 48%, rgba(10, 2, 5, 0.65) 100%)",
+            }}
+          />
+        </>
       )}
 
-      {/* Subtle Corner Ribbon */}
-      <img
-        src={scene >= 2 ? loveInTheAirSvg : lovesvg}
-        className="hidden sm:block fixed animate-pulse top-16 left-6 w-24 md:w-32 pointer-events-none select-none z-10 opacity-90"
-        alt={scene >= 2 ? "Love Is In The Air" : "All You Need Is Love"}
-      />
+      {/* Ambient Petals, Stardust & Sky Lanterns Canvas */}
+      <AmbientBokehCanvas lanternsRef={lanternsRef} theme={theme} />
 
-      {/* Hover Floating Reaction GIFs */}
-      {scene === 0 && floatingGifs.length > 0 && (
-        <div className="fixed inset-4 pointer-events-none overflow-hidden z-20">
-          {floatingGifs.map((gif) => (
-            <img
-              key={gif.id}
-              src={gif.src}
-              alt=""
-              aria-hidden="true"
-              className="absolute w-10 h-10 sm:w-12 sm:h-12 animate-bounce pointer-events-none select-none"
-              style={gif.style}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Tap Emoji Bursts */}
-      {tapBursts.length > 0 && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-[2000]">
-          {tapBursts.map((burst) =>
-            burst.particles.map((p) => (
-              <span
-                key={p.id}
-                className="fixed select-none animate-heart-burst"
-                style={{
-                  left: `${burst.x}px`,
-                  top: `${burst.y}px`,
-                  fontSize: p.size,
-                  filter:
-                    "drop-shadow(0 0 8px rgba(255,255,255,0.9)) drop-shadow(0 2px 6px rgba(131,24,67,0.35))",
-                  "--burst-x": p.dx,
-                  "--burst-y": p.dy,
-                  "--burst-rot": p.rot,
-                }}
-              >
-                {p.symbol}
-              </span>
-            ))
-          )}
-        </div>
-      )}
-
-      {/* Minimal Top Bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 px-4 sm:px-8 py-4 flex items-center justify-between pointer-events-none">
+      {/* Top Navigation Bar */}
+      <header className="fixed top-0 left-0 right-0 z-40 px-3 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         <div className="pointer-events-auto flex items-center gap-2">
           <a
             href="/"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/75 hover:bg-white backdrop-blur-md border border-rose-200 text-xs font-semibold text-rose-900 shadow-sm transition-colors"
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition-colors ${glassPillClass}`}
           >
             <BsArrowLeft size={13} />
             <span className="hidden sm:inline">Home</span>
           </a>
 
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-rose-200/80 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-rose-600 animate-pulse" />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-rose-900/80">
+          <div
+            className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full shadow-sm ${glassPillClass}`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isMidnight
+                  ? "bg-[#e6c38d] shadow-[0_0_8px_#e6c38d]"
+                  : "bg-rose-600 shadow-[0_0_8px_#e11d48]"
+              }`}
+            />
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-medium">
               {currentChapter.label}
             </span>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setSoundEnabled((prev) => !prev)}
-          className="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/75 hover:bg-white backdrop-blur-md border border-rose-200 text-xs font-semibold text-rose-900 transition-all shadow-sm"
-          title="Toggle birthday music and chimes"
-        >
-          {soundEnabled ? (
-            <BsVolumeUpFill size={15} className="text-rose-600" />
-          ) : (
-            <BsVolumeMuteFill size={15} className="text-zinc-500" />
-          )}
-          <span className="hidden sm:inline">
-            {soundEnabled ? "Sound On" : "Muted"}
-          </span>
-        </button>
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          {/* Quick 1-Tap Color Schema Switcher */}
+          <div
+            role="group"
+            aria-label="Color schema selector"
+            className={`inline-flex items-center p-0.5 rounded-full shadow-sm ${glassPillClass}`}
+          >
+            {THEME_OPTIONS.map((opt) => {
+              const active = theme === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => {
+                    setTheme(opt.id);
+                    showToast(`${opt.label} selected`);
+                  }}
+                  className={`px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-all ${
+                    active
+                      ? opt.id === "midnight"
+                        ? "bg-[#e6c38d] text-[#0f0408]"
+                        : "bg-gradient-to-r from-rose-700 to-pink-600 text-white"
+                      : "opacity-75 hover:opacity-100"
+                  }`}
+                >
+                  {opt.id === "pink" ? "Pink" : "Midnight"}
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium shadow-sm transition-all ${glassPillClass}`}
+            title="Play / Mute melody & chimes"
+          >
+            {soundEnabled ? (
+              <BsVolumeUpFill
+                size={14}
+                className={isMidnight ? "text-[#e6c38d]" : "text-rose-600"}
+              />
+            ) : (
+              <BsVolumeMuteFill size={14} className="opacity-60" />
+            )}
+            <span className="hidden sm:inline">
+              {soundEnabled ? "Sound On" : "Muted"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-medium shadow-sm transition-all ${
+              isMidnight
+                ? "bg-[#1a070d]/60 backdrop-blur-md border border-[#e6c38d]/25 text-[#f5e1be] hover:bg-[#e6c38d]/15"
+                : primaryBtnClass
+            }`}
+          >
+            <BsStars size={13} />
+            <span>Customize</span>
+          </button>
+        </div>
       </header>
 
-      {/* Progress Navigation Dots */}
+      {/* Minimal Chapter Progress Dots */}
       <nav
-        aria-label="Story chapters"
-        className="fixed z-40 bottom-16 sm:bottom-auto left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-7 sm:top-1/2 sm:-translate-y-1/2 flex sm:flex-col items-center gap-3 bg-white/65 sm:bg-transparent backdrop-blur-md sm:backdrop-blur-none px-4 py-2 sm:p-0 rounded-full border border-rose-200 sm:border-none shadow-sm sm:shadow-none"
+        aria-label="Chapters"
+        className={`fixed z-40 bottom-16 sm:bottom-auto left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 sm:top-1/2 sm:-translate-y-1/2 flex sm:flex-col items-center gap-2.5 sm:bg-transparent sm:backdrop-blur-none sm:border-none px-4 py-2 sm:p-0 rounded-full ${
+          isMidnight
+            ? "bg-[#1a070d]/60 backdrop-blur-md border border-[#e6c38d]/20"
+            : "bg-white/70 backdrop-blur-md border border-rose-200"
+        }`}
       >
-        {CHAPTERS.map((ch) => (
+        {CHAPTER_LIST.map((ch) => (
           <button
             key={ch.id}
             type="button"
@@ -597,430 +801,775 @@ export default function Birthday3DPage() {
         ))}
       </nav>
 
-      {/* Full-Viewport 5-Chapter Stage */}
+      {/* =====================================================================
+           MAIN STAGE: 6 FULL-VIEWPORT ROMANTIC CHAPTERS
+      ===================================================================== */}
       <main
-        onClick={handleBackgroundBurst}
-        className="bday-stage relative z-10 text-zinc-900 selection:bg-rose-600 selection:text-white"
+        className={`bday-stage relative z-10 selection:bg-rose-600 selection:text-white ${
+          isMidnight ? "text-[#fdf6f0]" : "text-zinc-900"
+        }`}
       >
-        {/* SCENE 1: ARRIVAL WITH 3D GIFT + WAX SEAL */}
+        {/* CHAPTER 1: VELVET DAWN (PROLOGUE & LIVE RELATIONSHIP COUNTER) */}
         <section
-          className={`bday-scene text-center ${
-            scene === 0 ? "active" : "before"
-          }`}
+          className={`bday-scene text-center ${scene === 0 ? "active" : "before"}`}
         >
-          <div className="max-w-3xl mx-auto space-y-4">
-            <p className="bday-stagger bday-stagger-1 text-xs sm:text-sm uppercase tracking-[0.25em] text-rose-800 font-semibold">
-              A quiet moment for{" "}
-              <span className="underline decoration-rose-400 underline-offset-4">
+          <div className="max-w-2xl mx-auto flex flex-col items-center space-y-5 sm:space-y-6">
+            <p
+              className={`bday-stagger bday-stagger-1 text-[11px] sm:text-xs uppercase tracking-[0.32em] font-medium ${eyebrowClass}`}
+            >
+              {isMidnight ? "A midnight rose keepsake for " : "A birthday keepsake for "}
+              <span
+                className={
+                  isMidnight ? "text-[#f4b6c2] font-semibold" : "text-rose-600 font-semibold"
+                }
+              >
                 {displayName}
               </span>
             </p>
 
-            {/* 3D Gift Cube + Cute Birthday Cat */}
-            <div className="bday-stagger bday-stagger-2 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-7 py-1">
-              <Birthday3DScene
-                opened={false}
-                jiggleTrigger={shyCount}
-                onGiftTap={handleOpenIntroCurtain}
-              />
-
-              <img
-                src={introCatSrc}
-                alt="Cute cat celebrating your birthday"
-                width={156}
-                height={156}
-                fetchPriority="high"
-                className="w-32 h-32 sm:w-40 sm:h-40 object-contain rounded-2xl bg-white/80 p-1.5 shadow-lg border border-white"
-              />
-            </div>
-
             <h1
-              className="bday-stagger bday-stagger-2 text-4xl sm:text-6xl font-bold leading-[1.08] text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]"
-              style={{ fontFamily: "Charm, serif" }}
+              className={`bday-stagger bday-stagger-2 text-5xl sm:text-7xl font-medium leading-[1.05] ${headingTextClass}`}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
-              Today is all about <span className="italic text-rose-600">you.</span>
+              Happy Birthday, <br />
+              <span
+                className={`text-6xl sm:text-8xl font-normal tracking-wide block mt-1 ${
+                  isMidnight ? "text-[#e6c38d]" : "text-rose-600"
+                }`}
+                style={{ fontFamily: "'Great Vibes', cursive" }}
+              >
+                {displayName}
+              </span>
             </h1>
 
-            <p className="bday-stagger bday-stagger-3 text-sm sm:text-base text-rose-950/85 max-w-md mx-auto leading-relaxed">
-              Pause for a minute, take a slow breath, and unwrap a heartfelt 3D birthday note made just for your smile 💖
+            <p
+              className={`bday-stagger bday-stagger-3 italic text-lg sm:text-xl max-w-lg leading-relaxed ${subTextClass}`}
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              Every moment with you feels like velvet, candlelight, and a favorite song playing softly in the dark.
             </p>
 
-            <div className="bday-stagger bday-stagger-4 pt-2 flex flex-col items-center gap-3">
-              <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  type="button"
-                  onMouseEnter={() => spawnHoverGifs([heartGif, heartHoverGif])}
-                  onMouseLeave={() => setFloatingGifs([])}
-                  onClick={handleOpenIntroCurtain}
-                  className="wax-seal-btn inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white font-semibold text-sm sm:text-base border border-white/75 cursor-pointer"
+            {/* Live "Time We've Shared" Counter */}
+            {showSince && (
+              <div
+                className={`bday-stagger bday-stagger-3 rounded-2xl backdrop-blur-xl px-5 sm:px-7 py-4 flex flex-col items-center gap-2 shadow-lg border ${
+                  isMidnight
+                    ? "bg-[#1a070d]/60 border-[#e6c38d]/25 text-[#fdf6f0]"
+                    : "bg-gradient-to-br from-white/85 via-rose-50/80 to-pink-100/75 border-rose-200 text-rose-950"
+                }`}
+              >
+                <span
+                  className={`text-[10px] uppercase tracking-[0.26em] font-medium ${
+                    isMidnight ? "text-[#e6c38d]/80" : "text-rose-700"
+                  }`}
                 >
-                  <span className="w-6 h-6 rounded-full border border-white/45 flex items-center justify-center">
-                    <BsHeartFill size={12} />
-                  </span>
-                  <span>Open Your Birthday Note</span>
-                </button>
-
-                <button
-                  type="button"
-                  onMouseEnter={() => spawnHoverGifs(sadGif)}
-                  onMouseLeave={() => setFloatingGifs([])}
-                  onClick={handleShyTap}
-                  className="px-5 py-3 rounded-full bg-white/80 hover:bg-white text-rose-900 text-xs sm:text-sm font-semibold border border-rose-200 shadow-sm transition-all"
+                  Time We&apos;ve Shared
+                </span>
+                <div
+                  className="flex items-center gap-3 sm:gap-5"
+                  style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                 >
-                  {SHY_PHRASES[Math.min(shyCount, SHY_PHRASES.length - 1)]}
-                </button>
+                  <div className="text-center min-w-[42px]">
+                    <div
+                      className={`text-xl sm:text-2xl ${
+                        isMidnight ? "text-[#f5e1be]" : "text-rose-700 font-semibold"
+                      }`}
+                    >
+                      {sharedTime.years}
+                    </div>
+                    <div className="text-[9px] uppercase tracking-widest opacity-55 font-sans">
+                      Yrs
+                    </div>
+                  </div>
+                  <span className={isMidnight ? "text-[#e6c38d]/40" : "text-rose-400"}>:</span>
+                  <div className="text-center min-w-[42px]">
+                    <div
+                      className={`text-xl sm:text-2xl ${
+                        isMidnight ? "text-[#f5e1be]" : "text-rose-700 font-semibold"
+                      }`}
+                    >
+                      {sharedTime.days}
+                    </div>
+                    <div className="text-[9px] uppercase tracking-widest opacity-55 font-sans">
+                      Days
+                    </div>
+                  </div>
+                  <span className={isMidnight ? "text-[#e6c38d]/40" : "text-rose-400"}>:</span>
+                  <div className="text-center min-w-[36px]">
+                    <div
+                      className={`text-xl sm:text-2xl ${
+                        isMidnight ? "text-[#f5e1be]" : "text-rose-700 font-semibold"
+                      }`}
+                    >
+                      {sharedTime.hrs}
+                    </div>
+                    <div className="text-[9px] uppercase tracking-widest opacity-55 font-sans">
+                      Hrs
+                    </div>
+                  </div>
+                  <span className={isMidnight ? "text-[#e6c38d]/40" : "text-rose-400"}>:</span>
+                  <div className="text-center min-w-[36px]">
+                    <div
+                      className={`text-xl sm:text-2xl ${
+                        isMidnight ? "text-[#f5e1be]" : "text-rose-700 font-semibold"
+                      }`}
+                    >
+                      {sharedTime.mins}
+                    </div>
+                    <div className="text-[9px] uppercase tracking-widest opacity-55 font-sans">
+                      Min
+                    </div>
+                  </div>
+                  <span className={isMidnight ? "text-[#e6c38d]/40" : "text-rose-400"}>:</span>
+                  <div className="text-center min-w-[36px]">
+                    <div
+                      className={`text-xl sm:text-2xl ${
+                        isMidnight ? "text-[#f4b6c2]" : "text-pink-600 font-semibold"
+                      }`}
+                    >
+                      {sharedTime.secs}
+                    </div>
+                    <div className="text-[9px] uppercase tracking-widest opacity-55 font-sans">
+                      Sec
+                    </div>
+                  </div>
+                </div>
               </div>
+            )}
 
-              <span className="text-[11px] uppercase tracking-[0.2em] text-rose-900/55">
-                Or press Space / →
+            {/* Floating Magnetic CTA */}
+            <div className="bday-stagger bday-stagger-4 pt-3 flex flex-col items-center gap-3">
+              <button
+                type="button"
+                onClick={handleOpenGift}
+                className={`btn-gold-shimmer inline-flex items-center gap-3 px-9 py-4 rounded-full text-white font-medium text-sm tracking-wide cursor-pointer ${
+                  isMidnight ? "border border-[#e6c38d]/45" : "border border-rose-200/75"
+                }`}
+              >
+                <BsHeartFill
+                  size={14}
+                  className={isMidnight ? "text-[#f5e1be]" : "text-rose-50"}
+                />
+                <span>Open Your Gift</span>
+                <BsArrowRight size={15} />
+              </button>
+              <span
+                className={`text-[10px] uppercase tracking-[0.22em] ${
+                  isMidnight ? "text-[#fdf6f0]/35" : "text-rose-900/55"
+                }`}
+              >
+                Use arrows, scroll, or tap dots
               </span>
             </div>
           </div>
         </section>
 
-        {/* SCENE 2: CURTAIN REVEAL 3D CAKE & FLICKERING CANDLES */}
+        {/* CHAPTER 2: 6 REASONS I ADORE YOU (3D FLIP CARDS + IRIS REVEAL) */}
         <section
           className={`bday-scene bday-scene-curtain text-center ${
             scene === 1 ? "active" : scene > 1 ? "before" : "after"
           }`}
         >
-          <div className="max-w-xl mx-auto w-full flex flex-col items-center">
-            <p className="bday-stagger bday-stagger-1 text-xs uppercase tracking-[0.24em] text-rose-700 font-bold mb-1.5">
+          <div className="max-w-3xl mx-auto w-full flex flex-col items-center">
+            <p
+              className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
+            >
               Chapter Two
             </p>
             <h2
-              className="bday-stagger bday-stagger-2 text-3xl sm:text-5xl font-bold text-rose-950 mb-1.5 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
-              style={{ fontFamily: "Charm, serif" }}
+              className={`bday-stagger bday-stagger-2 text-3xl sm:text-5xl mb-2 ${headingTextClass}`}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
-              Make a quiet wish,{" "}
-              <span className="text-rose-600">{displayName}</span> ✨
+              6 Reasons I Adore You
             </h2>
-            <p className="bday-stagger bday-stagger-3 text-xs sm:text-sm text-rose-900/85 mb-4">
-              {candlesAllBlown
-                ? "Wish sent to the stars ✨ May every dream come true."
-                : "Drag the 3D cake to spin, or tap below to blow out the candles."}
-            </p>
 
-            <div className="bday-stagger bday-stagger-3">
-              <Birthday3DScene
-                opened
-                candlesLit={candlesLit}
-                onCandleToggle={handleToggleSingleCandle}
-              />
+            <div className="bday-stagger bday-stagger-3 flex flex-wrap items-center justify-center gap-3 mb-6">
+              <span
+                className={`px-4 py-1.5 rounded-full text-xs font-medium shadow-sm ${glassPillClass}`}
+              >
+                {unlockedReasonsCount} / 6 notes unlocked
+              </span>
+              <button
+                type="button"
+                onClick={handleRevealAllReasons}
+                className={`px-4 py-1.5 rounded-full text-xs font-medium shadow-sm transition-all ${
+                  isMidnight
+                    ? "bg-[#e6c38d]/15 border border-[#e6c38d]/35 text-[#f5e1be] hover:bg-[#e6c38d]/25"
+                    : "bg-white/85 hover:bg-white text-rose-900 border border-rose-300/80"
+                }`}
+              >
+                Reveal All
+              </button>
             </div>
 
-            <div className="bday-stagger bday-stagger-4 mt-5 flex flex-wrap items-center justify-center gap-3">
-              {!candlesAllBlown ? (
-                <button
-                  type="button"
-                  onClick={handleBlowAllCandles}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-rose-950 hover:bg-rose-900 text-white text-sm font-semibold shadow-lg active:scale-95 transition-all"
+            <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-7">
+              {reasons.map((text, idx) => (
+                <div
+                  key={idx}
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => handleFlipReason(idx, e)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleFlipReason(idx, e);
+                    }
+                  }}
+                  aria-label={`Flip reason card ${idx + 1}`}
+                  className={`love-card-wrap ${
+                    flippedReasons[idx] ? "flipped" : ""
+                  }`}
                 >
-                  <BsWind size={16} className="text-amber-300" />
-                  <span>Make a Wish &amp; Blow</span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => goToScene(2)}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-rose-600 to-pink-600 text-white text-sm font-semibold shadow-lg hover:brightness-105 active:scale-95 transition-all"
-                >
-                  <span>Read Your Letter</span>
-                  <BsArrowRight size={15} />
-                </button>
-              )}
+                  <div className="love-card-inner">
+                    <div className="love-card-face love-card-front">
+                      <span
+                        className={`text-3xl mb-1 ${
+                          isMidnight ? "text-[#e6c38d]/85" : "text-white"
+                        }`}
+                        style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                      >
+                        0{idx + 1}
+                      </span>
+                      <span
+                        className={`text-[10px] uppercase tracking-[0.22em] ${
+                          isMidnight ? "text-[#f4b6c2]/80" : "text-rose-100"
+                        }`}
+                      >
+                        Tap to unlock
+                      </span>
+                    </div>
+                    <div className="love-card-face love-card-back">
+                      <span
+                        className={`text-[10px] uppercase tracking-[0.2em] font-semibold mb-1.5 ${
+                          isMidnight ? "text-[#c94c65]" : "text-rose-600"
+                        }`}
+                      >
+                        Reason 0{idx + 1}
+                      </span>
+                      <p
+                        className={`italic text-sm sm:text-[15px] leading-snug ${
+                          isMidnight ? "text-[#1a070d]" : "text-rose-950"
+                        }`}
+                        style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                      >
+                        {text}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="bday-stagger bday-stagger-4">
+              <button
+                type="button"
+                onClick={() => goToScene(2)}
+                className={`inline-flex items-center gap-2 px-7 py-3 rounded-full font-semibold text-xs sm:text-sm active:scale-95 transition-all ${primaryBtnClass}`}
+              >
+                <span>Our Memories</span>
+                <BsArrowRight size={15} />
+              </button>
             </div>
           </div>
         </section>
 
-        {/* SCENE 3: TACTILE 3D-PERSPECTIVE HEARTFELT LETTER */}
+        {/* CHAPTER 3: MEMORY POLAROID DECK + LIGHTBOX */}
         <section
           className={`bday-scene text-center ${
             scene === 2 ? "active" : scene > 2 ? "before" : "after"
           }`}
         >
-          <div className="max-w-2xl mx-auto w-full flex flex-col items-center">
-            <p className="bday-stagger bday-stagger-1 text-xs uppercase tracking-[0.24em] text-rose-700 font-bold mb-1.5">
+          <div className="max-w-xl mx-auto w-full flex flex-col items-center">
+            <p
+              className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
+            >
               Chapter Three
             </p>
             <h2
-              className="bday-stagger bday-stagger-2 text-3xl sm:text-5xl font-bold text-rose-950 mb-1.5 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
-              style={{ fontFamily: "Charm, serif" }}
+              className={`bday-stagger bday-stagger-2 text-3xl sm:text-5xl mb-1.5 ${headingTextClass}`}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
-              Words from the heart 💌
+              Our Captured Moments
             </h2>
-            <p className="bday-stagger bday-stagger-3 text-xs sm:text-sm text-rose-900/85 mb-12 sm:mb-16">
-              Tap the envelope to break the wax seal and reveal your note.
+            <p className={`bday-stagger bday-stagger-3 text-xs sm:text-sm mb-6 ${mutedSubClass}`}>
+              Swipe the stack, or tap the front photo to open it full screen.
             </p>
 
-            <div className="bday-stagger bday-stagger-3 pt-4">
-              <EnvelopeLetter
-                isOpen={envelopeOpen}
-                onToggle={handleToggleEnvelope}
-                recipientName={displayName}
-                senderName={senderName}
-                message={customMessage}
+            <div className="bday-stagger bday-stagger-3">
+              <PolaroidDeck
+                theme={theme}
+                photos={photos}
+                activeIndex={memoryIndex}
+                onPrev={() => {
+                  setMemoryIndex(
+                    (prev) => (prev - 1 + photos.length) % photos.length
+                  );
+                  playSoftClick(soundEnabled);
+                }}
+                onNext={() => {
+                  setMemoryIndex((prev) => (prev + 1) % photos.length);
+                  playSoftClick(soundEnabled);
+                }}
+                onOpenLightbox={(idx) => setLightboxIdx(idx)}
+                actionButton={
+                  <button
+                    type="button"
+                    onClick={() => goToScene(3)}
+                    className={`ml-2 inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-semibold text-xs sm:text-sm active:scale-95 transition-all ${primaryBtnClass}`}
+                  >
+                    <span>Love Letter</span>
+                    <BsArrowRight size={14} />
+                  </button>
+                }
               />
-            </div>
-
-            <div className="bday-stagger bday-stagger-4 mt-8 flex flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={openPersonalizeModal}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/85 hover:bg-white border border-rose-200 text-xs sm:text-sm font-semibold text-rose-900 shadow-sm transition-all"
-              >
-                <BsPencilSquare size={14} className="text-rose-600" />
-                <span>Edit / Personalize</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => goToScene(3)}
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-rose-950 hover:bg-rose-900 text-white text-xs sm:text-sm font-semibold shadow-md transition-all"
-              >
-                <span>Memory Moments</span>
-                <BsArrowRight size={14} />
-              </button>
             </div>
           </div>
         </section>
 
-        {/* SCENE 4: POLAROID MEMORY DECK */}
+        {/* CHAPTER 4: WAX-SEAL LOVE LETTER WITH TYPEWRITER OPTION */}
         <section
           className={`bday-scene text-center ${
             scene === 3 ? "active" : scene > 3 ? "before" : "after"
           }`}
         >
-          <div className="max-w-xl mx-auto w-full flex flex-col items-center">
-            <p className="bday-stagger bday-stagger-1 text-xs uppercase tracking-[0.24em] text-rose-700 font-bold mb-1">
+          <div className="max-w-2xl mx-auto w-full flex flex-col items-center">
+            <p
+              className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
+            >
               Chapter Four
             </p>
             <h2
-              className="bday-stagger bday-stagger-2 text-3xl sm:text-5xl font-bold text-rose-950 mb-1.5 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
-              style={{ fontFamily: "Charm, serif" }}
+              className={`bday-stagger bday-stagger-2 text-3xl sm:text-5xl mb-1.5 ${headingTextClass}`}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
             >
-              Things worth celebrating 🌸
+              Words From My Heart
             </h2>
-            <p className="bday-stagger bday-stagger-3 text-xs sm:text-sm text-rose-900/85 mb-5">
-              Tap a card or use arrows to fan through why you matter.
+            <p
+              className={`bday-stagger bday-stagger-3 text-xs sm:text-sm mb-14 sm:mb-20 ${mutedSubClass}`}
+            >
+              Tap the crimson wax seal to unfold your letter.
             </p>
 
-            <div className="bday-stagger bday-stagger-3">
-              <PolaroidDeck
-                activeIndex={memoryIndex}
-                onPrev={() => {
-                  setMemoryIndex(
-                    (prev) =>
-                      (prev - 1 + BIRTHDAY_MEMORIES.length) %
-                      BIRTHDAY_MEMORIES.length
-                  );
-                  playSoftClick(soundEnabled);
-                }}
-                onNext={() => {
-                  setMemoryIndex((prev) => (prev + 1) % BIRTHDAY_MEMORIES.length);
-                  playSoftClick(soundEnabled);
-                }}
+            <div className="bday-stagger bday-stagger-3 pt-4">
+              <EnvelopeLetter
+                theme={theme}
+                isOpen={envelopeOpen}
+                onToggle={handleToggleEnvelope}
+                recipientName={displayName}
+                senderName={fromName}
+                displayedText={envelopeOpen ? typedLetter : letter}
+                isTyping={isTyping}
+                onSkipTypewriter={handleSkipTypewriter}
               />
             </div>
 
-            <div className="bday-stagger bday-stagger-4 mt-5">
+            <div className="bday-stagger bday-stagger-4 mt-10 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setDrawerOpen(true)}
+                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-medium shadow-sm transition-all ${glassPillClass}`}
+              >
+                <BsPencilSquare size={14} />
+                <span>Edit Letter</span>
+              </button>
               <button
                 type="button"
                 onClick={() => goToScene(4)}
-                className="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-rose-600 to-pink-600 text-white text-xs sm:text-sm font-semibold shadow-lg hover:brightness-105 active:scale-95 transition-all"
+                className={`inline-flex items-center gap-2 px-7 py-2.5 rounded-full font-semibold text-xs sm:text-sm active:scale-95 transition-all ${primaryBtnClass}`}
               >
-                <span>Open Finale</span>
+                <span>Make a Wish</span>
                 <BsArrowRight size={14} />
               </button>
             </div>
           </div>
         </section>
 
-        {/* SCENE 5: GRAND EMOTIONAL CELEBRATION & SHARE */}
+        {/* CHAPTER 5: 5-CANDLE BIRTHDAY CAKE, MIC BLOW & FLOATING SKY LANTERNS */}
         <section
-          className={`bday-scene text-center ${scene === 4 ? "active" : "after"}`}
+          className={`bday-scene text-center ${
+            scene === 4 ? "active" : scene > 4 ? "before" : "after"
+          }`}
         >
-          <div className="max-w-2xl mx-auto w-full flex flex-col items-center space-y-3">
-            <img
-              src={celebrationCat.src}
-              alt={celebrationCat.alt}
-              width={160}
-              height={160}
-              className="bday-stagger bday-stagger-1 w-36 h-36 sm:w-44 sm:h-44 object-contain rounded-2xl bg-white/80 p-1.5 shadow-xl border border-white"
-            />
-
-            <h2
-              className="bday-stagger bday-stagger-2 text-4xl sm:text-6xl font-bold leading-[1.08] text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]"
-              style={{ fontFamily: "Charm, serif" }}
-            >
-              Happy Birthday,{" "}
-              <span className="italic text-rose-600">{displayName}.</span>
-            </h2>
-
+          <div className="max-w-xl mx-auto w-full flex flex-col items-center">
             <p
-              className="bday-stagger bday-stagger-3 text-xl sm:text-2xl text-rose-950 max-w-lg mx-auto leading-snug drop-shadow-[0_1px_10px_rgba(255,255,255,0.9)]"
-              style={{ fontFamily: "Beau Rivage, serif" }}
+              className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
             >
-              May every chapter ahead feel as warm, gentle, and loved as the joy you bring to everyone around you. — {senderName} 💖
+              Chapter Five
+            </p>
+            <h2
+              className={`bday-stagger bday-stagger-2 text-3xl sm:text-5xl mb-1.5 ${headingTextClass}`}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              Make a Wish,{" "}
+              <span className={isMidnight ? "italic text-[#e6c38d]" : "italic text-rose-600"}>
+                {displayName}
+              </span>
+            </h2>
+            <p className={`bday-stagger bday-stagger-3 text-xs sm:text-sm mb-4 ${mutedSubClass}`}>
+              {allCandlesOut
+                ? "Every candle is out — the night is glowing for you."
+                : "Tap each candle individually, or blow them all out together."}
             </p>
 
-            <div className="bday-stagger bday-stagger-3 w-full flex justify-center">
-              <WordMarquee
-                sentences={LOVING_SENTENCES}
-                label="With All My Heart"
+            <div className="bday-stagger bday-stagger-3 w-full">
+              <BirthdayCakeSVG
+                theme={theme}
+                candlesLit={candles}
+                onCandleToggle={handleToggleCandle}
               />
             </div>
 
-            <div className="bday-stagger bday-stagger-4 flex flex-wrap items-center justify-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={handleSendHug}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white text-xs sm:text-sm font-semibold shadow-lg hover:scale-105 active:scale-95 transition-all"
+            {!allCandlesOut ? (
+              <div className="bday-stagger bday-stagger-4 flex flex-wrap items-center justify-center gap-2.5 mt-3">
+                <button
+                  type="button"
+                  onClick={handleBlowAllCandles}
+                  className={`inline-flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs sm:text-sm active:scale-95 transition-all ${primaryBtnClass}`}
+                >
+                  <BsWind size={15} />
+                  <span>Make a Wish &amp; Blow Out</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleStartMicBlow}
+                  className={`inline-flex items-center gap-2 px-4 py-3 rounded-full text-xs font-medium shadow-sm transition-all ${
+                    micActive
+                      ? "bg-rose-600 text-white border border-white animate-pulse"
+                      : glassPillClass
+                  }`}
+                >
+                  <BsMicFill size={14} />
+                  <span>{micActive ? "Blow now..." : "Use Mic"}</span>
+                </button>
+              </div>
+            ) : (
+              <div
+                className={`w-full max-w-md rounded-2xl backdrop-blur-xl p-4 mt-4 space-y-3 border shadow-xl ${
+                  isMidnight
+                    ? "bg-[#1a070d]/85 border-[#e6c38d]/40 text-[#fdf6f0]"
+                    : "bg-gradient-to-br from-white/85 via-rose-50/85 to-pink-100/80 border-rose-200 text-rose-950"
+                }`}
               >
-                <BsHeartFill size={14} />
-                <span>Send a Hug</span>
-              </button>
+                <p
+                  className={`italic text-base ${
+                    isMidnight ? "text-[#f5e1be]" : "text-rose-900"
+                  }`}
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                >
+                  All candles are out. Write a secret wish and release a sky lantern.
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    maxLength={60}
+                    value={wishText}
+                    onChange={(e) => setWishText(e.target.value)}
+                    placeholder="My secret birthday wish..."
+                    className={`flex-1 px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none ${
+                      isMidnight
+                        ? "bg-[#0f0408]/70 border-[#e6c38d]/30 text-[#fdf6f0] placeholder-[#fdf6f0]/35 focus:border-[#e6c38d]"
+                        : "bg-white border-rose-300 text-rose-950 placeholder-rose-400 focus:ring-2 focus:ring-rose-500/50"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleReleaseLantern}
+                    className={`px-5 py-2.5 rounded-xl font-semibold text-xs hover:opacity-95 active:scale-95 transition-all whitespace-nowrap ${
+                      isMidnight
+                        ? "bg-gradient-to-r from-[#c94c65] to-[#e6c38d] text-[#0f0408]"
+                        : "bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white"
+                    }`}
+                  >
+                    Release Lantern
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => goToScene(5)}
+                  className={`w-full py-2.5 rounded-xl border text-xs font-medium transition-all ${
+                    isMidnight
+                      ? "bg-[#e6c38d]/15 hover:bg-[#e6c38d]/25 border-[#e6c38d]/35 text-[#f5e1be]"
+                      : "bg-rose-100/80 hover:bg-rose-200/80 border-rose-200 text-rose-900"
+                  }`}
+                >
+                  Continue to Love Coupons →
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
 
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-md transition-all"
-              >
-                <BsWhatsapp size={15} />
-                <span>Reply 💕</span>
-              </a>
+        {/* CHAPTER 6: FOREVER YOURS (LOVE COUPONS, KEEPSAKE PNG, WHATSAPP & SHARE) */}
+        <section
+          className={`bday-scene text-center ${scene === 5 ? "active" : "after"}`}
+        >
+          <div className="max-w-3xl mx-auto w-full flex flex-col items-center">
+            <p
+              className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
+            >
+              Chapter Six — Forever Yours
+            </p>
+            <h2
+              className={`bday-stagger bday-stagger-2 text-3xl sm:text-5xl mb-2 ${headingTextClass}`}
+              style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+            >
+              Promise Vouchers
+            </h2>
+            <p className={`bday-stagger bday-stagger-3 text-xs sm:text-sm mb-6 max-w-md ${mutedSubClass}`}>
+              Redeem any of these whenever your heart desires. Valid forever, with all my love.
+            </p>
 
-              <button
-                type="button"
-                onClick={handleSharePersonalizedLink}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-rose-950 hover:bg-rose-900 text-white text-xs sm:text-sm font-semibold shadow-md active:scale-95 transition-all"
-              >
-                <BsLink45Deg size={16} className="text-amber-300" />
-                <span>Share Link</span>
-              </button>
+            {/* 3 Interactive Redeemable Love Coupons */}
+            <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-8">
+              {coupons.map((coupon, idx) => (
+                <div
+                  key={idx}
+                  className={`coupon-card p-5 flex flex-col justify-between text-left ${
+                    coupon.redeemed ? "redeemed" : ""
+                  }`}
+                >
+                  <div>
+                    <span
+                      className={`text-[10px] uppercase tracking-[0.22em] font-semibold ${
+                        isMidnight ? "text-[#e6c38d]" : "text-rose-600"
+                      }`}
+                    >
+                      Voucher 0{idx + 1}
+                    </span>
+                    <h3
+                      className={`text-lg mt-1 mb-1.5 leading-snug ${
+                        isMidnight ? "text-[#fdf6f0]" : "text-rose-950 font-semibold"
+                      }`}
+                      style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                    >
+                      {coupon.title}
+                    </h3>
+                    <p
+                      className={`italic text-sm leading-snug ${
+                        isMidnight ? "text-[#fdf6f0]/70" : "text-rose-900/85"
+                      }`}
+                      style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                    >
+                      {coupon.desc}
+                    </p>
+                  </div>
 
-              <button
-                type="button"
-                onClick={handleReplay}
-                className="inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-white/85 hover:bg-white border border-rose-200 text-rose-900 text-xs sm:text-sm font-semibold transition-all"
-              >
-                <BsArrowCounterclockwise size={15} />
-                <span>Replay</span>
-              </button>
+                  <button
+                    type="button"
+                    disabled={coupon.redeemed}
+                    onClick={(e) => handleRedeemCoupon(idx, e)}
+                    className={`mt-4 w-full py-2 rounded-full text-xs font-semibold transition-all ${
+                      coupon.redeemed
+                        ? isMidnight
+                          ? "bg-[#e6c38d]/15 text-[#e6c38d]/60 cursor-default"
+                          : "bg-rose-100 text-rose-500 cursor-default"
+                        : isMidnight
+                          ? "bg-[#e6c38d]/20 border border-[#e6c38d]/50 text-[#f5e1be] hover:bg-[#e6c38d] hover:text-[#0f0408]"
+                          : "bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 text-white shadow-sm hover:brightness-105"
+                    }`}
+                  >
+                    {coupon.redeemed ? "Claimed" : "Redeem With Love"}
+                  </button>
+
+                  <div className="coupon-stamp px-4 py-1.5 rounded-full border-2 border-[#e6c38d] bg-rose-600 text-white text-[10px] uppercase tracking-[0.2em] font-bold shadow-xl whitespace-nowrap">
+                    Redeemed with Love
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Finale Actions */}
+            <div className="bday-stagger bday-stagger-4 flex flex-col items-center gap-2.5">
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadVibrantKeepsakePng({
+                      to: displayName,
+                      from: fromName,
+                      letter,
+                      theme,
+                    })
+                  }
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-xs sm:text-sm active:scale-95 transition-all ${primaryBtnClass}`}
+                >
+                  <BsDownload size={14} />
+                  <span>Download Keepsake Card</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={exportingType !== null}
+                  onClick={() => handleDownloadFullStory("pdf")}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-xs sm:text-sm active:scale-95 transition-all ${
+                    isMidnight
+                      ? "bg-[#f5e1be] hover:bg-white text-[#0f0408] shadow-lg"
+                      : "bg-white/90 hover:bg-white text-rose-900 border border-rose-300 shadow-md"
+                  } ${exportingType === "pdf" ? "opacity-70 cursor-wait" : ""}`}
+                >
+                  <BsFileEarmarkPdf size={14} />
+                  <span>
+                    {exportingType === "pdf" ? "Saving PDF..." : "Save Full Story (PDF)"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={exportingType !== null}
+                  onClick={() => handleDownloadFullStory("image")}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-xs sm:text-sm active:scale-95 transition-all ${
+                    isMidnight
+                      ? "bg-[#f5e1be] hover:bg-white text-[#0f0408] shadow-lg"
+                      : "bg-white/90 hover:bg-white text-rose-900 border border-rose-300 shadow-md"
+                  } ${exportingType === "image" ? "opacity-70 cursor-wait" : ""}`}
+                >
+                  <BsFileEarmarkImage size={14} />
+                  <span>
+                    {exportingType === "image"
+                      ? "Saving Image..."
+                      : "Save Full Story (Image)"}
+                  </span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => handleShareLink()}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-medium text-xs sm:text-sm active:scale-95 transition-all ${
+                    isMidnight
+                      ? "bg-[#c94c65] hover:bg-[#8f1d35] text-[#fdf6f0] shadow-lg"
+                      : "bg-white/85 hover:bg-white text-rose-900 border border-rose-300/80 shadow-md"
+                  }`}
+                >
+                  <BsShareFill size={13} />
+                  <span>Share With Them</span>
+                </button>
+
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all ${glassPillClass}`}
+                >
+                  <BsWhatsapp size={15} />
+                  <span>Message me back</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleReplay}
+                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium transition-all active:scale-95 ${glassPillClass}`}
+                >
+                  <BsArrowCounterclockwise size={15} />
+                  <span>Replay Journey</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Inline Personalize Modal */}
-      {modalOpen && (
+      {/* Full-Screen Polaroid Lightbox */}
+      {lightboxIdx !== null && photos[lightboxIdx] && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="personalize-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-rose-950/40 backdrop-blur-sm p-4"
+          onClick={() => setLightboxIdx(null)}
+          className={`fixed inset-0 z-50 flex items-center justify-center backdrop-blur-md p-4 ${
+            isMidnight ? "bg-[#0f0408]/90" : "bg-rose-900/45"
+          }`}
         >
-          <div className="bg-white w-full max-w-md rounded-3xl p-6 sm:p-7 shadow-2xl border border-rose-200 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3
-                id="personalize-modal-title"
-                className="text-2xl font-bold text-rose-950"
-                style={{ fontFamily: "Charm, serif" }}
-              >
-                Personalize Your Note 💌
-              </h3>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Close personalize modal"
-                className="w-8 h-8 rounded-full hover:bg-rose-100 flex items-center justify-center text-rose-700"
-              >
-                <BsX size={20} />
-              </button>
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`relative max-w-lg w-full rounded-2xl p-4 sm:p-5 shadow-2xl border ${
+              isMidnight
+                ? "bg-[#fdf6f0] text-[#1a070d] border-[#e6c38d]/50"
+                : "bg-white text-rose-950 border-rose-200"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setLightboxIdx(null)}
+              aria-label="Close memory lightbox"
+              className={`absolute -top-3 -right-3 w-9 h-9 rounded-full border-2 flex items-center justify-center shadow-lg ${
+                isMidnight
+                  ? "bg-[#1a070d] text-[#e6c38d] border-[#e6c38d]/50 hover:bg-[#2d0b16]"
+                  : "bg-rose-600 text-white border-white"
+              }`}
+            >
+              <BsX size={20} />
+            </button>
+            <img
+              src={photos[lightboxIdx].src}
+              alt={photos[lightboxIdx].caption}
+              className={`w-full max-h-[60vh] object-contain rounded-xl mb-4 ${
+                isMidnight ? "bg-[#1a070d]" : "bg-rose-50"
+              }`}
+            />
+            <div
+              className={`flex items-center justify-between text-[11px] uppercase tracking-[0.2em] font-semibold mb-1 ${
+                isMidnight ? "text-[#c94c65]" : "text-rose-600"
+              }`}
+            >
+              <span>{photos[lightboxIdx].date || "Captured Moment"}</span>
+              <span>Memory</span>
             </div>
-
-            <div className="space-y-3 text-left">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label
-                    htmlFor="bday-edit-to"
-                    className="block text-[11px] uppercase tracking-wider font-bold text-rose-700 mb-1"
-                  >
-                    To
-                  </label>
-                  <input
-                    id="bday-edit-to"
-                    type="text"
-                    maxLength={24}
-                    value={draftTo}
-                    onChange={(e) => setDraftTo(e.target.value)}
-                    placeholder="Her / His name"
-                    className="w-full px-3.5 py-2 rounded-xl bg-rose-50/70 border border-rose-200 text-sm text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500/50"
-                  />
-                </div>
-                <div>
-                  <label
-                    htmlFor="bday-edit-from"
-                    className="block text-[11px] uppercase tracking-wider font-bold text-rose-700 mb-1"
-                  >
-                    From
-                  </label>
-                  <input
-                    id="bday-edit-from"
-                    type="text"
-                    maxLength={24}
-                    value={draftFrom}
-                    onChange={(e) => setDraftFrom(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full px-3.5 py-2 rounded-xl bg-rose-50/70 border border-rose-200 text-sm text-rose-950 focus:outline-none focus:ring-2 focus:ring-rose-500/50"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="bday-edit-msg"
-                  className="block text-[11px] uppercase tracking-wider font-bold text-rose-700 mb-1"
-                >
-                  Heartfelt Message
-                </label>
-                <textarea
-                  id="bday-edit-msg"
-                  rows={4}
-                  maxLength={280}
-                  value={draftMsg}
-                  onChange={(e) => setDraftMsg(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/70 border border-rose-200 text-sm text-rose-950 leading-relaxed focus:outline-none focus:ring-2 focus:ring-rose-500/50 resize-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-full text-xs font-semibold text-rose-800 hover:bg-rose-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={savePersonalization}
-                className="px-6 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm"
-              >
-                Save Changes
-              </button>
-            </div>
+            <p
+              className="italic text-lg sm:text-xl"
+              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+            >
+              {photos[lightboxIdx].caption}
+            </p>
           </div>
         </div>
       )}
 
-      {/* Toast Notification */}
+      {/* Slide-Over Customize Drawer (Clean Default Settings Theme) */}
+      <CustomizeKeepsakeDrawer
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        config={{
+          theme,
+          to: toName || "Maya",
+          from: fromName,
+          showSince,
+          sinceDate,
+          letter,
+          reasons,
+          photos,
+          coupons,
+        }}
+        onThemeChange={(nextTheme) => {
+          setTheme(nextTheme);
+          showToast(
+            nextTheme === "midnight"
+              ? "Midnight Rose & Champagne Gold active"
+              : "Proposal Pink schema active"
+          );
+        }}
+        onSave={(cleaned) => handleSaveCustomize(cleaned, false)}
+        onSaveAndShare={(cleaned) => handleSaveCustomize(cleaned, true)}
+        onApplyPreset={handleApplyPreset}
+        onUploadPhoto={(idx, dataUrl) => {
+          setPhotos((prev) =>
+            prev.map((item, i) => (i === idx ? { ...item, src: dataUrl } : item))
+          );
+          showToast(`Memory 0${idx + 1} photo updated!`);
+        }}
+      />
+
+      {/* Subtle Toast */}
       {toastMsg && (
-        <div className="fixed bottom-20 sm:bottom-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none animate-fade-in-up">
-          <div className="bg-rose-950 text-white px-5 py-2.5 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2 border border-rose-300/30">
-            <BsStars className="text-amber-300" />
+        <div className="fixed bottom-20 sm:bottom-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none animate-fade-in-up">
+          <div
+            className={`px-5 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2 border ${
+              isMidnight
+                ? "bg-[#fdf6f0] text-[#0f0408] border-[#e6c38d]"
+                : "bg-gradient-to-r from-rose-700 via-rose-600 to-pink-600 text-white border-rose-200/70"
+            }`}
+          >
+            <BsStars className={isMidnight ? "text-[#c94c65]" : "text-rose-100"} />
             <span>{toastMsg}</span>
           </div>
         </div>
@@ -1031,27 +1580,28 @@ export default function Birthday3DPage() {
         href="https://anasalamportfolio.netlify.app/"
         target="_blank"
         rel="noopener noreferrer"
-        className="fixed bottom-4 left-4 z-30 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
+        className={`fixed bottom-4 left-4 z-30 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${glassPillClass}`}
       >
         Developed by Anas
       </a>
 
-      {/* Audio Dock */}
-      <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 bg-white/75 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3 py-1.5">
+      {/* Audio Control Dock */}
+      <div
+        className={`fixed bottom-4 right-4 z-30 flex items-center gap-2 shadow-lg rounded-full px-3 py-1.5 ${glassPillClass}`}
+      >
         {currentTrackTitle && (
-          <div className="hidden sm:flex items-center gap-1.5 pr-1 text-xs text-rose-800 max-w-[155px] truncate">
+          <div className="hidden sm:flex items-center gap-1.5 pr-1 text-xs max-w-[155px] truncate">
             <BsMusicNoteBeamed
               className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`}
             />
             <span className="truncate">{currentTrackTitle}</span>
           </div>
         )}
-
         <button
           type="button"
           onClick={handleTogglePlayPause}
           aria-label={isPlaying ? "Pause music" : "Play music"}
-          className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+          className="p-1.5 rounded-full hover:opacity-75 transition-opacity"
         >
           {isPlaying ? <BsPauseFill size={18} /> : <BsPlayFill size={18} />}
         </button>
@@ -1061,11 +1611,11 @@ export default function Birthday3DPage() {
             playMusicTrack((currentTrackIndex + 1) % BIRTHDAY_PLAYLIST.length)
           }
           aria-label="Next birthday song"
-          className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+          className="p-1.5 rounded-full hover:opacity-75 transition-opacity"
         >
           <BsSkipForwardFill size={17} />
         </button>
       </div>
-    </>
+    </div>
   );
 }

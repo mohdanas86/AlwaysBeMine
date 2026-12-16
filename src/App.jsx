@@ -146,6 +146,7 @@ export default function App() {
       ? ROUTE_CONFIG["/proposal"]
       : ROUTE_CONFIG[normalizedPath] || null;
   const isNotFound = !resolvedRoute;
+  const isBirthdayRoute = resolvedRoute?.canonicalPath === "/birthday-3d";
   const ActivePage = resolvedRoute ? resolvedRoute.Component : NotFoundPage;
 
   useEffect(() => {
@@ -198,7 +199,7 @@ export default function App() {
     <>
       <CustomCursor />
       <PinkMeshBackground />
-      <AmbientSparklesOverlay />
+      {!isBirthdayRoute && <AmbientSparklesOverlay />}
       <Suspense fallback={null}>
         <ActivePage />
       </Suspense>

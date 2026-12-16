@@ -373,9 +373,9 @@ body {
 /* Tactile 3D-Perspective Envelope in PookieTap Rose-Blush Palette */
 .bday-envelope-container {
   position: relative;
-  width: min(90vw, 430px);
-  height: 270px;
-  perspective: 1200px;
+  width: min(92vw, 460px);
+  height: 295px;
+  perspective: 1400px;
   cursor: pointer;
 }
 
@@ -383,8 +383,8 @@ body {
   position: absolute;
   inset: 0;
   background: linear-gradient(145deg, #ffe4ef 0%, #fbcfe8 100%);
-  border-radius: 18px;
-  box-shadow: 0 26px 56px -16px rgba(159, 18, 57, 0.32);
+  border-radius: 16px;
+  box-shadow: 0 28px 60px -16px rgba(159, 18, 57, 0.34);
   border: 1.5px solid rgba(255, 255, 255, 0.85);
 }
 
@@ -393,29 +393,29 @@ body {
   left: 16px;
   right: 16px;
   bottom: 16px;
-  height: 238px;
+  height: 262px;
   background: linear-gradient(180deg, #ffffff 0%, #fff5f8 100%);
-  border-radius: 14px;
-  padding: 1.25rem 1.4rem;
-  box-shadow: 0 12px 28px -10px rgba(159, 18, 57, 0.22);
+  border-radius: 12px;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 0 14px 36px -10px rgba(159, 18, 57, 0.25);
   border: 1px solid rgba(244, 114, 182, 0.35);
   transform: translateY(0);
   transition:
-    transform 0.95s cubic-bezier(0.34, 1.22, 0.64, 1),
+    transform 0.95s cubic-bezier(0.34, 1.2, 0.64, 1),
     height 0.8s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.8s ease;
   z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 .bday-envelope-container.is-open .bday-letter-paper {
   transform: translateY(-96px);
-  height: 295px;
-  box-shadow: 0 24px 52px -14px rgba(159, 18, 57, 0.3);
-  z-index: 5;
+  height: 335px;
+  box-shadow: 0 28px 65px -14px rgba(159, 18, 57, 0.32);
+  z-index: 6;
 }
 
 .bday-letter-line {
@@ -436,12 +436,12 @@ body {
 .bday-envelope-front {
   position: absolute;
   inset: 0;
-  border-radius: 18px;
+  border-radius: 16px;
   z-index: 3;
   pointer-events: none;
   background:
-    linear-gradient(155deg, transparent 49.6%, #fff1f6 50%),
-    linear-gradient(205deg, transparent 49.6%, #fce7f3 50%);
+    linear-gradient(156deg, transparent 49.6%, #fff1f6 50%),
+    linear-gradient(204deg, transparent 49.6%, #fce7f3 50%);
   clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
   box-shadow: inset 0 -1px 0 rgba(244, 63, 94, 0.2);
 }
@@ -451,15 +451,15 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 152px;
+  height: 168px;
   background: linear-gradient(180deg, #f9a8d4 0%, #fbcfe8 100%);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
   transform: rotateX(0deg);
-  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.32s;
+  transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1), z-index 0s linear 0.34s;
   z-index: 4;
-  border-top-left-radius: 18px;
-  border-top-right-radius: 18px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
 }
 
 .bday-envelope-container.is-open .bday-envelope-flap {
@@ -469,45 +469,49 @@ body {
 
 .bday-envelope-seal {
   position: absolute;
-  top: 120px;
+  top: 132px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 6;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 7;
+  transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .bday-envelope-container.is-open .bday-envelope-seal {
   opacity: 0;
-  transform: translateX(-50%) scale(0.5);
+  transform: translateX(-50%) scale(1.6) rotate(22deg);
   pointer-events: none;
 }
 
 /* Polaroid Memory Deck */
 .bday-polaroid-deck {
   position: relative;
-  width: min(88vw, 340px);
-  height: 365px;
+  width: min(86vw, 330px);
+  height: 390px;
 }
 
 .bday-polaroid-card {
   position: absolute;
   inset: 0;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(12px);
-  border-radius: 20px;
-  padding: 1rem 1rem 1.4rem;
-  box-shadow: 0 22px 48px -14px rgba(159, 18, 57, 0.26);
+  border-radius: 14px;
+  padding: 14px 14px 20px;
+  box-shadow: 0 24px 52px -14px rgba(159, 18, 57, 0.3);
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  cursor: pointer;
+  cursor: grab;
   transform-origin: bottom center;
   transition:
-    transform 0.72s cubic-bezier(0.34, 1.32, 0.64, 1),
-    opacity 0.55s ease,
+    transform 0.68s cubic-bezier(0.34, 1.28, 0.64, 1),
+    opacity 0.5s ease,
     box-shadow 0.4s ease;
   will-change: transform, opacity;
+}
+
+.bday-polaroid-card:active {
+  cursor: grabbing;
 }
 
 .bday-polaroid-card:hover {
@@ -535,4 +539,298 @@ body {
     height: 8px;
     width: 24px;
   }
+}
+
+/* =====================================================================
+   VIBRANT ROSE-GOLD SHIMMER, 3D FLIP CARDS, TYPEWRITER & LOVE COUPONS
+===================================================================== */
+@keyframes goldShimmerSweep {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.btn-gold-shimmer {
+  background: linear-gradient(
+    110deg,
+    #be123c 0%,
+    #e11d48 36%,
+    #fb7185 50%,
+    #db2777 64%,
+    #be123c 100%
+  );
+  background-size: 250% auto;
+  animation:
+    goldShimmerSweep 4s linear infinite,
+    waxSealPulse 2.6s ease-in-out infinite;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-gold-shimmer:hover { transform: scale(1.05); }
+.btn-gold-shimmer:active { transform: scale(0.96); }
+
+/* 6 Reasons 3D Flip Cards */
+.love-card-wrap {
+  perspective: 1100px;
+  height: 158px;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .love-card-wrap { height: 175px; }
+}
+
+/* Chapter 5: 5-Candle SVG Cake Flicker & Smoke Puffs */
+@keyframes bdayCandleFlicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) skewX(-1deg); opacity: 0.96; }
+  35% { transform: scaleY(1.14) scaleX(0.92) skewX(2deg); opacity: 1; }
+  70% { transform: scaleY(0.93) scaleX(1.06) skewX(-2deg); opacity: 0.9; }
+}
+
+.candle-flame {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: bdayCandleFlicker 0.22s infinite alternate ease-in-out;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.candle-flame.out {
+  opacity: 0 !important;
+  transform: scale(0.08) translateY(-10px) !important;
+  animation: none !important;
+}
+
+.candle-halo {
+  transition: opacity 0.6s ease;
+}
+
+.candle-halo.out {
+  opacity: 0 !important;
+}
+
+@keyframes bdaySmokeUp {
+  0% { opacity: 0; transform: translateY(0) scale(0.5); }
+  25% { opacity: 0.65; }
+  100% { opacity: 0; transform: translateY(-50px) translateX(12px) scale(2.2); }
+}
+
+.smoke-puff {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.smoke-puff.puffing {
+  animation: bdaySmokeUp 1.8s ease-out forwards;
+}
+
+.love-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.34, 1.26, 0.64, 1);
+}
+
+.love-card-wrap.flipped .love-card-inner {
+  transform: rotateY(180deg);
+}
+
+.love-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 18px;
+  padding: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.love-card-front {
+  background: linear-gradient(
+    145deg,
+    #e11d48 0%,
+    #ec4899 55%,
+    #db2777 100%
+  );
+  border: 1.5px solid rgba(255, 228, 240, 0.85);
+  box-shadow: 0 14px 32px -10px rgba(190, 18, 60, 0.45);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.love-card-wrap:hover .love-card-front {
+  border-color: #ffffff;
+  box-shadow: 0 18px 36px -8px rgba(225, 29, 72, 0.55);
+}
+
+.love-card-back {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, #ffe4f0 100%);
+  color: #4c0519;
+  border: 1.5px solid rgba(244, 114, 182, 0.65);
+  transform: rotateY(180deg);
+  box-shadow: 0 16px 34px -10px rgba(190, 24, 93, 0.25);
+}
+
+/* Typewriter Caret */
+.type-cursor::after {
+  content: "|";
+  color: #e11d48;
+  animation: blinkCaret 0.75s infinite;
+  margin-left: 2px;
+}
+
+@keyframes blinkCaret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Redeemable Promise Coupons in Frosted Rose-White Glass */
+.coupon-card {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 228, 240, 0.86) 100%
+  );
+  backdrop-filter: blur(14px);
+  border: 1.5px dashed rgba(225, 29, 72, 0.5);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 14px 34px -12px rgba(190, 18, 60, 0.32);
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.coupon-card:hover:not(.redeemed) {
+  transform: translateY(-4px);
+  border-color: #e11d48;
+  box-shadow: 0 20px 40px -12px rgba(190, 24, 93, 0.42);
+}
+
+.coupon-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg) scale(1.75);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.coupon-card.redeemed .coupon-stamp {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+}
+
+.coupon-card.redeemed {
+  border-style: solid;
+  border-color: rgba(244, 63, 94, 0.45);
+}
+
+/* =====================================================================
+   MIDNIGHT ROSE & CHAMPAGNE GOLD THEME OVERRIDES (.bday-theme-midnight)
+===================================================================== */
+.bday-backdrop-midnight {
+  background: radial-gradient(circle at 50% 20%, #2d0b16 0%, #1a070d 45%, #0f0408 100%);
+  transition: background 1.4s ease;
+}
+
+.bday-backdrop-midnight.warm-glow {
+  background: radial-gradient(circle at 50% 35%, #4a1525 0%, #240912 52%, #120408 100%);
+}
+
+.bday-theme-midnight .bday-nav-dot {
+  background: rgba(230, 195, 141, 0.28);
+}
+
+.bday-theme-midnight .bday-nav-dot.active {
+  background: #e6c38d;
+  box-shadow: 0 0 12px rgba(230, 195, 141, 0.65);
+}
+
+.bday-theme-midnight .btn-gold-shimmer {
+  background: linear-gradient(110deg, #8f1d35 0%, #c94c65 40%, #e6c38d 52%, #c94c65 64%, #8f1d35 100%);
+  background-size: 250% auto;
+}
+
+.bday-theme-midnight .love-card-front {
+  background: linear-gradient(145deg, rgba(45, 11, 22, 0.88) 0%, rgba(26, 7, 13, 0.94) 100%);
+  border: 1px solid rgba(230, 195, 141, 0.32);
+  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.6);
+}
+
+.bday-theme-midnight .love-card-wrap:hover .love-card-front {
+  border-color: rgba(230, 195, 141, 0.7);
+  box-shadow: 0 22px 42px -12px rgba(230, 195, 141, 0.24);
+}
+
+.bday-theme-midnight .love-card-back {
+  background: linear-gradient(145deg, #fdf6f0 0%, #f5e6d8 100%);
+  color: #1a070d;
+  border: 1px solid rgba(230, 195, 141, 0.72);
+}
+
+.bday-theme-midnight .bday-polaroid-card {
+  background: #fdf6f0;
+  color: #1a070d;
+  border: 1px solid rgba(230, 195, 141, 0.5);
+  box-shadow: 0 26px 56px -16px rgba(0, 0, 0, 0.65);
+}
+
+.bday-theme-midnight .bday-envelope-back {
+  background: linear-gradient(160deg, #3b0f1d 0%, #240811 100%);
+  border: 1px solid rgba(230, 195, 141, 0.35);
+  box-shadow: 0 30px 65px -16px rgba(0, 0, 0, 0.72);
+}
+
+.bday-theme-midnight .bday-letter-paper {
+  background: linear-gradient(180deg, #fffaf4 0%, #f6ebdf 100%);
+  color: #1a070d;
+  border: 1px solid rgba(196, 154, 92, 0.45);
+  box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.4);
+}
+
+.bday-theme-midnight .bday-envelope-container.is-open .bday-letter-paper {
+  box-shadow: 0 28px 65px -14px rgba(230, 195, 141, 0.25), 0 0 60px rgba(230, 195, 141, 0.12);
+}
+
+.bday-theme-midnight .type-cursor::after {
+  color: #c94c65;
+}
+
+.bday-theme-midnight .bday-envelope-front {
+  background:
+    linear-gradient(156deg, transparent 49.6%, #451223 50%),
+    linear-gradient(204deg, transparent 49.6%, #340d1a 50%);
+  border-bottom: 1px solid rgba(230, 195, 141, 0.3);
+}
+
+.bday-theme-midnight .bday-envelope-flap {
+  background: linear-gradient(180deg, #521528 0%, #3a0e1c 100%);
+}
+
+.bday-theme-midnight .coupon-card {
+  background: linear-gradient(135deg, rgba(45, 11, 22, 0.88) 0%, rgba(22, 6, 11, 0.94) 100%);
+  border: 1px dashed rgba(230, 195, 141, 0.5);
+  box-shadow: 0 20px 40px -16px rgba(0, 0, 0, 0.65);
+}
+
+.bday-theme-midnight .coupon-card:hover:not(.redeemed) {
+  border-color: rgba(230, 195, 141, 0.9);
+  box-shadow: 0 20px 40px -14px rgba(230, 195, 141, 0.25);
+}
+
+.bday-theme-midnight .coupon-stamp {
+  background: rgba(15, 4, 8, 0.92);
+  color: #e6c38d;
+  border-color: #e6c38d;
+}
+
+.bday-theme-midnight .coupon-card.redeemed {
+  border-style: solid;
+  border-color: rgba(230, 195, 141, 0.35);
 }
