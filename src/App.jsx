@@ -14,6 +14,7 @@ import lovesvg from "./assets/All You Need Is Love SVG Cut File.svg";
 import loveInTheAirSvg from "./assets/Love In The Air SVG Cut File.svg";
 import Lovegif from "./assets/GifData/main_temp.gif";
 import heartGif from "./assets/GifData/happy.gif";
+import heartHoverGif from "./assets/GifData/heart.gif";
 import sadGif from "./assets/GifData/sad.gif";
 import WordMarquee from "./MarqueeProposal.jsx";
 import purposerose from "./assets/GifData/RoseCute.gif";
@@ -36,6 +37,7 @@ import yesgif8 from "./assets/GifData/Yes/lovecutie3.gif";
 import yesgif9 from "./assets/GifData/Yes/lovecutie9.gif";
 import yesgif10 from "./assets/GifData/Yes/lovecutie6.gif";
 import yesgif11 from "./assets/GifData/Yes/lovecutie4.gif";
+import yesgif12 from "./assets/GifData/Yes/lovecutie2.gif";
 
 // No GIFs
 import catComfort from "./assets/GifData/download (2).gif";
@@ -56,6 +58,8 @@ import yesmusic1 from "./assets/AudioTracks/Love_LoveMeLikeYouDo.mp3";
 import yesmusic2 from "./assets/AudioTracks/Love_EDPerfect.mp3";
 import yesmusic3 from "./assets/AudioTracks/Love_Nadaaniyan.mp3";
 import yesmusic4 from "./assets/AudioTracks/Love_JoTumMereHo.mp3";
+import yesmusic5 from "./assets/AudioTracks/Love_UntilIFoundYou.mp3";
+import yesmusic6 from "./assets/AudioTracks/Love_TheWalters.mp3";
 
 // No Music
 import nomusic1 from "./assets/AudioTracks/Rejection_WeDontTalkAnyMore.mp3";
@@ -63,6 +67,7 @@ import nomusic2 from "./assets/AudioTracks/Rejection_LoseYouToLoveMe.mp3";
 import nomusic3 from "./assets/AudioTracks/Reject_withoutMe.mp3";
 import nomusic4 from "./assets/AudioTracks/Neutral_Base_IHateU.mp3";
 import nomusic5 from "./assets/AudioTracks/Reject1_TooGood.mp3";
+import nomusic6 from "./assets/AudioTracks/Rejection_DieWithASmile.mp3";
 
 const YES_GIFS = [
   peachCatLift,
@@ -80,6 +85,7 @@ const YES_GIFS = [
   yesgif9,
   yesgif10,
   yesgif11,
+  yesgif12,
 ];
 
 const NO_GIFS = [
@@ -102,6 +108,8 @@ const YES_MUSIC = [
   { src: yesmusic3, title: "Nadaaniyan" },
   { src: yesmusic4, title: "Jo Tum Mere Ho" },
   { src: yesmusic2, title: "Perfect" },
+  { src: yesmusic5, title: "Until I Found You" },
+  { src: yesmusic6, title: "I Love You So" },
 ];
 
 const NO_MUSIC = [
@@ -110,6 +118,7 @@ const NO_MUSIC = [
   { src: nomusic3, title: "Without Me" },
   { src: nomusic4, title: "I Hate U" },
   { src: nomusic5, title: "Too Good" },
+  { src: nomusic6, title: "Die With A Smile" },
 ];
 
 const NO_PHRASES = [
@@ -313,7 +322,8 @@ export default function App() {
     }
   }, [accepted, yesPopupShown]);
 
-  const spawnFloatingGifs = (src, prefix) => {
+  const spawnFloatingGifs = (sources, prefix) => {
+    const srcList = Array.isArray(sources) ? sources : [sources];
     const gifs = [];
     const positions = [];
 
@@ -323,7 +333,7 @@ export default function App() {
 
       gifs.push({
         id: `${prefix}-${i}`,
-        src,
+        src: srcList[i % srcList.length],
         style: {
           ...newPosition,
           animationDuration: `${Math.random() * 2 + 1}s`,
@@ -591,7 +601,9 @@ export default function App() {
               }`}
             >
               <button
-                onMouseEnter={() => spawnFloatingGifs(heartGif, "heart")}
+                onMouseEnter={() =>
+                  spawnFloatingGifs([heartGif, heartHoverGif], "heart")
+                }
                 onMouseLeave={handleMouseLeave}
                 onClick={handleYesClick}
                 className="inline-flex items-center justify-center whitespace-nowrap bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold tracking-wide rounded-full border border-rose-200/60 shadow-[0_10px_25px_-5px_rgba(190,18,60,0.55)] hover:shadow-[0_14px_30px_-5px_rgba(190,18,60,0.7)] hover:scale-105 active:scale-95 transition-all duration-300 ease-out leading-none max-w-[90vw]"

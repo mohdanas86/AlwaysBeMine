@@ -1,11 +1,11 @@
 .grab-zone {
   position: fixed;
-  bottom: -280px;
-  right: 8vw;
-  width: 180px;
-  height: 300px;
-  transition: bottom 2s cubic-bezier(0.42, 0, 0.58, 1), transform 1s ease-in-out;
-  z-index: 10;
+  bottom: -160px;
+  right: clamp(16px, 5vw, 72px);
+  width: 110px;
+  height: 145px;
+  transition: bottom 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 25;
   pointer-events: none;
 }
 
@@ -14,49 +14,59 @@
   width: 105px;
   height: 140px;
   pointer-events: auto;
-  transform: translateX(-50%);
-  transition: transform 0.8s ease, bottom 2s cubic-bezier(0.42, 0, 0.58, 1);
+  cursor: pointer;
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .grab-zone--peek {
-  bottom: -150px;
+  bottom: -45px;
 }
 
 .grab-zone--active {
-  bottom: 50px;
+  bottom: 72px;
+}
+
+.grabber__bubble {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  margin-bottom: 6px;
+  white-space: nowrap;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #881337;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #fda4af;
+  border-radius: 9999px;
+  box-shadow: 0 6px 16px rgba(190, 18, 60, 0.18);
+  pointer-events: none;
+  animation: bubbleBob 2s ease-in-out infinite;
 }
 
 .grabber__face {
   position: absolute;
-  width: 110px;
-  height: 110px;
+  top: 0;
+  left: 0;
+  width: 105px;
+  height: 105px;
   z-index: 5;
+  filter: drop-shadow(0 6px 12px rgba(131, 24, 67, 0.22));
 }
 
-.grabber__eyes {
-  position: absolute;
-  top: 25px;
-  left: 25px;
-  width: 50px;
-  height: 20px;
-  display: flex;
-  justify-content: space-between;
+.grabber__ear-left {
+  transform-origin: 30px 36px;
+  animation: earTwitch 4s ease-in-out infinite;
 }
 
-.grabber__eye {
-  width: 20px;
-  height: 20px;
-  background: #000;
-  border-radius: 50%;
-  transform-origin: center;
+.grabber__ear-right {
+  transform-origin: 90px 36px;
+  animation: earTwitch 4s ease-in-out infinite 0.3s;
 }
 
-.grabber__eye--left {
-  transform: translate(20px, 0);
-}
-
-.grabber__eye--right {
-  transform: translate(-20px, 0);
+.grabber__eyes-blink {
+  transform-origin: 60px 64px;
+  animation: catBlink 4.2s ease-in-out infinite;
 }
 
 .grabber--near .grabber__face {
@@ -65,38 +75,123 @@
 
 .grabber__hand {
   position: absolute;
-  bottom: -15px;
-  width: 55px;
+  bottom: -10px;
+  left: 50%;
+  width: 60px;
   height: 75px;
   transform: translateX(-50%);
+  transform-origin: bottom center;
+  z-index: 6;
+}
+
+.grabber--active .grabber__hand {
+  animation: pawWave 0.9s ease-in-out infinite;
 }
 
 .grabber--grabbed {
-  transform: translateY(-50px);
+  transform: translateY(-20px);
   cursor: none;
 }
 
 .grabber--stealing {
-  bottom: -300px !important;
-  animation: descend 2s cubic-bezier(0.42, 0, 0.58, 1);
+  animation: happyBounce 0.6s ease-in-out 2;
+}
+
+@media (max-width: 640px) {
+  .grab-zone {
+    width: 82px;
+    height: 112px;
+    bottom: -130px;
+  }
+
+  .grab-zone--peek {
+    bottom: -36px;
+  }
+
+  .grab-zone--active {
+    bottom: 66px;
+  }
+
+  .grabber {
+    width: 80px;
+    height: 108px;
+  }
+
+  .grabber__bubble {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+
+  .grabber__face {
+    width: 80px;
+    height: 80px;
+  }
+
+  .grabber__hand {
+    width: 46px;
+    height: 58px;
+  }
+}
+
+@media (hover: none) {
+  .grab-zone {
+    bottom: 66px;
+  }
 }
 
 @keyframes peek {
   0%, 100% {
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   50% {
     transform: translateY(0);
   }
 }
 
-@keyframes descend {
-  from {
-    bottom: 10px;
-    transform: scale(1.1);
+@keyframes pawWave {
+  0%, 100% {
+    transform: translateX(-50%) rotate(-8deg);
   }
-  to {
-    bottom: -300px;
-    transform: scale(1);
+  50% {
+    transform: translateX(-50%) rotate(10deg);
+  }
+}
+
+@keyframes bubbleBob {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes catBlink {
+  0%, 45%, 51%, 100% {
+    transform: scaleY(1);
+  }
+  48% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes earTwitch {
+  0%, 84%, 100% {
+    transform: rotate(0deg);
+  }
+  88% {
+    transform: rotate(-7deg);
+  }
+  92% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes happyBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-14px) scale(1.06);
   }
 }
