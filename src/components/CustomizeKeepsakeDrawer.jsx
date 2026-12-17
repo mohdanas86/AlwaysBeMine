@@ -1,11 +1,17 @@
 import { useEffect, useState } from "react";
 import { BsX } from "react-icons/bs";
 import {
+  DEFAULT_POLAROID_PHOTOS,
   KEEPSAKE_PRESETS,
   THEME_OPTIONS,
   sanitizeField,
 } from "../utils/birthdayKeepsakeConfig";
 import { MODERN_BIRTHDAY_SONGS } from "../utils/birthdayMedia";
+import {
+  compressImageForUpload,
+  isCloudinaryPhotoUrl,
+  uploadBlobToCloudinary,
+} from "../utils/cloudinaryUpload";
 import { sanitizeRecipientName } from "../utils/getRecipientName";
 
 export default function CustomizeKeepsakeDrawer({
@@ -27,6 +33,7 @@ export default function CustomizeKeepsakeDrawer({
   const [reasons, setReasons] = useState(config.reasons);
   const [photos, setPhotos] = useState(config.photos);
   const [coupons, setCoupons] = useState(config.coupons);
+  const [uploadState, setUploadState] = useState({});
 
   useEffect(() => {
     if (!isOpen) return;
@@ -41,6 +48,8 @@ export default function CustomizeKeepsakeDrawer({
   }, [isOpen, config]);
 
   if (!isOpen) return null;
+
+  const isUploadingAny = Object.values(uploadState).some((st) => st?.loading);
 
   const buildCleanedPayload = () => ({
     to: sanitizeRecipientName(to) || "Maya",
@@ -61,20 +70,60 @@ export default function CustomizeKeepsakeDrawer({
     })),
   });
 
-  const handlePhotoFileChange = (idx, e) => {
+  const handlePhotoFileChange = async (idx, e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const dataUrl = ev.target?.result;
-      if (typeof dataUrl === "string") {
-        setPhotos((prev) =>
-          prev.map((item, i) => (i === idx ? { ...item, src: dataUrl } : item))
-        );
-        onUploadPhoto?.(idx, dataUrl);
+
+    setUploadState((prev) => ({
+      ...prev,
+      [idx]: { loading: true, status: "Compressing & uploading...", ok: false },
+    }));
+
+    let previewDataUrl = "";
+    try {
+      const compressed = await compressImageForUpload(file);
+      previewDataUrl = compressed.previewDataUrl;
+
+      setPhotos((prev) =>
+        prev.map((item, i) => (i === idx ? { ...item, src: previewDataUrl } : item))
+      );
+
+      const cloudUrl = await uploadBlobToCloudinary(compressed.blob);
+      setPhotos((prev) =>
+        prev.map((item, i) => (i === idx ? { ...item, src: cloudUrl } : item))
+      );
+      setUploadState((prev) => ({
+        ...prev,
+        [idx]: { loading: false, status: "Synced for share link", ok: true },
+      }));
+      onUploadPhoto?.(idx, cloudUrl, true);
+    } catch (err) {
+      if (previewDataUrl) {
+        onUploadPhoto?.(idx, previewDataUrl, false);
       }
-    };
-    reader.readAsDataURL(file);
+      setUploadState((prev) => ({
+        ...prev,
+        [idx]: {
+          loading: false,
+          status: `Local preview only (${err?.message || "Cloudinary upload failed"})`,
+          ok: false,
+        },
+      }));
+    }
+  };
+
+  const handleResetPhoto = (idx) => {
+    const defaultSrc = DEFAULT_POLAROID_PHOTOS[idx]?.src;
+    if (!defaultSrc) return;
+    setPhotos((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, src: defaultSrc } : item))
+    );
+    setUploadState((prev) => {
+      const next = { ...prev };
+      delete next[idx];
+      return next;
+    });
+    onUploadPhoto?.(idx, defaultSrc, true);
   };
 
   return (
@@ -290,53 +339,92 @@ export default function CustomizeKeepsakeDrawer({
             <span className="block text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold">
               Polaroid Memories
             </span>
-            {photos.map((photo, idx) => (
-              <div
-                key={photo.id ?? idx}
-                className="rounded-xl bg-zinc-50 border border-zinc-200 p-3 space-y-2"
-              >
-                <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-700">
-                  <span>Memory 0{idx + 1}</span>
-                  <label className="cursor-pointer underline text-zinc-800 hover:text-zinc-950">
-                    Upload Photo
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => handlePhotoFileChange(idx, e)}
-                    />
-                  </label>
+            {photos.map((photo, idx) => {
+              const st = uploadState[idx];
+              const isCloudPhoto = isCloudinaryPhotoUrl(photo.src);
+              const isCustomLocal =
+                typeof photo.src === "string" && photo.src.startsWith("data:");
+
+              return (
+                <div
+                  key={photo.id ?? idx}
+                  className="rounded-xl bg-zinc-50 border border-zinc-200 p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-700">
+                    <div className="flex items-center gap-2">
+                      <img
+                        src={photo.src}
+                        alt=""
+                        className="w-7 h-7 rounded object-cover border border-zinc-200 bg-white"
+                      />
+                      <span>Memory 0{idx + 1}</span>
+                    </div>
+                    <div className="flex items-center gap-2.5">
+                      {(isCloudPhoto || isCustomLocal) && (
+                        <button
+                          type="button"
+                          onClick={() => handleResetPhoto(idx)}
+                          className="text-[10px] text-zinc-500 hover:text-zinc-900 underline"
+                        >
+                          Reset
+                        </button>
+                      )}
+                      <label className="cursor-pointer underline text-zinc-800 hover:text-zinc-950">
+                        {st?.loading ? "Uploading..." : "Upload Photo"}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={Boolean(st?.loading)}
+                          className="hidden"
+                          onChange={(e) => handlePhotoFileChange(idx, e)}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                  {(st?.status || isCloudPhoto) && (
+                    <p
+                      className={`text-[10px] font-medium ${
+                        st?.ok || isCloudPhoto
+                          ? "text-emerald-700"
+                          : st?.loading
+                            ? "text-zinc-600"
+                            : "text-amber-700"
+                      }`}
+                    >
+                      {st?.status || "Synced to Cloudinary for share link"}
+                    </p>
+                  )}
+                  <input
+                    type="text"
+                    maxLength={24}
+                    value={photo.date || ""}
+                    placeholder="Date"
+                    onChange={(e) =>
+                      setPhotos((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, date: e.target.value } : item
+                        )
+                      )
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-400"
+                  />
+                  <input
+                    type="text"
+                    maxLength={140}
+                    value={photo.caption || ""}
+                    placeholder="Caption"
+                    onChange={(e) =>
+                      setPhotos((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, caption: e.target.value } : item
+                        )
+                      )
+                    }
+                    className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-400"
+                  />
                 </div>
-                <input
-                  type="text"
-                  maxLength={24}
-                  value={photo.date || ""}
-                  placeholder="Date"
-                  onChange={(e) =>
-                    setPhotos((prev) =>
-                      prev.map((item, i) =>
-                        i === idx ? { ...item, date: e.target.value } : item
-                      )
-                    )
-                  }
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-400"
-                />
-                <input
-                  type="text"
-                  maxLength={140}
-                  value={photo.caption || ""}
-                  placeholder="Caption"
-                  onChange={(e) =>
-                    setPhotos((prev) =>
-                      prev.map((item, i) =>
-                        i === idx ? { ...item, caption: e.target.value } : item
-                      )
-                    )
-                  }
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-xs text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-400"
-                />
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Promise Vouchers Editor */}
@@ -367,15 +455,17 @@ export default function CustomizeKeepsakeDrawer({
         <div className="p-4 border-t border-zinc-200 bg-zinc-50 flex gap-2.5">
           <button
             type="button"
+            disabled={isUploadingAny}
             onClick={() => onSave(buildCleanedPayload())}
-            className="flex-1 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs shadow-sm transition-colors"
+            className="flex-1 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 disabled:opacity-60 text-white font-semibold text-xs shadow-sm transition-colors"
           >
-            Apply Changes
+            {isUploadingAny ? "Uploading Photos..." : "Apply Changes"}
           </button>
           <button
             type="button"
+            disabled={isUploadingAny}
             onClick={() => onSaveAndShare(buildCleanedPayload())}
-            className="px-5 py-2.5 rounded-full bg-white hover:bg-zinc-100 text-zinc-800 border border-zinc-300 font-semibold text-xs transition-colors"
+            className="px-5 py-2.5 rounded-full bg-white hover:bg-zinc-100 disabled:opacity-60 text-zinc-800 border border-zinc-300 font-semibold text-xs transition-colors"
           >
             Copy Share Link
           </button>

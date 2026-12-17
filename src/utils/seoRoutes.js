@@ -1,0 +1,40 @@
+export const SITE_ORIGIN = "https://pookietap.online";
+
+export const ROUTE_SEO_META = {
+  "/": {
+    canonicalPath: "/",
+    title: "PookieTap: Free Cute Cat Proposal and Surprise Links",
+    description:
+      "Send a free cute cat proposal, birthday keepsake, or personalized pookie link with no login. Share easily on WhatsApp, Instagram DM, or SMS.",
+    ogTitle: "PookieTap: Free Cute Cat Proposal and Surprise Links",
+    ogDescription:
+      "Create a free personalized proposal link or interactive birthday keepsake with photos and music, ready for WhatsApp and Instagram.",
+  },
+  "/proposal": {
+    canonicalPath: "/proposal",
+    title: "Free Cute Cat Proposal Link With Music | PookieTap",
+    description:
+      "Ask your crush or partner out with a cute cat yes-or-no proposal link featuring romantic music, playful reactions, and quick WhatsApp replies.",
+    ogTitle: "Hey, I Have Something to Ask You",
+    ogDescription:
+      "I put together a sweet little page just for you. Open this when you have a free minute.",
+  },
+  "/birthday": {
+    canonicalPath: "/birthday",
+    title: "Interactive Birthday Surprise Link and Keepsake | PookieTap",
+    description:
+      "Send a free birthday keepsake with a love timer, flip cards, Polaroid photos, love letter, candle cake, sky lanterns, and music. No login needed.",
+    ogTitle: "Happy Birthday! I Made a Surprise Keepsake for You",
+    ogDescription:
+      "Open your interactive birthday card with memories, a private letter, candles to blow out, and a playlist made for you.",
+  },
+  "/hash": {
+    canonicalPath: "/hash",
+    title: "Free Personalized Surprise Link Maker | PookieTap",
+    description:
+      "Create a custom-name proposal or birthday link in seconds with no login. Copy and share your surprise on WhatsApp, Instagram DM, or SMS.",
+    ogTitle: "Free Personalized Surprise Link Maker | PookieTap",
+    ogDescription:
+      "Type their name, pick an occasion, and get a free shareable surprise link in seconds with no sign-up.",
+  },
+};

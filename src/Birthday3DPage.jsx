@@ -38,6 +38,7 @@ import {
   decodeLoveShare,
   downloadVibrantKeepsakePng,
   encodeLoveShare,
+  serializePhotosForShare,
 } from "./utils/birthdayKeepsakeConfig.js";
 import {
   downloadFullStoryImage,
@@ -131,7 +132,9 @@ export default function Birthday3DPage() {
     false,
     false,
   ]);
-  const [photos, setPhotos] = useState(DEFAULT_POLAROID_PHOTOS);
+  const [photos, setPhotos] = useState(
+    () => urlHydrated?.photos || DEFAULT_POLAROID_PHOTOS
+  );
   const [coupons, setCoupons] = useState(
     () =>
       urlHydrated?.coupons ||
@@ -190,16 +193,14 @@ export default function Birthday3DPage() {
   const prevAllCandlesOutRef = useRef(false);
 
   const isMidnight = theme === "midnight";
-  const displayName = toName || "Maya";
+  const displayName = toName || "Anas";
   const allCandlesOut = candles.every((lit) => !lit);
 
   useEffect(() => {
     document.title = toName
-      ? `For ${toName} — Birthday Keepsake | PookieTap`
-      : isMidnight
-        ? "Midnight Rose & Champagne Gold — For My Love | PookieTap"
-        : "For You — Interactive Birthday Keepsake | PookieTap";
-  }, [toName, isMidnight]);
+      ? `Happy Birthday ${toName} | PookieTap Keepsake`
+      : "Interactive Birthday Surprise Link and Keepsake | PookieTap";
+  }, [toName]);
 
   useEffect(() => {
     const t1 = setTimeout(() => setFadePreloader(true), 1000);
@@ -572,6 +573,7 @@ export default function Birthday3DPage() {
       sinceDate,
       letter,
       reasons,
+      photos,
       coupons,
     };
     const encoded = encodeLoveShare({
@@ -583,6 +585,7 @@ export default function Birthday3DPage() {
       sinceDate: source.sinceDate,
       letter: source.letter,
       reasons: source.reasons,
+      photos: serializePhotosForShare(source.photos || photos),
       coupons: source.coupons.map((c) => ({ t: c.title, d: c.desc })),
     });
     const url = `${window.location.origin}${window.location.pathname}#love=${encoded}`;
@@ -1604,11 +1607,15 @@ export default function Birthday3DPage() {
         onSave={(cleaned) => handleSaveCustomize(cleaned, false)}
         onSaveAndShare={(cleaned) => handleSaveCustomize(cleaned, true)}
         onApplyPreset={handleApplyPreset}
-        onUploadPhoto={(idx, dataUrl) => {
+        onUploadPhoto={(idx, nextSrc, isCloudSynced) => {
           setPhotos((prev) =>
-            prev.map((item, i) => (i === idx ? { ...item, src: dataUrl } : item))
+            prev.map((item, i) => (i === idx ? { ...item, src: nextSrc } : item))
           );
-          showToast(`Memory 0${idx + 1} photo updated!`);
+          showToast(
+            isCloudSynced
+              ? `Memory 0${idx + 1} synced for share link!`
+              : `Memory 0${idx + 1} saved locally (check Cloudinary preset)`
+          );
         }}
       />
 

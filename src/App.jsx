@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo } from "react";
 import CustomCursor from "./CustomCursor.jsx";
 import HomePage from "./HomePage.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
+import { ROUTE_SEO_META, SITE_ORIGIN } from "./utils/seoRoutes.js";
 
 const ProposalPage = lazy(() => import("./ProposalPage.jsx"));
 const Birthday3DPage = lazy(() => import("./Birthday3DPage.jsx"));
@@ -95,49 +96,27 @@ function AmbientSparklesOverlay() {
 }
 
 const ROUTE_CONFIG = {
-  "/": {
-    Component: HomePage,
-    canonicalPath: "/",
-    description:
-      "Send a free pookie surprise or cute cat proposal link with no login. Made for your partner, crush, friends, or besties on WhatsApp & Instagram.",
-  },
-  "/home": {
-    Component: HomePage,
-    canonicalPath: "/",
-    description:
-      "Send a free pookie surprise or cute cat proposal link with no login. Made for your partner, crush, friends, or besties on WhatsApp & Instagram.",
-  },
-  "/proposal": {
-    Component: ProposalPage,
-    canonicalPath: "/proposal",
-    description:
-      "Free cute cat yes or no proposal link with romantic music, playful reactions, and one-tap WhatsApp replies—no login needed.",
-  },
-  "/birthday-3d": {
-    Component: Birthday3DPage,
-    canonicalPath: "/birthday-3d",
-    description:
-      "Free interactive 3D birthday surprise link with spinning 3D gift & candle cake, loving messages, cute cats, and emotional music.",
-  },
-  "/birthday": {
-    Component: Birthday3DPage,
-    canonicalPath: "/birthday-3d",
-    description:
-      "Free interactive 3D birthday surprise link with spinning 3D gift & candle cake, loving messages, cute cats, and emotional music.",
-  },
-  "/hash": {
-    Component: HashPage,
-    canonicalPath: "/hash",
-    description:
-      "Create a free personalized pookie link with no login for WhatsApp or Instagram DM—share with your partner, crush, or besties.",
-  },
+  "/": { ...ROUTE_SEO_META["/"], Component: HomePage },
+  "/home": { ...ROUTE_SEO_META["/"], Component: HomePage },
+  "/proposal": { ...ROUTE_SEO_META["/proposal"], Component: ProposalPage },
+  "/birthday": { ...ROUTE_SEO_META["/birthday"], Component: Birthday3DPage },
+  "/birthday-3d": { ...ROUTE_SEO_META["/birthday"], Component: Birthday3DPage },
+  "/hash": { ...ROUTE_SEO_META["/hash"], Component: HashPage },
 };
 
+function upsertMetaTag(attrName, attrValue, content) {
+  let el = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+}
+
 export default function App() {
-  const normalizedPath =
-    typeof window !== "undefined"
-      ? window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/"
-      : "/";
+  const rawPathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const normalizedPath = rawPathname.replace(/\/+$/, "").toLowerCase() || "/";
   const hasPersonalizedName = useMemo(() => Boolean(getRecipientName()), []);
 
   // Keep existing personalized root links (/?utm_source=...&p1=... or /?name=...) opening ProposalPage directly
@@ -146,8 +125,21 @@ export default function App() {
       ? ROUTE_CONFIG["/proposal"]
       : ROUTE_CONFIG[normalizedPath] || null;
   const isNotFound = !resolvedRoute;
-  const isBirthdayRoute = resolvedRoute?.canonicalPath === "/birthday-3d";
+  const isBirthdayRoute = resolvedRoute?.canonicalPath === "/birthday";
   const ActivePage = resolvedRoute ? resolvedRoute.Component : NotFoundPage;
+
+  // Normalize alias, uppercase, or trailing-slash paths cleanly without losing query or hash
+  useEffect(() => {
+    if (!resolvedRoute) return;
+    if (normalizedPath === "/" && hasPersonalizedName) return;
+    if (rawPathname !== resolvedRoute.canonicalPath) {
+      window.history.replaceState(
+        null,
+        "",
+        `${resolvedRoute.canonicalPath}${window.location.search}${window.location.hash}`
+      );
+    }
+  }, [rawPathname, normalizedPath, hasPersonalizedName, resolvedRoute]);
 
   useEffect(() => {
     const robotsEl = document.querySelector('meta[name="robots"]');
@@ -161,14 +153,16 @@ export default function App() {
     }
 
     const existingCanonical = document.querySelector('link[rel="canonical"]');
+    const existingOgUrl = document.querySelector('meta[property="og:url"]');
     if (isNotFound) {
       if (existingCanonical) existingCanonical.remove();
+      if (existingOgUrl) existingOgUrl.remove();
       return;
     }
 
     const isLocalhost =
       window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-    const canonicalOrigin = isLocalhost ? window.location.origin : "https://pookietap.online";
+    const canonicalOrigin = isLocalhost ? window.location.origin : SITE_ORIGIN;
     const canonicalUrl = `${canonicalOrigin}${resolvedRoute.canonicalPath}`;
 
     let canonicalEl = existingCanonical;
@@ -179,20 +173,12 @@ export default function App() {
     }
     canonicalEl.setAttribute("href", canonicalUrl);
 
-    const metaDescEl = document.querySelector('meta[name="description"]');
-    if (metaDescEl) {
-      metaDescEl.setAttribute("content", resolvedRoute.description);
-    }
-
-    const ogUrlEl = document.querySelector('meta[property="og:url"]');
-    if (ogUrlEl) {
-      ogUrlEl.setAttribute("content", canonicalUrl);
-    } else {
-      const meta = document.createElement("meta");
-      meta.setAttribute("property", "og:url");
-      meta.setAttribute("content", canonicalUrl);
-      document.head.appendChild(meta);
-    }
+    upsertMetaTag("name", "description", resolvedRoute.description);
+    upsertMetaTag("property", "og:url", canonicalUrl);
+    upsertMetaTag("property", "og:title", resolvedRoute.ogTitle);
+    upsertMetaTag("property", "og:description", resolvedRoute.ogDescription);
+    upsertMetaTag("name", "twitter:title", resolvedRoute.ogTitle);
+    upsertMetaTag("name", "twitter:description", resolvedRoute.ogDescription);
   }, [isNotFound, resolvedRoute]);
 
   return (

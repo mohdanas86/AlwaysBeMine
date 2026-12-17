@@ -4,6 +4,10 @@ import {
   peachBdayPair,
   peachMochiCake,
 } from "./birthdayMedia";
+import {
+  getCloudinaryDeliveryPrefix,
+  isCloudinaryPhotoUrl,
+} from "./cloudinaryUpload";
 import { sanitizeRecipientName } from "./getRecipientName";
 
 export const THEME_OPTIONS = [
@@ -150,6 +154,51 @@ export function sanitizeField(value = "", maxLen = 200) {
     .slice(0, maxLen);
 }
 
+export function serializePhotosForShare(photos = []) {
+  const prefix = getCloudinaryDeliveryPrefix();
+  return photos.slice(0, 4).map((p, idx) => {
+    const def = DEFAULT_POLAROID_PHOTOS[idx] || {};
+    const entry = {};
+    const date = sanitizeField(p?.date || "", 24);
+    const caption = sanitizeField(p?.caption || "", 140);
+    if (date && date !== def.date) entry.d = date;
+    if (caption && caption !== def.caption) entry.c = caption;
+    if (prefix && isCloudinaryPhotoUrl(p?.src)) {
+      const suffix = p.src.slice(prefix.length).trim();
+      if (/^[A-Za-z0-9_./,-]{4,180}$/.test(suffix) && !suffix.includes("..")) {
+        entry.u = suffix;
+      }
+    }
+    return entry;
+  });
+}
+
+function hydratePhotosFromShare(rawPhotos) {
+  if (!Array.isArray(rawPhotos) || rawPhotos.length === 0) return undefined;
+  const prefix = getCloudinaryDeliveryPrefix();
+  return DEFAULT_POLAROID_PHOTOS.map((def, idx) => {
+    const item = rawPhotos[idx];
+    if (!item || typeof item !== "object") return def;
+    let src = def.src;
+    if (
+      prefix &&
+      typeof item.u === "string" &&
+      /^[A-Za-z0-9_./,-]{4,180}$/.test(item.u) &&
+      !item.u.includes("..")
+    ) {
+      src = `${prefix}${item.u}`;
+    } else if (isCloudinaryPhotoUrl(item.src) && !/[<>"'\s]/.test(item.src)) {
+      src = item.src;
+    }
+    return {
+      ...def,
+      src,
+      date: item.d ? sanitizeField(item.d, 24) : def.date,
+      caption: item.c ? sanitizeField(item.c, 140) : def.caption,
+    };
+  });
+}
+
 export function encodeLoveShare(payload) {
   const bytes = new TextEncoder().encode(JSON.stringify(payload));
   let binary = "";
@@ -193,6 +242,7 @@ export function decodeLoveShare(hashStr = "") {
         Array.isArray(data.reasons) && data.reasons.length === 6
           ? data.reasons.map((r) => sanitizeField(r, 140))
           : undefined,
+      photos: hydratePhotosFromShare(data.photos),
       coupons:
         Array.isArray(data.coupons) && data.coupons.length === 3
           ? data.coupons.map((c) => ({

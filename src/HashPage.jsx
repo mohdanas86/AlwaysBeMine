@@ -8,7 +8,7 @@ const REF_OPTIONS = ["web", "app", "bio", "chat"];
 const UTM_OPTIONS = ["direct", "share", "mobile", "feed"];
 const OCCASION_OPTIONS = [
   { id: "proposal", label: "Proposal / Crush 💕", path: "/proposal" },
-  { id: "birthday-3d", label: "3D Birthday 🎂", path: "/birthday-3d" },
+  { id: "birthday", label: "Birthday Surprise 🎂", path: "/birthday" },
 ];
 
 export default function HashPage() {
@@ -18,7 +18,7 @@ export default function HashPage() {
       .get("occasion")
       ?.toLowerCase()
       ?.startsWith("birthday")
-      ? "birthday-3d"
+      ? "birthday"
       : "proposal";
 
   const [occasion, setOccasion] = useState(initialOccasion);
@@ -30,8 +30,7 @@ export default function HashPage() {
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
-    document.title =
-      "Free Personalized Link Maker for Crush, WhatsApp & Besties | PookieTap ✨";
+    document.title = "Free Personalized Surprise Link Maker | PookieTap";
     return () => {
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
@@ -106,10 +105,10 @@ export default function HashPage() {
                 <span>Proposal 💕</span>
               </a>
               <a
-                href="/birthday-3d"
+                href="/birthday"
                 className="inline-flex items-center gap-1 text-xs sm:text-sm font-medium text-rose-800 hover:text-rose-950 bg-white/90 hover:bg-rose-50 border border-rose-200 rounded-full px-3.5 py-1.5 transition-colors"
               >
-                <span>3D Birthday 🎂</span>
+                <span>Birthday 🎂</span>
               </a>
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">

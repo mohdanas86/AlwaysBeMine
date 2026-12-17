@@ -193,8 +193,8 @@ export default function ProposalPage() {
 
   useEffect(() => {
     document.title = recipientName
-      ? `${recipientName}, Can I Have a Moment With You? ✨`
-      : "PookieTap — Free Cute Cat Proposal & Yes or No Link With Music ✨";
+      ? `${recipientName}, Can I Ask You Something? | PookieTap`
+      : "Free Cute Cat Proposal Link With Music | PookieTap";
   }, [recipientName]);
 
   const [showPreloader, setShowPreloader] = useState(true);
