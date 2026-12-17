@@ -53,7 +53,13 @@
   [headers.values]
     Content-Type = "application/manifest+json; charset=utf-8"
 
-# Redirect www to apex domain for clean SEO canonicalization
+# Redirect www, http, and netlify.app hostnames permanently to canonical apex https://pookietap.online
+[[redirects]]
+  from = "http://pookietap.online/*"
+  to = "https://pookietap.online/:splat"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "https://www.pookietap.online/*"
   to = "https://pookietap.online/:splat"
@@ -66,12 +72,46 @@
   status = 301
   force = true
 
-# Redirect legacy /birthday-3d route permanently to SEO-friendly /birthday URL
+[[redirects]]
+  from = "https://pookietap.netlify.app/*"
+  to = "https://pookietap.online/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://pookietap.netlify.app/*"
+  to = "https://pookietap.online/:splat"
+  status = 301
+  force = true
+
+# Permanent canonical redirects for legacy / duplicate paths
+[[redirects]]
+  from = "/home"
+  to = "/"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/birthday-3d"
   to = "/birthday"
   status = 301
   force = true
+
+# Serve per-route static HTML with exact <link rel="canonical"> & OG meta without trailing slashes
+[[redirects]]
+  from = "/proposal"
+  to = "/_routes/proposal.html"
+  status = 200
+
+[[redirects]]
+  from = "/birthday"
+  to = "/_routes/birthday.html"
+  status = 200
+
+[[redirects]]
+  from = "/hash"
+  to = "/_routes/hash.html"
+  status = 200
 
 [[redirects]]
   from = "/*"

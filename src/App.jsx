@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo } from "react";
 import CustomCursor from "./CustomCursor.jsx";
 import HomePage from "./HomePage.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
+import { ROUTE_SEO_META, SITE_ORIGIN } from "./utils/seoRoutes.js";
 
 const ProposalPage = lazy(() => import("./ProposalPage.jsx"));
 const Birthday3DPage = lazy(() => import("./Birthday3DPage.jsx"));
@@ -94,49 +95,13 @@ function AmbientSparklesOverlay() {
   );
 }
 
-const HOME_META = {
-  Component: HomePage,
-  canonicalPath: "/",
-  description:
-    "Send a free cute cat proposal, birthday keepsake, or personalized pookie link with no login. Share easily on WhatsApp, Instagram DM, or SMS.",
-  ogTitle: "PookieTap: Free Cute Cat Proposal and Surprise Links",
-  ogDescription:
-    "Create a free personalized proposal link or interactive birthday keepsake with photos and music, ready for WhatsApp and Instagram.",
-};
-
-const BIRTHDAY_META = {
-  Component: Birthday3DPage,
-  canonicalPath: "/birthday",
-  description:
-    "Send a free birthday keepsake with a love timer, flip cards, Polaroid photos, love letter, candle cake, sky lanterns, and music. No login needed.",
-  ogTitle: "Happy Birthday! I Made a Surprise Keepsake for You",
-  ogDescription:
-    "Open your interactive birthday card with memories, a private letter, candles to blow out, and a playlist made for you.",
-};
-
 const ROUTE_CONFIG = {
-  "/": HOME_META,
-  "/home": HOME_META,
-  "/proposal": {
-    Component: ProposalPage,
-    canonicalPath: "/proposal",
-    description:
-      "Ask your crush or partner out with a cute cat yes-or-no proposal link featuring romantic music, playful reactions, and quick WhatsApp replies.",
-    ogTitle: "Hey, I Have Something to Ask You",
-    ogDescription:
-      "I put together a sweet little page just for you. Open this when you have a free minute.",
-  },
-  "/birthday": BIRTHDAY_META,
-  "/birthday-3d": BIRTHDAY_META,
-  "/hash": {
-    Component: HashPage,
-    canonicalPath: "/hash",
-    description:
-      "Create a custom-name proposal or birthday link in seconds with no login. Copy and share your surprise on WhatsApp, Instagram DM, or SMS.",
-    ogTitle: "Free Personalized Surprise Link Maker | PookieTap",
-    ogDescription:
-      "Type their name, pick an occasion, and get a free shareable surprise link in seconds with no sign-up.",
-  },
+  "/": { ...ROUTE_SEO_META["/"], Component: HomePage },
+  "/home": { ...ROUTE_SEO_META["/"], Component: HomePage },
+  "/proposal": { ...ROUTE_SEO_META["/proposal"], Component: ProposalPage },
+  "/birthday": { ...ROUTE_SEO_META["/birthday"], Component: Birthday3DPage },
+  "/birthday-3d": { ...ROUTE_SEO_META["/birthday"], Component: Birthday3DPage },
+  "/hash": { ...ROUTE_SEO_META["/hash"], Component: HashPage },
 };
 
 function upsertMetaTag(attrName, attrValue, content) {
@@ -150,10 +115,8 @@ function upsertMetaTag(attrName, attrValue, content) {
 }
 
 export default function App() {
-  const normalizedPath =
-    typeof window !== "undefined"
-      ? window.location.pathname.replace(/\/+$/, "").toLowerCase() || "/"
-      : "/";
+  const rawPathname = typeof window !== "undefined" ? window.location.pathname : "/";
+  const normalizedPath = rawPathname.replace(/\/+$/, "").toLowerCase() || "/";
   const hasPersonalizedName = useMemo(() => Boolean(getRecipientName()), []);
 
   // Keep existing personalized root links (/?utm_source=...&p1=... or /?name=...) opening ProposalPage directly
@@ -165,15 +128,18 @@ export default function App() {
   const isBirthdayRoute = resolvedRoute?.canonicalPath === "/birthday";
   const ActivePage = resolvedRoute ? resolvedRoute.Component : NotFoundPage;
 
+  // Normalize alias, uppercase, or trailing-slash paths cleanly without losing query or hash
   useEffect(() => {
-    if (normalizedPath === "/birthday-3d") {
+    if (!resolvedRoute) return;
+    if (normalizedPath === "/" && hasPersonalizedName) return;
+    if (rawPathname !== resolvedRoute.canonicalPath) {
       window.history.replaceState(
         null,
         "",
-        `/birthday${window.location.search}${window.location.hash}`
+        `${resolvedRoute.canonicalPath}${window.location.search}${window.location.hash}`
       );
     }
-  }, [normalizedPath]);
+  }, [rawPathname, normalizedPath, hasPersonalizedName, resolvedRoute]);
 
   useEffect(() => {
     const robotsEl = document.querySelector('meta[name="robots"]');
@@ -187,14 +153,16 @@ export default function App() {
     }
 
     const existingCanonical = document.querySelector('link[rel="canonical"]');
+    const existingOgUrl = document.querySelector('meta[property="og:url"]');
     if (isNotFound) {
       if (existingCanonical) existingCanonical.remove();
+      if (existingOgUrl) existingOgUrl.remove();
       return;
     }
 
     const isLocalhost =
       window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
-    const canonicalOrigin = isLocalhost ? window.location.origin : "https://pookietap.online";
+    const canonicalOrigin = isLocalhost ? window.location.origin : SITE_ORIGIN;
     const canonicalUrl = `${canonicalOrigin}${resolvedRoute.canonicalPath}`;
 
     let canonicalEl = existingCanonical;
