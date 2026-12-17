@@ -75,7 +75,7 @@ export default function PolaroidDeck({
               className="bday-polaroid-card"
             >
               <div
-                className="w-full h-[245px] rounded-lg flex flex-col items-center justify-center relative overflow-hidden"
+                className="w-full h-[205px] sm:h-[245px] rounded-lg flex flex-col items-center justify-center relative overflow-hidden"
                 style={{
                   background: isMidnight
                     ? "#2d0b16"

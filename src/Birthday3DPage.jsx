@@ -715,39 +715,64 @@ export default function Birthday3DPage() {
       {/* Ambient Petals, Stardust & Sky Lanterns Canvas */}
       <AmbientBokehCanvas lanternsRef={lanternsRef} theme={theme} />
 
-      {/* Top Navigation Bar */}
-      <header className="fixed top-0 left-0 right-0 z-40 px-3 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2">
+      {/* Top Navigation Bar — Single Clean Row on All Devices */}
+      <header className="fixed top-0 left-0 right-0 z-40 px-2.5 sm:px-8 py-3 sm:py-4 flex flex-nowrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 min-w-0">
           <a
             href="/"
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition-colors ${glassPillClass}`}
+            aria-label="Back to Home"
+            className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold shadow-sm transition-colors shrink-0 ${glassPillClass}`}
           >
             <BsArrowLeft size={13} />
             <span className="hidden sm:inline">Home</span>
           </a>
 
           <div
-            className={`inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full shadow-sm ${glassPillClass}`}
+            className={`inline-flex items-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-3.5 py-1.5 rounded-full shadow-sm min-w-0 ${glassPillClass}`}
           >
             <span
-              className={`w-2 h-2 rounded-full ${
+              className={`w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full shrink-0 ${
                 isMidnight
                   ? "bg-[#e6c38d] shadow-[0_0_8px_#e6c38d]"
                   : "bg-rose-600 shadow-[0_0_8px_#e11d48]"
               }`}
             />
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-medium">
+            <span className="text-[9.5px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.22em] font-medium truncate max-w-[105px] sm:max-w-none">
               {currentChapter.label}
             </span>
           </div>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
-          {/* Quick 1-Tap Color Schema Switcher */}
+        <div className="pointer-events-auto flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Mobile 1-Tap Color Schema Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              const next = isMidnight ? "pink" : "midnight";
+              setTheme(next);
+              showToast(
+                next === "midnight" ? "Midnight Rose selected" : "Proposal Pink selected"
+              );
+            }}
+            aria-label="Switch color schema"
+            className={`sm:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[10px] font-semibold shadow-sm transition-all ${glassPillClass}`}
+          >
+            <span
+              aria-hidden="true"
+              className={`w-2.5 h-2.5 rounded-full border ${
+                isMidnight
+                  ? "bg-[#2d0b16] border-[#e6c38d]"
+                  : "bg-rose-500 border-rose-200"
+              }`}
+            />
+            <span>{isMidnight ? "Midnight" : "Pink"}</span>
+          </button>
+
+          {/* Desktop 2-Pill Color Schema Switcher */}
           <div
             role="group"
             aria-label="Color schema selector"
-            className={`inline-flex items-center p-0.5 rounded-full shadow-sm ${glassPillClass}`}
+            className={`hidden sm:inline-flex items-center p-0.5 rounded-full shadow-sm ${glassPillClass}`}
           >
             {THEME_OPTIONS.map((opt) => {
               const active = theme === opt.id;
@@ -759,7 +784,7 @@ export default function Birthday3DPage() {
                     setTheme(opt.id);
                     showToast(`${opt.label} selected`);
                   }}
-                  className={`px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold transition-all ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all ${
                     active
                       ? opt.id === "midnight"
                         ? "bg-[#e6c38d] text-[#0f0408]"
@@ -776,7 +801,8 @@ export default function Birthday3DPage() {
           <button
             type="button"
             onClick={() => setSoundEnabled((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium shadow-sm transition-all ${glassPillClass}`}
+            aria-label={soundEnabled ? "Mute audio" : "Enable audio"}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] font-medium shadow-sm transition-all ${glassPillClass}`}
             title="Play / Mute melody & chimes"
           >
             {soundEnabled ? (
@@ -787,7 +813,7 @@ export default function Birthday3DPage() {
             ) : (
               <BsVolumeMuteFill size={14} className="opacity-60" />
             )}
-            <span className="hidden sm:inline">
+            <span className="hidden md:inline">
               {soundEnabled ? "Sound On" : "Muted"}
             </span>
           </button>
@@ -795,26 +821,22 @@ export default function Birthday3DPage() {
           <button
             type="button"
             onClick={() => setDrawerOpen(true)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-medium shadow-sm transition-all ${
+            className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[10.5px] sm:text-[11px] font-medium shadow-sm transition-all ${
               isMidnight
                 ? "bg-[#1a070d]/60 backdrop-blur-md border border-[#e6c38d]/25 text-[#f5e1be] hover:bg-[#e6c38d]/15"
                 : primaryBtnClass
             }`}
           >
-            <BsStars size={13} />
+            <BsStars size={12} />
             <span>Customize</span>
           </button>
         </div>
       </header>
 
-      {/* Minimal Chapter Progress Dots */}
+      {/* Desktop Right-Edge Progress Dots */}
       <nav
         aria-label="Chapters"
-        className={`fixed z-40 bottom-16 sm:bottom-auto left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 sm:top-1/2 sm:-translate-y-1/2 flex sm:flex-col items-center gap-2.5 sm:bg-transparent sm:backdrop-blur-none sm:border-none px-4 py-2 sm:p-0 rounded-full ${
-          isMidnight
-            ? "bg-[#1a070d]/60 backdrop-blur-md border border-[#e6c38d]/20"
-            : "bg-white/70 backdrop-blur-md border border-rose-200"
-        }`}
+        className="hidden sm:flex fixed z-40 right-6 top-1/2 -translate-y-1/2 flex-col items-center gap-2.5"
       >
         {CHAPTER_LIST.map((ch) => (
           <button
@@ -839,7 +861,7 @@ export default function Birthday3DPage() {
         <section
           className={`bday-scene text-center ${scene === 0 ? "active" : "before"}`}
         >
-          <div className="max-w-2xl mx-auto flex flex-col items-center space-y-5 sm:space-y-6">
+          <div className="max-w-2xl mx-auto my-auto flex flex-col items-center space-y-4 sm:space-y-6">
             <p
               className={`bday-stagger bday-stagger-1 text-[11px] sm:text-xs uppercase tracking-[0.32em] font-medium ${eyebrowClass}`}
             >
@@ -996,7 +1018,7 @@ export default function Birthday3DPage() {
             scene === 1 ? "active" : scene > 1 ? "before" : "after"
           }`}
         >
-          <div className="max-w-3xl mx-auto w-full flex flex-col items-center">
+          <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
             <p
               className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
             >
@@ -1105,7 +1127,7 @@ export default function Birthday3DPage() {
             scene === 2 ? "active" : scene > 2 ? "before" : "after"
           }`}
         >
-          <div className="max-w-xl mx-auto w-full flex flex-col items-center">
+          <div className="max-w-xl mx-auto my-auto w-full flex flex-col items-center">
             <p
               className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
             >
@@ -1158,7 +1180,7 @@ export default function Birthday3DPage() {
             scene === 3 ? "active" : scene > 3 ? "before" : "after"
           }`}
         >
-          <div className="max-w-2xl mx-auto w-full flex flex-col items-center">
+          <div className="max-w-2xl mx-auto my-auto w-full flex flex-col items-center">
             <p
               className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
             >
@@ -1171,7 +1193,7 @@ export default function Birthday3DPage() {
               Words From My Heart
             </h2>
             <p
-              className={`bday-stagger bday-stagger-3 text-xs sm:text-sm mb-14 sm:mb-20 ${mutedSubClass}`}
+              className={`bday-stagger bday-stagger-3 text-xs sm:text-sm mb-10 sm:mb-20 ${mutedSubClass}`}
             >
               Tap the crimson wax seal to unfold your letter.
             </p>
@@ -1216,7 +1238,7 @@ export default function Birthday3DPage() {
             scene === 4 ? "active" : scene > 4 ? "before" : "after"
           }`}
         >
-          <div className="max-w-xl mx-auto w-full flex flex-col items-center">
+          <div className="max-w-xl mx-auto my-auto w-full flex flex-col items-center">
             <p
               className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
             >
@@ -1329,7 +1351,7 @@ export default function Birthday3DPage() {
         <section
           className={`bday-scene text-center ${scene === 5 ? "active" : "after"}`}
         >
-          <div className="max-w-3xl mx-auto w-full flex flex-col items-center">
+          <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
             <p
               className={`bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.28em] font-medium mb-1 ${eyebrowClass}`}
             >
@@ -1606,12 +1628,12 @@ export default function Birthday3DPage() {
         </div>
       )}
 
-      {/* Credit Badge */}
+      {/* Desktop Credit Badge */}
       <a
         href="https://anasalamportfolio.netlify.app/"
         target="_blank"
         rel="noopener noreferrer"
-        className={`fixed bottom-4 left-4 z-30 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${glassPillClass}`}
+        className={`hidden sm:inline-flex fixed bottom-4 left-4 z-30 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-colors ${glassPillClass}`}
       >
         Developed by Anas
       </a>
@@ -1621,7 +1643,7 @@ export default function Birthday3DPage() {
         <div
           role="dialog"
           aria-label="Choose background song"
-          className={`fixed bottom-16 right-4 z-40 w-72 rounded-2xl shadow-2xl border p-2 backdrop-blur-xl ${
+          className={`fixed bottom-16 inset-x-3 sm:inset-x-auto sm:right-4 z-40 sm:w-72 rounded-2xl shadow-2xl border p-2 backdrop-blur-xl ${
             isMidnight
               ? "bg-[#1a070d]/95 border-[#e6c38d]/35 text-[#fdf6f0]"
               : "bg-white/95 border-rose-200 text-rose-950"
@@ -1681,15 +1703,74 @@ export default function Birthday3DPage() {
         </div>
       )}
 
-      {/* Audio Control Dock */}
+      {/* Unified Sleek Mobile Bottom Bar (Zero Overlap) */}
       <div
-        className={`fixed bottom-4 right-4 z-30 flex items-center gap-1.5 shadow-lg rounded-full px-3 py-1.5 ${glassPillClass}`}
+        className={`sm:hidden fixed bottom-2.5 inset-x-2.5 z-40 rounded-full px-3 py-1.5 flex items-center justify-between gap-1.5 shadow-lg ${glassPillClass}`}
+      >
+        <a
+          href="https://anasalamportfolio.netlify.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[10px] font-semibold opacity-80 hover:opacity-100 whitespace-nowrap shrink-0"
+        >
+          by Anas
+        </a>
+
+        <div aria-label="Chapters" className="flex items-center gap-1.5 shrink-0">
+          {CHAPTER_LIST.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => goToScene(ch.id)}
+              aria-label={ch.navLabel}
+              className={`bday-nav-dot ${scene === ch.id ? "active" : ""}`}
+            />
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1 shrink-0 min-w-0">
+          <button
+            type="button"
+            onClick={() => setSongMenuOpen((prev) => !prev)}
+            title="Choose modern song"
+            className="flex items-center gap-1 text-[10.5px] max-w-[78px] hover:opacity-80"
+          >
+            <BsMusicNoteBeamed
+              size={11}
+              className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`}
+            />
+            <span className="truncate font-medium">{currentTrack.title}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleTogglePlayPause}
+            aria-label={isPlaying ? "Pause music" : "Play music"}
+            className="p-1 rounded-full hover:opacity-75"
+          >
+            {isPlaying ? <BsPauseFill size={15} /> : <BsPlayFill size={15} />}
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              playMusicTrack((currentTrackIndex + 1) % MODERN_BIRTHDAY_SONGS.length)
+            }
+            aria-label="Next song"
+            className="p-1 rounded-full hover:opacity-75"
+          >
+            <BsSkipForwardFill size={14} />
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop Audio Control Dock */}
+      <div
+        className={`hidden sm:flex fixed bottom-4 right-4 z-30 items-center gap-1.5 shadow-lg rounded-full px-3 py-1.5 ${glassPillClass}`}
       >
         <button
           type="button"
           onClick={() => setSongMenuOpen((prev) => !prev)}
           title="Choose modern song"
-          className="flex items-center gap-1.5 pr-1 text-xs max-w-[140px] sm:max-w-[170px] hover:opacity-80 transition-opacity"
+          className="flex items-center gap-1.5 pr-1 text-xs max-w-[170px] hover:opacity-80 transition-opacity"
         >
           <BsMusicNoteBeamed
             className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`}
