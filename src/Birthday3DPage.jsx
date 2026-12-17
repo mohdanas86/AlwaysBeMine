@@ -3,6 +3,8 @@ import {
   BsArrowCounterclockwise,
   BsArrowLeft,
   BsArrowRight,
+  BsCheck2,
+  BsChevronUp,
   BsDownload,
   BsFileEarmarkImage,
   BsFileEarmarkPdf,
@@ -41,24 +43,23 @@ import {
   downloadFullStoryImage,
   downloadFullStoryPdf,
 } from "./utils/birthdayStoryExport.js";
-import { CELEBRATION_MUSIC, SOOTHING_CARE_MUSIC } from "./utils/mediaCatalog.js";
-import { BIRTHDAY_MUSIC, BIRTHDAY_SFX } from "./utils/birthdayMedia.js";
-import { playNote, playSoftChime, playSoftClick } from "./utils/birthdayAudioFX.js";
+import { MODERN_BIRTHDAY_SONGS } from "./utils/birthdayMedia.js";
+import {
+  playAllCandlesCelebrateFx,
+  playCandleBlowFx,
+  playCardFlipChime,
+  playChapterGlideFx,
+  playEnvelopeOpenFx,
+  playGiftOpenChime,
+  playLanternLaunchFx,
+  playPolaroidSwipe,
+  playVoucherRedeemFx,
+} from "./utils/birthdayAudioFX.js";
 import {
   fireConfettiBurst,
   firePartyCannons,
   fireStardust,
-  playBirthdaySfx,
 } from "./utils/confettiFX.js";
-
-const BIRTHDAY_PLAYLIST = [
-  BIRTHDAY_MUSIC[0],
-  CELEBRATION_MUSIC[0],
-  BIRTHDAY_MUSIC[1],
-  CELEBRATION_MUSIC[1],
-  BIRTHDAY_MUSIC[2],
-  SOOTHING_CARE_MUSIC[0],
-];
 
 function computeSharedTime(sinceDateStr) {
   const start = new Date(`${sinceDateStr || "2022-05-14"}T00:00:00`);
@@ -163,14 +164,22 @@ export default function Birthday3DPage() {
   );
   const [toastMsg, setToastMsg] = useState("");
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [currentTrackIndex, setCurrentTrackIndex] = useState(() =>
+    typeof urlHydrated?.songIdx === "number"
+      ? urlHydrated.songIdx % MODERN_BIRTHDAY_SONGS.length
+      : 0
+  );
   const [isPlaying, setIsPlaying] = useState(false);
+  const [songMenuOpen, setSongMenuOpen] = useState(false);
 
   const lanternsRef = useRef([]);
   const audioRef = useRef(null);
+  const fadeTimerRef = useRef(null);
   const soundEnabledRef = useRef(true);
   const themeRef = useRef(theme);
   themeRef.current = theme;
+  const trackIndexRef = useRef(currentTrackIndex);
+  trackIndexRef.current = currentTrackIndex;
   const toastTimerRef = useRef(null);
   const typeTimerRef = useRef(null);
   const blowTimersRef = useRef([]);
@@ -241,6 +250,7 @@ export default function Birthday3DPage() {
 
   useEffect(() => {
     return () => {
+      if (fadeTimerRef.current) clearInterval(fadeTimerRef.current);
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current = null;
@@ -257,8 +267,7 @@ export default function Birthday3DPage() {
     if (allCandlesOut && !prevAllCandlesOutRef.current) {
       prevAllCandlesOutRef.current = true;
       stopMic();
-      playSoftChime(soundEnabledRef.current);
-      playBirthdaySfx(BIRTHDAY_SFX.reveal, !soundEnabledRef.current, 0.5);
+      playAllCandlesCelebrateFx(soundEnabledRef.current);
       fireConfettiBurst(
         window.innerWidth / 2,
         window.innerHeight * 0.45,
@@ -283,22 +292,38 @@ export default function Birthday3DPage() {
   }, []);
 
   const playMusicTrack = useCallback((idx) => {
+    if (fadeTimerRef.current) {
+      clearInterval(fadeTimerRef.current);
+      fadeTimerRef.current = null;
+    }
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
-    const track = BIRTHDAY_PLAYLIST[idx];
+    const track = MODERN_BIRTHDAY_SONGS[idx];
     if (!track) return;
 
     const audio = new Audio(track.src);
     audio.muted = !soundEnabledRef.current;
+    audio.volume = 0.05;
     audioRef.current = audio;
     setCurrentTrackIndex(idx);
 
-    audio.addEventListener("play", () => setIsPlaying(true));
+    audio.addEventListener("play", () => {
+      setIsPlaying(true);
+      let vol = 0.05;
+      fadeTimerRef.current = setInterval(() => {
+        vol = Math.min(0.72, vol + 0.06);
+        audio.volume = vol;
+        if (vol >= 0.72) {
+          clearInterval(fadeTimerRef.current);
+          fadeTimerRef.current = null;
+        }
+      }, 45);
+    });
     audio.addEventListener("pause", () => setIsPlaying(false));
     audio.addEventListener("ended", () => {
-      playMusicTrack((idx + 1) % BIRTHDAY_PLAYLIST.length);
+      playMusicTrack((idx + 1) % MODERN_BIRTHDAY_SONGS.length);
     });
 
     audio.play().catch(() => setIsPlaying(false));
@@ -310,7 +335,7 @@ export default function Birthday3DPage() {
       if (clamped === scene) return;
       if (scene === 4) stopMic();
       setScene(clamped);
-      playNote(392, 0.5, 0.02, soundEnabledRef.current);
+      playChapterGlideFx(soundEnabledRef.current);
       if (clamped === 5) {
         setTimeout(() => firePartyCannons(themeRef.current), 340);
       }
@@ -350,9 +375,8 @@ export default function Birthday3DPage() {
   }, [scene, drawerOpen, lightboxIdx, goToScene]);
 
   const handleOpenGift = () => {
-    playSoftChime(soundEnabled);
-    playBirthdaySfx(BIRTHDAY_SFX.party, !soundEnabled, 0.42);
-    if (!audioRef.current) playMusicTrack(0);
+    playGiftOpenChime(soundEnabled);
+    if (!audioRef.current) playMusicTrack(trackIndexRef.current);
     goToScene(1);
   };
 
@@ -368,7 +392,7 @@ export default function Birthday3DPage() {
           26,
           theme
         );
-        playNote(587.33, 0.55, 0.03, soundEnabled);
+        playCardFlipChime(soundEnabled);
       }
       return next;
     });
@@ -376,7 +400,7 @@ export default function Birthday3DPage() {
 
   const handleRevealAllReasons = () => {
     setFlippedReasons([true, true, true, true, true, true]);
-    playSoftChime(soundEnabled);
+    playGiftOpenChime(soundEnabled);
     fireStardust(window.innerWidth / 2, window.innerHeight * 0.5, 55, theme);
   };
 
@@ -386,7 +410,7 @@ export default function Birthday3DPage() {
     if (typeTimerRef.current) clearInterval(typeTimerRef.current);
 
     if (nextOpen) {
-      playSoftChime(soundEnabled);
+      playEnvelopeOpenFx(soundEnabled);
       fireStardust(window.innerWidth / 2, window.innerHeight * 0.5, 32, theme);
       setTypedLetter("");
       setIsTyping(true);
@@ -401,7 +425,7 @@ export default function Birthday3DPage() {
       }, 24);
     } else {
       setIsTyping(false);
-      playSoftClick(soundEnabled);
+      playChapterGlideFx(soundEnabled);
     }
   };
 
@@ -416,7 +440,7 @@ export default function Birthday3DPage() {
       if (!prev[idx]) return prev;
       const next = [...prev];
       next[idx] = false;
-      playNote(523.25 + idx * 55, 0.4, 0.025, soundEnabledRef.current);
+      playCandleBlowFx(idx, soundEnabledRef.current);
       return next;
     });
   }, []);
@@ -432,7 +456,7 @@ export default function Birthday3DPage() {
           if (!prev[idx]) return prev;
           const next = [...prev];
           next[idx] = false;
-          playNote(523.25 + idx * 55, 0.4, 0.025, soundEnabledRef.current);
+          playCandleBlowFx(idx, soundEnabledRef.current);
           return next;
         });
       }, idx * 110);
@@ -493,7 +517,7 @@ export default function Birthday3DPage() {
       life: 1,
       wish,
     });
-    playSoftChime(soundEnabled);
+    playLanternLaunchFx(soundEnabled);
     showToast("Your wish is floating into the night sky");
   };
 
@@ -533,8 +557,7 @@ export default function Birthday3DPage() {
     setCoupons((prev) =>
       prev.map((c, i) => (i === idx ? { ...c, redeemed: true } : c))
     );
-    playSoftChime(soundEnabled);
-    playBirthdaySfx(BIRTHDAY_SFX.party, !soundEnabled, 0.42);
+    playVoucherRedeemFx(soundEnabled);
     fireStardust(e.clientX, e.clientY, 36, theme);
     showToast("Voucher redeemed with love!");
   };
@@ -542,6 +565,7 @@ export default function Birthday3DPage() {
   const handleShareLink = async (overrideConfig = null) => {
     const source = overrideConfig || {
       theme,
+      songIdx: currentTrackIndex,
       to: toName || "Maya",
       from: fromName || "Anas",
       showSince,
@@ -552,6 +576,7 @@ export default function Birthday3DPage() {
     };
     const encoded = encodeLoveShare({
       theme: source.theme || theme,
+      songIdx: typeof source.songIdx === "number" ? source.songIdx : currentTrackIndex,
       to: source.to,
       from: source.from,
       showSince: source.showSince,
@@ -623,7 +648,8 @@ export default function Birthday3DPage() {
 
   const unlockedReasonsCount = flippedReasons.filter(Boolean).length;
   const currentChapter = CHAPTER_LIST[scene] || CHAPTER_LIST[0];
-  const currentTrackTitle = BIRTHDAY_PLAYLIST[currentTrackIndex]?.title;
+  const currentTrack =
+    MODERN_BIRTHDAY_SONGS[currentTrackIndex] || MODERN_BIRTHDAY_SONGS[0];
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
     `Hey ${fromName || "there"}! Just opened my birthday keepsake and my heart is smiling! Thank you!`
   )}`;
@@ -1104,11 +1130,11 @@ export default function Birthday3DPage() {
                   setMemoryIndex(
                     (prev) => (prev - 1 + photos.length) % photos.length
                   );
-                  playSoftClick(soundEnabled);
+                  playPolaroidSwipe(soundEnabled);
                 }}
                 onNext={() => {
                   setMemoryIndex((prev) => (prev + 1) % photos.length);
-                  playSoftClick(soundEnabled);
+                  playPolaroidSwipe(soundEnabled);
                 }}
                 onOpenLightbox={(idx) => setLightboxIdx(idx)}
                 actionButton={
@@ -1531,6 +1557,7 @@ export default function Birthday3DPage() {
         onClose={() => setDrawerOpen(false)}
         config={{
           theme,
+          songIdx: currentTrackIndex,
           to: toName || "Maya",
           from: fromName,
           showSince,
@@ -1547,6 +1574,10 @@ export default function Birthday3DPage() {
               ? "Midnight Rose & Champagne Gold active"
               : "Proposal Pink schema active"
           );
+        }}
+        onSongChange={(nextIdx) => {
+          playMusicTrack(nextIdx);
+          showToast(`Playing ${MODERN_BIRTHDAY_SONGS[nextIdx]?.title || "song"}`);
         }}
         onSave={(cleaned) => handleSaveCustomize(cleaned, false)}
         onSaveAndShare={(cleaned) => handleSaveCustomize(cleaned, true)}
@@ -1585,18 +1616,90 @@ export default function Birthday3DPage() {
         Developed by Anas
       </a>
 
+      {/* Modern Song Picker Popover */}
+      {songMenuOpen && (
+        <div
+          role="dialog"
+          aria-label="Choose background song"
+          className={`fixed bottom-16 right-4 z-40 w-72 rounded-2xl shadow-2xl border p-2 backdrop-blur-xl ${
+            isMidnight
+              ? "bg-[#1a070d]/95 border-[#e6c38d]/35 text-[#fdf6f0]"
+              : "bg-white/95 border-rose-200 text-rose-950"
+          }`}
+        >
+          <div className="flex items-center justify-between px-2.5 py-1.5 border-b border-current/10 mb-1">
+            <span className="text-[10px] uppercase tracking-[0.2em] font-bold opacity-75">
+              Modern Soundtrack
+            </span>
+            <button
+              type="button"
+              onClick={() => setSongMenuOpen(false)}
+              aria-label="Close song picker"
+              className="p-0.5 rounded-full hover:opacity-70"
+            >
+              <BsX size={16} />
+            </button>
+          </div>
+          <div className="max-h-60 overflow-y-auto custom-scroll space-y-1">
+            {MODERN_BIRTHDAY_SONGS.map((song, idx) => {
+              const active = idx === currentTrackIndex;
+              return (
+                <button
+                  key={song.id}
+                  type="button"
+                  onClick={() => {
+                    playMusicTrack(idx);
+                    setSongMenuOpen(false);
+                    showToast(`Playing ${song.title}`);
+                  }}
+                  className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left transition-colors ${
+                    active
+                      ? isMidnight
+                        ? "bg-[#e6c38d]/20 text-[#f5e1be]"
+                        : "bg-rose-100/90 text-rose-900"
+                      : isMidnight
+                        ? "hover:bg-white/5"
+                        : "hover:bg-rose-50"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold truncate">{song.title}</div>
+                    <div className="text-[10px] opacity-65 truncate">
+                      {song.artist} • {song.mood}
+                    </div>
+                  </div>
+                  {active && (
+                    <BsCheck2
+                      size={15}
+                      className={isMidnight ? "text-[#e6c38d] shrink-0" : "text-rose-600 shrink-0"}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Audio Control Dock */}
       <div
-        className={`fixed bottom-4 right-4 z-30 flex items-center gap-2 shadow-lg rounded-full px-3 py-1.5 ${glassPillClass}`}
+        className={`fixed bottom-4 right-4 z-30 flex items-center gap-1.5 shadow-lg rounded-full px-3 py-1.5 ${glassPillClass}`}
       >
-        {currentTrackTitle && (
-          <div className="hidden sm:flex items-center gap-1.5 pr-1 text-xs max-w-[155px] truncate">
-            <BsMusicNoteBeamed
-              className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`}
-            />
-            <span className="truncate">{currentTrackTitle}</span>
-          </div>
-        )}
+        <button
+          type="button"
+          onClick={() => setSongMenuOpen((prev) => !prev)}
+          title="Choose modern song"
+          className="flex items-center gap-1.5 pr-1 text-xs max-w-[140px] sm:max-w-[170px] hover:opacity-80 transition-opacity"
+        >
+          <BsMusicNoteBeamed
+            className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`}
+          />
+          <span className="truncate font-medium">{currentTrack.title}</span>
+          <BsChevronUp
+            size={11}
+            className={`shrink-0 transition-transform ${songMenuOpen ? "rotate-180" : ""}`}
+          />
+        </button>
         <button
           type="button"
           onClick={handleTogglePlayPause}
@@ -1608,9 +1711,9 @@ export default function Birthday3DPage() {
         <button
           type="button"
           onClick={() =>
-            playMusicTrack((currentTrackIndex + 1) % BIRTHDAY_PLAYLIST.length)
+            playMusicTrack((currentTrackIndex + 1) % MODERN_BIRTHDAY_SONGS.length)
           }
-          aria-label="Next birthday song"
+          aria-label="Next song"
           className="p-1.5 rounded-full hover:opacity-75 transition-opacity"
         >
           <BsSkipForwardFill size={17} />

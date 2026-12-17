@@ -177,6 +177,10 @@ export function decodeLoveShare(hashStr = "") {
 
     return {
       theme: data.theme === "midnight" ? "midnight" : data.theme === "pink" ? "pink" : undefined,
+      songIdx:
+        typeof data.songIdx === "number" && Number.isInteger(data.songIdx) && data.songIdx >= 0
+          ? data.songIdx
+          : undefined,
       to: sanitizeRecipientName(data.to || ""),
       from: sanitizeRecipientName(data.from || ""),
       showSince: typeof data.showSince === "boolean" ? data.showSince : undefined,

@@ -9,15 +9,13 @@ import catCakeSurprised from "../assets/Birthday/Gifs/cat_cake_surprised.gif";
 import catDanceDuo from "../assets/Birthday/Gifs/cat_bday_1.gif";
 import catDanceGinger from "../assets/Birthday/Gifs/cat_bday_2.gif";
 
-import happyBdayCardAudio from "../assets/Birthday/Audio/happy_birthday_card.mp3";
-import happyBdaySynthAudio from "../assets/Birthday/Audio/happy_birthday_synth.mp3";
-import mixkitParty1Audio from "../assets/Birthday/Audio/mixkit_party_1.mp3";
-import mixkitParty2Audio from "../assets/Birthday/Audio/mixkit_party_2.mp3";
-import mixkitHappy2Audio from "../assets/Birthday/Audio/mixkit_happy_2.mp3";
-
-import sfxHappyPop from "../assets/Birthday/Audio/sfx_happy_1.mp3";
-import sfxHappyReveal from "../assets/Birthday/Audio/sfx_happy_2.mp3";
-import sfxPartyCheer from "../assets/Birthday/Audio/sfx_party_1.mp3";
+import untilIFoundYouAudio from "../assets/AudioTracks/Love_UntilIFoundYou.mp3";
+import edPerfectAudio from "../assets/AudioTracks/Love_EDPerfect.mp3";
+import dieWithASmileAudio from "../assets/AudioTracks/Rejection_DieWithASmile.mp3";
+import joTumMereHoAudio from "../assets/AudioTracks/Love_JoTumMereHo.mp3";
+import nadaaniyanAudio from "../assets/AudioTracks/Love_Nadaaniyan.mp3";
+import loveMeLikeYouDoAudio from "../assets/AudioTracks/Love_LoveMeLikeYouDo.mp3";
+import iLoveYouSoAudio from "../assets/AudioTracks/Love_TheWalters.mp3";
 
 export const BIRTHDAY_MEMORIES = [
   {
@@ -86,16 +84,54 @@ export const BIRTHDAY_FINALE_GIFS = [
   { src: peachHoldingCake, alt: "Sweet cat delivering a birthday cake" },
 ];
 
-export const BIRTHDAY_MUSIC = [
-  { src: happyBdayCardAudio, title: "Happy Birthday Music Box" },
-  { src: mixkitParty1Audio, title: "Birthday Party Pop" },
-  { src: happyBdaySynthAudio, title: "Happy Birthday To You" },
-  { src: mixkitHappy2Audio, title: "Golden Sunshine" },
-  { src: mixkitParty2Audio, title: "Confetti Groove" },
+export const MODERN_BIRTHDAY_SONGS = [
+  {
+    id: "until-i-found-you",
+    title: "Until I Found You",
+    artist: "Stephen Sanchez",
+    mood: "Warm Vintage",
+    src: untilIFoundYouAudio,
+  },
+  {
+    id: "perfect",
+    title: "Perfect",
+    artist: "Ed Sheeran",
+    mood: "Timeless Ballad",
+    src: edPerfectAudio,
+  },
+  {
+    id: "die-with-a-smile",
+    title: "Die With A Smile",
+    artist: "Lady Gaga & Bruno Mars",
+    mood: "Romantic Duet",
+    src: dieWithASmileAudio,
+  },
+  {
+    id: "jo-tum-mere-ho",
+    title: "Jo Tum Mere Ho",
+    artist: "Anuv Jain",
+    mood: "Acoustic Soul",
+    src: joTumMereHoAudio,
+  },
+  {
+    id: "nadaaniyan",
+    title: "Nadaaniyan",
+    artist: "Akshath",
+    mood: "Soft Indie",
+    src: nadaaniyanAudio,
+  },
+  {
+    id: "love-me-like-you-do",
+    title: "Love Me Like You Do",
+    artist: "Ellie Goulding",
+    mood: "Dream Pop",
+    src: loveMeLikeYouDoAudio,
+  },
+  {
+    id: "i-love-you-so",
+    title: "I Love You So",
+    artist: "The Walters",
+    mood: "Chill Indie",
+    src: iLoveYouSoAudio,
+  },
 ];
-
-export const BIRTHDAY_SFX = {
-  pop: sfxHappyPop,
-  reveal: sfxHappyReveal,
-  party: sfxPartyCheer,
-};

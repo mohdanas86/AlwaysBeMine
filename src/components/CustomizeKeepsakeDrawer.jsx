@@ -5,6 +5,7 @@ import {
   THEME_OPTIONS,
   sanitizeField,
 } from "../utils/birthdayKeepsakeConfig";
+import { MODERN_BIRTHDAY_SONGS } from "../utils/birthdayMedia";
 import { sanitizeRecipientName } from "../utils/getRecipientName";
 
 export default function CustomizeKeepsakeDrawer({
@@ -15,6 +16,7 @@ export default function CustomizeKeepsakeDrawer({
   onSaveAndShare,
   onApplyPreset,
   onThemeChange,
+  onSongChange,
   onUploadPhoto,
 }) {
   const [to, setTo] = useState(config.to);
@@ -141,6 +143,28 @@ export default function CustomizeKeepsakeDrawer({
                 );
               })}
             </div>
+          </div>
+
+          {/* Background Song Selector */}
+          <div>
+            <label
+              htmlFor="cfg-song"
+              className="block text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold mb-2"
+            >
+              Birthday Song
+            </label>
+            <select
+              id="cfg-song"
+              value={config.songIdx ?? 0}
+              onChange={(e) => onSongChange?.(Number(e.target.value))}
+              className="w-full px-3 py-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs sm:text-sm text-zinc-900 font-medium focus:outline-none focus:ring-2 focus:ring-zinc-400"
+            >
+              {MODERN_BIRTHDAY_SONGS.map((song, idx) => (
+                <option key={song.id} value={idx}>
+                  {song.title} — {song.artist} ({song.mood})
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* One-Click Presets */}
