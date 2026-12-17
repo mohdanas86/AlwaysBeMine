@@ -193,16 +193,14 @@ export default function Birthday3DPage() {
   const prevAllCandlesOutRef = useRef(false);
 
   const isMidnight = theme === "midnight";
-  const displayName = toName || "Maya";
+  const displayName = toName || "Anas";
   const allCandlesOut = candles.every((lit) => !lit);
 
   useEffect(() => {
     document.title = toName
-      ? `For ${toName} — Birthday Keepsake | PookieTap`
-      : isMidnight
-        ? "Midnight Rose & Champagne Gold — For My Love | PookieTap"
-        : "For You — Interactive Birthday Keepsake | PookieTap";
-  }, [toName, isMidnight]);
+      ? `Happy Birthday ${toName} | PookieTap Keepsake`
+      : "Interactive Birthday Surprise Link and Keepsake | PookieTap";
+  }, [toName]);
 
   useEffect(() => {
     const t1 = setTimeout(() => setFadePreloader(true), 1000);

@@ -66,6 +66,13 @@
   status = 301
   force = true
 
+# Redirect legacy /birthday-3d route permanently to SEO-friendly /birthday URL
+[[redirects]]
+  from = "/birthday-3d"
+  to = "/birthday"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

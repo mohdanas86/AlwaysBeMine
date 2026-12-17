@@ -27,13 +27,13 @@ const OCCASIONS = [
   },
   {
     id: "birthday",
-    title: "3D Birthday Surprise Page",
+    title: "Interactive Birthday Surprise Page",
     badge: "New • Live",
     live: true,
-    href: "/birthday-3d",
-    cta: "Open 3D Birthday",
+    href: "/birthday",
+    cta: "Open Birthday Page",
     description:
-      "An emotional, loving 3D gift box & interactive candle cake surprise with cute cat reactions, celebration music, and caring replies.",
+      "A 6-chapter birthday keepsake with a live love timer, 6 flip cards, Polaroid photos, wax-seal letter, candle cake, sky lanterns & modern songs.",
     Icon: BsGift,
   },
   {
@@ -50,7 +50,7 @@ const OCCASIONS = [
 export default function HomePage() {
   useEffect(() => {
     document.title =
-      "PookieTap — Free Cute Cat Proposal & Surprise Link for Crush & Besties ✨";
+      "PookieTap: Free Cute Cat Proposal and Surprise Links";
   }, []);
 
   return (
@@ -89,8 +89,8 @@ export default function HomePage() {
             </h1>
 
             <p className="text-sm sm:text-base text-rose-900/85 max-w-xl mb-6 leading-relaxed">
-              Send a free pookie link (no login needed) to your partner, crush, friends, or besties
-              — with cute cat reactions, romantic music, and instant WhatsApp replies.
+              Send a free personalized surprise link (no login needed) to your partner, crush,
+              friends, or besties, complete with cute cat reactions, music, and one-tap WhatsApp replies.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
@@ -103,11 +103,11 @@ export default function HomePage() {
               </a>
 
               <a
-                href="/birthday-3d"
+                href="/birthday"
                 className="inline-flex items-center gap-2 bg-white hover:bg-rose-50 text-rose-900 font-semibold rounded-full border border-rose-300 px-6 py-3 text-sm sm:text-base shadow-sm hover:shadow-md hover:scale-[1.02] active:scale-95 transition-all"
               >
                 <BsGift size={17} />
-                <span>3D Birthday Surprise 🎂</span>
+                <span>Birthday Surprise 🎂</span>
               </a>
 
               <a
@@ -223,7 +223,7 @@ export default function HomePage() {
               </span>
               <h3 className="text-sm font-bold text-rose-950 mt-1 mb-1">Get Their Reply 💕</h3>
               <p className="text-xs text-rose-900/80 leading-relaxed">
-                They enjoy the cute cat reactions, music, and celebration — then message you back in one tap.
+                They enjoy the cute cat reactions, music, and celebration, then message you back in one tap.
               </p>
             </div>
           </div>

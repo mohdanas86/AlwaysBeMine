@@ -94,44 +94,60 @@ function AmbientSparklesOverlay() {
   );
 }
 
+const HOME_META = {
+  Component: HomePage,
+  canonicalPath: "/",
+  description:
+    "Send a free cute cat proposal, birthday keepsake, or personalized pookie link with no login. Share easily on WhatsApp, Instagram DM, or SMS.",
+  ogTitle: "PookieTap: Free Cute Cat Proposal and Surprise Links",
+  ogDescription:
+    "Create a free personalized proposal link or interactive birthday keepsake with photos and music, ready for WhatsApp and Instagram.",
+};
+
+const BIRTHDAY_META = {
+  Component: Birthday3DPage,
+  canonicalPath: "/birthday",
+  description:
+    "Send a free birthday keepsake with a love timer, flip cards, Polaroid photos, love letter, candle cake, sky lanterns, and music. No login needed.",
+  ogTitle: "Happy Birthday! I Made a Surprise Keepsake for You",
+  ogDescription:
+    "Open your interactive birthday card with memories, a private letter, candles to blow out, and a playlist made for you.",
+};
+
 const ROUTE_CONFIG = {
-  "/": {
-    Component: HomePage,
-    canonicalPath: "/",
-    description:
-      "Send a free pookie surprise or cute cat proposal link with no login. Made for your partner, crush, friends, or besties on WhatsApp & Instagram.",
-  },
-  "/home": {
-    Component: HomePage,
-    canonicalPath: "/",
-    description:
-      "Send a free pookie surprise or cute cat proposal link with no login. Made for your partner, crush, friends, or besties on WhatsApp & Instagram.",
-  },
+  "/": HOME_META,
+  "/home": HOME_META,
   "/proposal": {
     Component: ProposalPage,
     canonicalPath: "/proposal",
     description:
-      "Free cute cat yes or no proposal link with romantic music, playful reactions, and one-tap WhatsApp replies—no login needed.",
+      "Ask your crush or partner out with a cute cat yes-or-no proposal link featuring romantic music, playful reactions, and quick WhatsApp replies.",
+    ogTitle: "Hey, I Have Something to Ask You",
+    ogDescription:
+      "I put together a sweet little page just for you. Open this when you have a free minute.",
   },
-  "/birthday-3d": {
-    Component: Birthday3DPage,
-    canonicalPath: "/birthday-3d",
-    description:
-      "Free interactive 3D birthday surprise link with spinning 3D gift & candle cake, loving messages, cute cats, and emotional music.",
-  },
-  "/birthday": {
-    Component: Birthday3DPage,
-    canonicalPath: "/birthday-3d",
-    description:
-      "Free interactive 3D birthday surprise link with spinning 3D gift & candle cake, loving messages, cute cats, and emotional music.",
-  },
+  "/birthday": BIRTHDAY_META,
+  "/birthday-3d": BIRTHDAY_META,
   "/hash": {
     Component: HashPage,
     canonicalPath: "/hash",
     description:
-      "Create a free personalized pookie link with no login for WhatsApp or Instagram DM—share with your partner, crush, or besties.",
+      "Create a custom-name proposal or birthday link in seconds with no login. Copy and share your surprise on WhatsApp, Instagram DM, or SMS.",
+    ogTitle: "Free Personalized Surprise Link Maker | PookieTap",
+    ogDescription:
+      "Type their name, pick an occasion, and get a free shareable surprise link in seconds with no sign-up.",
   },
 };
+
+function upsertMetaTag(attrName, attrValue, content) {
+  let el = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attrName, attrValue);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+}
 
 export default function App() {
   const normalizedPath =
@@ -146,8 +162,18 @@ export default function App() {
       ? ROUTE_CONFIG["/proposal"]
       : ROUTE_CONFIG[normalizedPath] || null;
   const isNotFound = !resolvedRoute;
-  const isBirthdayRoute = resolvedRoute?.canonicalPath === "/birthday-3d";
+  const isBirthdayRoute = resolvedRoute?.canonicalPath === "/birthday";
   const ActivePage = resolvedRoute ? resolvedRoute.Component : NotFoundPage;
+
+  useEffect(() => {
+    if (normalizedPath === "/birthday-3d") {
+      window.history.replaceState(
+        null,
+        "",
+        `/birthday${window.location.search}${window.location.hash}`
+      );
+    }
+  }, [normalizedPath]);
 
   useEffect(() => {
     const robotsEl = document.querySelector('meta[name="robots"]');
@@ -179,20 +205,12 @@ export default function App() {
     }
     canonicalEl.setAttribute("href", canonicalUrl);
 
-    const metaDescEl = document.querySelector('meta[name="description"]');
-    if (metaDescEl) {
-      metaDescEl.setAttribute("content", resolvedRoute.description);
-    }
-
-    const ogUrlEl = document.querySelector('meta[property="og:url"]');
-    if (ogUrlEl) {
-      ogUrlEl.setAttribute("content", canonicalUrl);
-    } else {
-      const meta = document.createElement("meta");
-      meta.setAttribute("property", "og:url");
-      meta.setAttribute("content", canonicalUrl);
-      document.head.appendChild(meta);
-    }
+    upsertMetaTag("name", "description", resolvedRoute.description);
+    upsertMetaTag("property", "og:url", canonicalUrl);
+    upsertMetaTag("property", "og:title", resolvedRoute.ogTitle);
+    upsertMetaTag("property", "og:description", resolvedRoute.ogDescription);
+    upsertMetaTag("name", "twitter:title", resolvedRoute.ogTitle);
+    upsertMetaTag("name", "twitter:description", resolvedRoute.ogDescription);
   }, [isNotFound, resolvedRoute]);
 
   return (
