@@ -1,7 +1,7 @@
 {
   "name": "PookieTap - Cute Surprise & Proposal Link",
   "short_name": "PookieTap",
-  "description": "Send a cute interactive proposal and surprise link on pookietap.online to your partner, crush, friends, or besties.",
+  "description": "Send a cute interactive proposal and birthday surprise link on pookietap.online to your partner, crush, friends, or besties.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffe4f0",
@@ -21,6 +21,18 @@
       "src": "/apple-touch-icon.png",
       "sizes": "180x180",
       "type": "image/png"
+    },
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -112,8 +112,16 @@ export default function HashPage() {
                 <span>3D Birthday 🎂</span>
               </a>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
-              Link Builder
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200">
+              <img
+                src="/pookietap-icon.png"
+                alt=""
+                width={18}
+                height={18}
+                decoding="async"
+                className="w-[18px] h-[18px] rounded object-cover shadow-sm"
+              />
+              <span>PookieTap Link Builder</span>
             </span>
           </div>
 

@@ -59,8 +59,16 @@ export default function HomePage() {
         {/* Hero Card */}
         <section className="p-[1.5px] rounded-3xl bg-gradient-to-br from-rose-300 via-pink-100 to-rose-400 shadow-[0_22px_55px_-16px_rgba(190,18,60,0.42)]">
           <div className="rounded-[22px] bg-white/85 backdrop-blur-xl px-6 py-8 sm:px-10 sm:py-10 text-center flex flex-col items-center">
-            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 mb-5">
-              PookieTap • pookietap.online
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 mb-5">
+              <img
+                src="/pookietap-icon.png"
+                alt=""
+                width={20}
+                height={20}
+                decoding="async"
+                className="w-5 h-5 rounded-md object-cover shadow-sm"
+              />
+              <span>PookieTap • pookietap.online</span>
             </span>
 
             <img
