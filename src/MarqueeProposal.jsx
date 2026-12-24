@@ -23,7 +23,7 @@ const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => 
   };
 
   return (
-    <div className="w-[92vw] sm:w-[82vw] md:w-[640px] mt-6 p-[1.5px] rounded-2xl bg-gradient-to-r from-rose-300 via-pink-100 to-rose-400 shadow-[0_14px_38px_-10px_rgba(190,18,60,0.42)]">
+    <div className="w-full max-w-[640px] mt-4 sm:mt-5 p-[1.5px] rounded-2xl bg-gradient-to-r from-rose-300 via-pink-100 to-rose-400 shadow-[0_14px_38px_-10px_rgba(190,18,60,0.42)]">
       <div className="relative rounded-[14px] bg-gradient-to-br from-white/80 via-rose-50/75 to-pink-100/70 backdrop-blur-xl overflow-hidden">
         {/* Subtle top shimmer accent */}
         <div
@@ -52,7 +52,7 @@ const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => 
 
         {/* Marquee track with soft edge-fade mask */}
         <div
-          className="marquee-container relative h-12 sm:h-14 md:h-16 flex items-center overflow-hidden"
+          className="marquee-container relative h-11 sm:h-12 md:h-14 flex items-center overflow-hidden"
           style={{
             maskImage:
               "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",

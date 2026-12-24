@@ -227,9 +227,9 @@ export default function ProposalPage() {
   const copyTimerRef = useRef(null);
   const preloadedGifsRef = useRef(new Set());
 
-  // Responsive size and proportional padding so Yes grows smoothly without squishing or jumping
-  const yesButtonFontSize = `min(${18 + noCount * 5}px, 11vw, 64px)`;
-  const yesButtonPadding = `min(${11 + noCount * 1.4}px, 3vw, 24px) min(${28 + noCount * 3}px, 7vw, 56px)`;
+  // Responsive size and proportional padding so Yes grows smoothly without overflowing phone or desktop frames
+  const yesButtonFontSize = `min(${18 + noCount * 3.5}px, 8.5vw, 44px)`;
+  const yesButtonPadding = `min(${10 + noCount * 1.1}px, 2.5vw, 18px) min(${26 + noCount * 2.2}px, 6.5vw, 44px)`;
 
   // Smooth preloader fade out
   useEffect(() => {
@@ -471,8 +471,9 @@ export default function ProposalPage() {
 
   const handleNoDodge = () => {
     if (noCount < 12 || accepted) return;
-    const x = Math.round((Math.random() - 0.5) * 150);
-    const y = Math.round((Math.random() - 0.5) * 72);
+    const maxX = typeof window !== "undefined" && window.innerWidth < 640 ? 64 : 140;
+    const x = Math.round((Math.random() - 0.5) * maxX);
+    const y = Math.round((Math.random() - 0.5) * 48);
     setNoDodgeOffset({ x, y });
   };
 
@@ -693,32 +694,32 @@ export default function ProposalPage() {
 
       <main
         onClick={handleBackgroundBurst}
-        className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 pt-20 pb-32 sm:pt-10 sm:pb-24 selection:bg-rose-600 selection:text-white text-zinc-900"
+        className="relative z-10 min-h-[100dvh] w-full max-w-full overflow-x-hidden flex flex-col items-center justify-center px-4 pt-16 pb-32 sm:pt-8 sm:pb-24 selection:bg-rose-600 selection:text-white text-zinc-900"
       >
         {accepted ? (
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
             <img
-              className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
-              width={230}
-              height={230}
+              className="w-36 h-36 sm:w-48 sm:h-48 md:w-[210px] md:h-[210px] shrink-0 object-cover object-center rounded-2xl"
+              width={210}
+              height={210}
               fetchPriority="high"
               decoding="async"
               src={currentGifSrc}
               alt="Happy Valentine celebration"
             />
             <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-rose-950 drop-shadow-[0_2px_12px_rgba(255,224,238,0.9)]"
+              className="text-3xl sm:text-5xl md:text-[52px] leading-tight font-bold mt-3 mb-1.5 text-rose-950 drop-shadow-[0_2px_12px_rgba(255,224,238,0.9)] max-w-full break-words"
               style={{ fontFamily: "Charm, serif" }}
             >
               {recipientName ? `You Chose Me, ${recipientName}!! 💖` : "You Chose Me!! 💖"}
             </h1>
             <p
-              className="text-2xl sm:text-3xl md:text-4xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] px-2"
+              className="text-xl sm:text-3xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] px-2 max-w-full"
               style={{ fontFamily: "Beau Rivage, serif" }}
             >
               Thank you for giving me a chance — I promise to make you smile.
             </p>
-            <div className="mt-5 mb-2 flex flex-wrap items-center justify-center gap-3 px-2">
+            <div className="mt-4 mb-1 flex flex-wrap items-center justify-center gap-3 px-2 max-w-full">
               <a
                 href={replyInstagramUrl}
                 target="_blank"
@@ -741,7 +742,7 @@ export default function ProposalPage() {
         ) : (
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
             {noCount > 0 && (
-              <span className="mb-3 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm">
+              <span className="mb-2.5 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm max-w-full">
                 {noCount === 1
                   ? "Taking a second to think ✨"
                   : `${noCount} tries — still hoping you’ll choose me 💕`}
@@ -749,21 +750,21 @@ export default function ProposalPage() {
             )}
 
             <img
-              className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
-              width={230}
-              height={230}
+              className="w-40 h-40 sm:w-48 sm:h-48 md:w-[220px] md:h-[220px] shrink-0 object-cover object-center rounded-2xl"
+              width={220}
+              height={220}
               fetchPriority="high"
               decoding="async"
               src={currentGifSrc}
               alt="Cute cat animation"
             />
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl mt-5 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl leading-tight mt-4 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] max-w-full break-words">
               {recipientName
                 ? `${recipientName}, would you choose me & give us a chance?`
                 : "Would you choose me & give us a chance?"}
             </h1>
-            <p className="text-sm sm:text-lg mb-5 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
+            <p className="text-sm sm:text-base md:text-lg mb-4 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
               I know we’ve just started talking, but talking to you already means so much to me ✨
             </p>
 
@@ -831,13 +832,17 @@ export default function ProposalPage() {
           </div>
         )}
 
-        {/* Credit Badge */}
-        <div className="fixed inset-x-3 sm:inset-x-4 bottom-3 sm:bottom-4 z-30 flex flex-col-reverse sm:flex-row items-center sm:items-end justify-between gap-2 pointer-events-none">
+        {/* Credit Badge & Audio Dock */}
+        <div
+          className={`fixed inset-x-3 sm:inset-x-4 bottom-3 sm:bottom-4 z-30 flex ${
+            activePlaylist ? "flex-col-reverse sm:flex-row items-stretch sm:items-end" : "flex-row items-center"
+          } justify-between gap-2 pointer-events-none max-w-full`}
+        >
           <a
             href="https://anasalamportfolio.netlify.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="pointer-events-auto self-start bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
+            className="pointer-events-auto self-start shrink-0 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
           >
             Developed by Anas
           </a>
@@ -845,18 +850,20 @@ export default function ProposalPage() {
           {/* Audio & Playback Control Dock */}
           <div
             className={`music-dock pointer-events-auto self-end flex flex-col gap-1.5 bg-white/80 backdrop-blur-md border border-rose-200 shadow-lg px-3 py-1.5 ${
-              activePlaylist ? "rounded-2xl max-w-full sm:max-w-xs" : "rounded-full"
+              activePlaylist
+                ? "rounded-2xl w-[min(290px,calc(100vw-1.5rem))] sm:w-[300px] shrink-0"
+                : "rounded-full shrink-0"
             }`}
           >
-            <div className="flex items-center justify-between gap-1.5">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
               {currentTrackTitle && (
-                <div className="flex items-center gap-1.5 pr-1 text-xs text-rose-900 font-medium max-w-[115px] sm:max-w-[140px] truncate">
+                <div className="flex items-center gap-1.5 pr-1 text-xs text-rose-900 font-medium min-w-0 flex-1">
                   <BsMusicNoteBeamed className={`shrink-0 text-rose-600 ${isPlaying ? "animate-pulse" : ""}`} />
                   <span className="truncate">{currentTrackTitle}</span>
                 </div>
               )}
 
-              <div className="flex items-center gap-0.5 sm:gap-1">
+              <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
                 {activePlaylist && (
                   <>
                     <button
@@ -918,8 +925,8 @@ export default function ProposalPage() {
             </div>
 
             {activePlaylist && (
-              <div className="flex items-center gap-2 px-0.5 pb-0.5">
-                <span className="text-[11px] font-medium tabular-nums text-rose-800 min-w-[30px]">
+              <div className="flex items-center gap-2 px-0.5 pb-0.5 min-w-0">
+                <span className="text-[11px] font-medium tabular-nums text-rose-800 w-8 shrink-0">
                   {formatTrackTime(trackTime)}
                 </span>
                 <input
@@ -930,9 +937,9 @@ export default function ProposalPage() {
                   value={trackDuration > 0 ? Math.min(trackTime, trackDuration) : 0}
                   onChange={handleSeekTrack}
                   aria-label="Seek song playback time"
-                  className="w-28 sm:w-32 h-1.5 rounded-full accent-rose-600 cursor-pointer bg-rose-200/80"
+                  className="flex-1 min-w-0 h-1.5 rounded-full accent-rose-600 cursor-pointer bg-rose-200/80"
                 />
-                <span className="text-[11px] font-medium tabular-nums text-rose-700/80 min-w-[30px] text-right">
+                <span className="text-[11px] font-medium tabular-nums text-rose-700/80 w-8 shrink-0 text-right">
                   {formatTrackTime(trackDuration)}
                 </span>
               </div>
