@@ -897,16 +897,117 @@ export default function ProposalPage() {
 
       <img
         src={accepted ? loveInTheAirSvg : lovesvg}
-        className={`fixed animate-pulse top-3 left-3 sm:top-6 sm:left-8 pointer-events-none select-none z-10 opacity-95 ${
-          accepted ? "w-20 sm:w-28 md:w-32" : "w-24 sm:w-32 md:w-40"
+        className={`fixed animate-pulse top-3 left-3 sm:top-5 sm:left-8 pointer-events-none select-none z-10 opacity-95 ${
+          accepted ? "w-16 sm:w-24 md:w-28" : "w-20 sm:w-28 md:w-36"
         }`}
         alt={accepted ? "Love Is In The Air" : "All You Need Is Love"}
       />
 
-      {accepted && (
-        <>
-          {/* Compact Top-Right Step Pill Bar */}
-          <div className="fixed top-3 right-3 sm:top-5 sm:right-6 z-30 flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-rose-200 shadow-md rounded-full px-2.5 py-1">
+      {/* Top-Right Music Player & Accepted Step Pill Bar */}
+      <div className="fixed top-3 right-3 sm:top-4 sm:right-6 z-30 flex flex-col md:flex-row-reverse items-end md:items-start gap-1.5 sm:gap-2.5 pointer-events-none max-w-[calc(100vw-5.5rem)]">
+        {/* Audio & Playback Control Dock */}
+        <div
+          className={`music-dock pointer-events-auto flex flex-col gap-1.5 bg-white/85 backdrop-blur-md border border-rose-200 shadow-lg px-2.5 sm:px-3 py-1.5 ${
+            activePlaylist
+              ? "rounded-2xl w-[min(256px,calc(100vw-5.75rem))] sm:w-[290px] shrink-0"
+              : "rounded-full shrink-0"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-1 min-w-0">
+            {currentTrackTitle && (
+              <div className="flex items-center gap-1.5 pr-1 text-xs text-rose-900 font-medium min-w-0 flex-1">
+                <BsMusicNoteBeamed
+                  className={`shrink-0 text-rose-600 ${isPlaying ? "animate-pulse" : ""}`}
+                />
+                <span className="truncate">{currentTrackTitle}</span>
+              </div>
+            )}
+
+            <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+              {activePlaylist && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevTrack}
+                    aria-label="Previous song"
+                    title="Previous song"
+                    className="p-1 sm:p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                  >
+                    <BsSkipBackwardFill size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleTogglePlayPause}
+                    aria-label={isPlaying ? "Pause music" : "Play music"}
+                    title={isPlaying ? "Pause music" : "Play music"}
+                    className="p-1 sm:p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                  >
+                    {isPlaying ? <BsPauseFill size={18} /> : <BsPlayFill size={18} />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextTrack}
+                    aria-label="Next song"
+                    title="Next song"
+                    className="p-1 sm:p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                  >
+                    <BsSkipForwardFill size={16} />
+                  </button>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setIsMuted((prev) => !prev)}
+                aria-label={isMuted ? "Unmute music" : "Mute music"}
+                title={isMuted ? "Unmute music" : "Mute music"}
+                className="p-1 sm:p-1.5 rounded-full text-zinc-800 hover:bg-rose-100 transition-colors"
+              >
+                {isMuted ? (
+                  <BsVolumeMuteFill size={18} />
+                ) : (
+                  <BsVolumeUpFill size={18} />
+                )}
+              </button>
+
+              {accepted && (
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  aria-label="Replay proposal"
+                  title="Replay proposal"
+                  className="p-1 sm:p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                >
+                  <BsArrowCounterclockwise size={16} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {activePlaylist && (
+            <div className="flex items-center gap-2 px-0.5 pb-0.5 min-w-0">
+              <span className="text-[11px] font-medium tabular-nums text-rose-800 w-8 shrink-0">
+                {formatTrackTime(trackTime)}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={trackDuration > 0 ? trackDuration : 1}
+                step={0.1}
+                value={trackDuration > 0 ? Math.min(trackTime, trackDuration) : 0}
+                onChange={handleSeekTrack}
+                aria-label="Seek song playback time"
+                className="flex-1 min-w-0 h-1.5 rounded-full accent-rose-600 cursor-pointer bg-rose-200/80"
+              />
+              <span className="text-[11px] font-medium tabular-nums text-rose-700/80 w-8 shrink-0 text-right">
+                {formatTrackTime(trackDuration)}
+              </span>
+            </div>
+          )}
+        </div>
+
+        {accepted && (
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-white/85 backdrop-blur-md border border-rose-200 shadow-md rounded-full px-2.5 py-1 shrink-0">
             <button
               type="button"
               disabled={acceptedStep === 0}
@@ -929,24 +1030,25 @@ export default function ProposalPage() {
               <BsChevronRight size={13} />
             </button>
           </div>
+        )}
+      </div>
 
-          {/* Right-Side Vertical Scroll Dots on Desktop */}
-          <nav
-            aria-label="Proposal celebration steps"
-            className="hidden md:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-2.5"
-          >
-            {ACCEPTED_STEPS.map((step) => (
-              <button
-                key={step.id}
-                type="button"
-                onClick={() => goToAcceptedStep(step.id)}
-                aria-label={`Go to ${step.navLabel}`}
-                title={step.navLabel}
-                className={`bday-nav-dot ${acceptedStep === step.id ? "active" : ""}`}
-              />
-            ))}
-          </nav>
-        </>
+      {accepted && (
+        <nav
+          aria-label="Proposal celebration steps"
+          className="hidden md:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-2.5"
+        >
+          {ACCEPTED_STEPS.map((step) => (
+            <button
+              key={step.id}
+              type="button"
+              onClick={() => goToAcceptedStep(step.id)}
+              aria-label={`Go to ${step.navLabel}`}
+              title={step.navLabel}
+              className={`bday-nav-dot ${acceptedStep === step.id ? "active" : ""}`}
+            />
+          ))}
+        </nav>
       )}
 
       {!accepted && floatingGifs.length > 0 && (
@@ -997,14 +1099,14 @@ export default function ProposalPage() {
         className={`relative z-10 w-full max-w-full text-zinc-900 selection:bg-rose-600 selection:text-white ${
           accepted
             ? "bday-stage h-[100dvh] overflow-hidden"
-            : "min-h-[100dvh] overflow-x-hidden flex flex-col items-center justify-center px-4 pt-16 pb-32 sm:pt-8 sm:pb-24"
+            : "min-h-[100dvh] overflow-x-hidden flex flex-col items-center justify-center px-4 pt-28 pb-16 sm:pt-24 sm:pb-14"
         }`}
       >
         {accepted ? (
           <>
             {/* STEP 1: CELEBRATION + SCROLLING NOTES MARQUEE */}
             <section
-              className={`bday-scene text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+              className={`bday-scene text-center px-3 sm:px-4 pt-32 pb-16 sm:pt-24 sm:pb-14 ${
                 acceptedStep === 0 ? "active" : "before"
               }`}
             >
@@ -1061,7 +1163,7 @@ export default function ProposalPage() {
 
             {/* STEP 2: WAX-SEAL LETTER */}
             <section
-              className={`bday-scene bday-scene-curtain text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+              className={`bday-scene bday-scene-curtain text-center px-3 sm:px-4 pt-32 pb-16 sm:pt-24 sm:pb-14 ${
                 acceptedStep === 1 ? "active" : acceptedStep > 1 ? "before" : "after"
               }`}
             >
@@ -1109,7 +1211,7 @@ export default function ProposalPage() {
 
             {/* STEP 3: 6 INTERACTIVE FLIP CARDS */}
             <section
-              className={`bday-scene text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+              className={`bday-scene text-center px-3 sm:px-4 pt-32 pb-16 sm:pt-24 sm:pb-14 ${
                 acceptedStep === 2 ? "active" : acceptedStep > 2 ? "before" : "after"
               }`}
             >
@@ -1195,7 +1297,7 @@ export default function ProposalPage() {
 
             {/* STEP 4: OUR FIRST PLANS + INSTAGRAM DM FINALE */}
             <section
-              className={`bday-scene text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+              className={`bday-scene text-center px-3 sm:px-4 pt-32 pb-16 sm:pt-24 sm:pb-14 ${
                 acceptedStep === 3 ? "active" : "after"
               }`}
             >
@@ -1407,120 +1509,15 @@ export default function ProposalPage() {
           </div>
         )}
 
-        {/* Credit Badge & Audio Dock */}
-        <div
-          className={`fixed inset-x-3 sm:inset-x-4 bottom-3 sm:bottom-4 z-30 flex ${
-            activePlaylist ? "flex-col-reverse sm:flex-row items-stretch sm:items-end" : "flex-row items-center"
-          } justify-between gap-2 pointer-events-none max-w-full`}
+        {/* Bottom Credit Badge */}
+        <a
+          href="https://anasalamportfolio.netlify.app/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-30 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
         >
-          <a
-            href="https://anasalamportfolio.netlify.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="pointer-events-auto self-start shrink-0 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
-          >
-            Developed by Anas
-          </a>
-
-          {/* Audio & Playback Control Dock */}
-          <div
-            className={`music-dock pointer-events-auto self-end flex flex-col gap-1.5 bg-white/80 backdrop-blur-md border border-rose-200 shadow-lg px-3 py-1.5 ${
-              activePlaylist
-                ? "rounded-2xl w-[min(290px,calc(100vw-1.5rem))] sm:w-[300px] shrink-0"
-                : "rounded-full shrink-0"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-1.5 min-w-0">
-              {currentTrackTitle && (
-                <div className="flex items-center gap-1.5 pr-1 text-xs text-rose-900 font-medium min-w-0 flex-1">
-                  <BsMusicNoteBeamed className={`shrink-0 text-rose-600 ${isPlaying ? "animate-pulse" : ""}`} />
-                  <span className="truncate">{currentTrackTitle}</span>
-                </div>
-              )}
-
-              <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-                {activePlaylist && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handlePrevTrack}
-                      aria-label="Previous song"
-                      title="Previous song"
-                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-                    >
-                      <BsSkipBackwardFill size={17} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleTogglePlayPause}
-                      aria-label={isPlaying ? "Pause music" : "Play music"}
-                      title={isPlaying ? "Pause music" : "Play music"}
-                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-                    >
-                      {isPlaying ? <BsPauseFill size={19} /> : <BsPlayFill size={19} />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleNextTrack}
-                      aria-label="Next song"
-                      title="Next song"
-                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-                    >
-                      <BsSkipForwardFill size={17} />
-                    </button>
-                  </>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setIsMuted((prev) => !prev)}
-                  aria-label={isMuted ? "Unmute music" : "Mute music"}
-                  title={isMuted ? "Unmute music" : "Mute music"}
-                  className="p-1.5 rounded-full text-zinc-800 hover:bg-rose-100 transition-colors"
-                >
-                  {isMuted ? (
-                    <BsVolumeMuteFill size={19} />
-                  ) : (
-                    <BsVolumeUpFill size={19} />
-                  )}
-                </button>
-
-                {accepted && (
-                  <button
-                    type="button"
-                    onClick={handleReset}
-                    aria-label="Replay proposal"
-                    title="Replay proposal"
-                    className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-                  >
-                    <BsArrowCounterclockwise size={17} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {activePlaylist && (
-              <div className="flex items-center gap-2 px-0.5 pb-0.5 min-w-0">
-                <span className="text-[11px] font-medium tabular-nums text-rose-800 w-8 shrink-0">
-                  {formatTrackTime(trackTime)}
-                </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={trackDuration > 0 ? trackDuration : 1}
-                  step={0.1}
-                  value={trackDuration > 0 ? Math.min(trackTime, trackDuration) : 0}
-                  onChange={handleSeekTrack}
-                  aria-label="Seek song playback time"
-                  className="flex-1 min-w-0 h-1.5 rounded-full accent-rose-600 cursor-pointer bg-rose-200/80"
-                />
-                <span className="text-[11px] font-medium tabular-nums text-rose-700/80 w-8 shrink-0 text-right">
-                  {formatTrackTime(trackDuration)}
-                </span>
-              </div>
-            )}
-          </div>
-        </div>
+          Developed by Anas
+        </a>
       </main>
     </>
   );

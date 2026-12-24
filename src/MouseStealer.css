@@ -23,7 +23,7 @@
 }
 
 .grab-zone--active {
-  bottom: 108px;
+  bottom: 64px;
 }
 
 .grabber__bubble {
@@ -109,7 +109,7 @@
   }
 
   .grab-zone--active {
-    bottom: 124px;
+    bottom: 56px;
   }
 
   .grabber {
@@ -135,7 +135,7 @@
 
 @media (hover: none) {
   .grab-zone {
-    bottom: 124px;
+    bottom: 56px;
   }
 }
 
