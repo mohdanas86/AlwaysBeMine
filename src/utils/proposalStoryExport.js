@@ -39,7 +39,7 @@ function paintProposalHero(ctx, x, y, w, h, p, data, heroImg) {
   ctx.font = 'italic 26px "Cormorant Garamond", Georgia, serif';
   drawWrappedLines(
     ctx,
-    "Thank you for giving me a chance — I promise to make you smile.",
+    "Thank you for choosing me - I’ll do everything to make you smile.",
     cx,
     titleY + 48,
     w - 140,
@@ -62,7 +62,7 @@ function paintProposalHero(ctx, x, y, w, h, p, data, heroImg) {
   ctx.font = 'italic 26px "Cormorant Garamond", Georgia, serif';
   const momentText =
     data.noCount > 0
-      ? `After ${data.noCount} playful ${data.noCount === 1 ? "try" : "tries"}, her answer was YES — with love from ${data.from || "Anas"}.`
+      ? `After ${data.noCount} playful ${data.noCount === 1 ? "try" : "tries"}, her answer was YES - with love from ${data.from || "Anas"}.`
       : `An instant YES! Kept forever with warmth from ${data.from || "Anas"}.`;
   drawWrappedLines(ctx, momentText, cx, boxY + 84, boxW - 60, 32, 2);
 }
@@ -104,7 +104,7 @@ function paintProposalPlans(ctx, x, y, w, h, p, data) {
     ctx,
     pickedTitles.length > 0
       ? pickedTitles.join("   •   ")
-      : "Coffee & Long Walk, Playlist & Deep Talks, or Her Choice Hangout",
+      : "Coffee & Long Walk, Quiet Dinner & Honest Talks, or Anything For Your Smile",
     x + w / 2,
     statusBoxY + 88,
     statusBoxW - 60,
@@ -233,7 +233,7 @@ export async function downloadProposalStoryImage(data) {
   const heroImg = await loadImageSafe(data.heroImgSrc);
 
   const w = 1120;
-  const h = 3040;
+  const h = 3220;
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -244,9 +244,9 @@ export async function downloadProposalStoryImage(data) {
 
   const innerW = w - 104;
   paintProposalHero(ctx, 52, 60, innerW, 650, palette, data, heroImg);
-  paintStep4Letter(ctx, 52, 740, innerW, 720, palette, data);
-  paintStep2Reasons(ctx, 52, 1500, innerW, 740, palette, data);
-  paintProposalPlans(ctx, 52, 2280, innerW, 700, palette, data);
+  paintStep4Letter(ctx, 52, 740, innerW, 900, palette, data);
+  paintStep2Reasons(ctx, 52, 1680, innerW, 740, palette, data);
+  paintProposalPlans(ctx, 52, 2460, innerW, 700, palette, data);
 
   const safeName = (data.to || "Keepsake").replace(/\s+/g, "-");
   triggerDownloadUrl(

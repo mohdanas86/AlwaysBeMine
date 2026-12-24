@@ -128,10 +128,10 @@ const NO_MUSIC = [
 const NO_PHRASES = [
   "Not yet",
   "Are you sure?",
-  "Even for just one chat?",
-  "Give me one chance? ✨",
-  "Just getting to know me?",
-  "I promise I’m worth talking to 😊",
+  "Wait… won’t you hear me out? 😊",
+  "Give me one little chance? ✨",
+  "I put something special after Yes! 💌",
+  "Just tap Yes and see why 😊",
   "Think about it once more! 💭",
   "What if we actually click? ✨",
   "Still shy? That’s kinda cute 💕",
@@ -141,14 +141,14 @@ const NO_PHRASES = [
   "Even a tiny maybe?",
   "My courage took all day for this! 😅",
   "Pretty please, give us a shot? 🌸",
-  "I’ll always be honest & respectful ✨",
+  "I wrote something from my heart inside 💌",
   "What if I bring your favorite snack? 🍫",
   "Still thinking? Take your time 💕",
   "My heart’s kinda rooting for us ❤️",
   "Don’t leave me hanging like that! 😬",
-  "Just tap Yes and see what happens ✨",
+  "Just tap Yes and read what I wrote ✨",
   "I’m smiling just waiting on you 🥰",
-  "One little Yes starts something sweet 💖",
+  "One little Yes starts something real 💖",
   "I really hope you’ll pick me 🌟",
   "Okay, final plea… choose me? 🥺💕",
 ];
@@ -174,31 +174,31 @@ const ACCEPTED_STEPS = [
 ];
 
 const PROPOSAL_REASONS = [
-  "The way talking to you already makes my whole day lighter.",
-  "How easy and genuine it feels just being myself around you.",
-  "That little smile I always find myself hoping I caused.",
-  "How a simple chat with you becomes my favorite part of the day.",
-  "Your warmth, kindness, and how effortlessly you stand out.",
-  "Because out of everyone, you’re the one I truly wanted to know.",
+  "Your presence alone brightens an entire room the second you walk in.",
+  "That effortless smile of yours that stays in my mind long after the day ends.",
+  "Your calm, genuine warmth-you don’t even try, yet you outshine everyone.",
+  "The way you make even an ordinary day feel worth looking forward to.",
+  "How just catching a glimpse of you can instantly turn a heavy mood around.",
+  "Because you’re rare, thoughtful, and someone I’d truly feel lucky to care for.",
 ];
 
 const PROPOSAL_PLANS = [
   {
     title: "Coffee & Long Walk",
-    desc: "Your favorite drink on me, zero rush, and getting to talk for hours.",
+    desc: "Just the two of us-your favorite drink on me, zero rush, and hours to talk.",
   },
   {
-    title: "Playlist & Deep Talks",
-    desc: "Trading favorite songs, random stories, and laughing way too late.",
+    title: "Quiet Dinner & Honest Talks",
+    desc: "Good food, warm laughs, and saying everything face-to-face without rushing.",
   },
   {
-    title: "Your Choice Hangout",
-    desc: "Cozy movie, street food, or sunset spot—whatever makes you smile first.",
+    title: "Anything For Your Smile",
+    desc: "A movie, cozy drive, or favorite treat-tell me what you love and I’ll make it happen.",
   },
 ];
 
 const PROPOSAL_LETTER =
-  "Out of everyone, I was secretly hoping it would be you. I know we’re just starting to talk, and my heart was genuinely nervous before asking—so seeing you tap Yes means more than words can say. Thank you for giving me a real chance to know you, make you laugh, and show you how honestly I care.";
+  "I can talk to anyone else in the office without a second thought, yet the moment you’re nearby my heart forgets every word. Being shy and introverted, I tried so many times to walk over-stealing quiet glances, holding back my nerves, and thinking of you even long after coming home, picturing how we’d look together. Honestly, seeing you is the only reason I still come to this office; if it wasn’t for you, I would have left this job a long time ago. I’ve liked you since the very first day I saw you, and day by day it’s only grown deeper. Please choose me-from the bottom of my heart, I’ll do everything for you.";
 
 const formatTrackTime = (seconds) => {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -412,7 +412,7 @@ export default function ProposalPage() {
       const leadIn = recipientName ? `${recipientName}, I` : "I";
       Swal.fire({
         titleText:
-          `${leadIn} know we’re just starting to talk, and I truly respect whatever you feel. 🌸 I just didn’t want to keep wondering ‘what if’ without telling you how genuine my intentions are. Whenever you’re ready to give me a chance, I’m right here. ✨`,
+          `${leadIn} really wanted to tell you what’s in my heart without rushing you. 🌸 Whenever you’re ready to open the letter I wrote for you inside, just tap Yes-I’m right here. ✨`,
         width: "min(92vw, 760px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -436,7 +436,7 @@ export default function ProposalPage() {
         : "You just made my whole day!! 💖";
       Swal.fire({
         titleText:
-          `${headline} Thank you for choosing me and giving us a chance. I can’t wait to talk, laugh, and get to know the real you!`,
+          `${headline} Thank you for choosing me and opening your heart to this. I’ll do everything I can to make you glad you picked me!`,
         width: "min(92vw, 740px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -501,11 +501,11 @@ export default function ProposalPage() {
     if (noCount < 4 && !teasePopupShown) {
       setTeasePopupShown(true);
       const teaseIntro = recipientName
-        ? `Wait, ${recipientName}—you really clicked Yes that fast?! 🥰✨`
-        : "Wait—you really clicked Yes that fast?! 🥰✨";
+        ? `Wait, ${recipientName}-you really clicked Yes that fast?! 🥰✨`
+        : "Wait-you really clicked Yes that fast?! 🥰✨";
       Swal.fire({
         titleText:
-          `${teaseIntro} My heart is racing right now! I was so nervous to finally talk to you… tap Yes one more time so I know I’m not dreaming! 💕`,
+          `${teaseIntro} My heart is racing right now! I was so nervous to finally send this… tap Yes one more time so I know I’m not dreaming! 💕`,
         width: "min(92vw, 680px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -756,7 +756,7 @@ export default function ProposalPage() {
     ? ` (First plan: ${pickedPlanTitles.join(", ")})`
     : "";
   const sweetReplyText = recipientName
-    ? `Hey Anas! It's ${recipientName} — I tapped Yes 💖 Let's talk!${planSuffix}`
+    ? `Hey Anas! It's ${recipientName} - I tapped Yes 💖 Let's talk!${planSuffix}`
     : `Hey Anas! I tapped Yes 💖 Let's talk!${planSuffix}`;
   const replyInstagramUrl = "https://www.instagram.com/direct/new/";
 
@@ -1028,7 +1028,7 @@ export default function ProposalPage() {
                   className="bday-stagger bday-stagger-2 text-xl sm:text-3xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] px-2 max-w-full"
                   style={{ fontFamily: "Beau Rivage, serif" }}
                 >
-                  Thank you for giving me a chance — I promise to make you smile.
+                  Thank you for choosing me - I’ll do everything to make you smile.
                 </p>
 
                 <div className="bday-stagger bday-stagger-2 w-full flex justify-center">
@@ -1210,7 +1210,7 @@ export default function ProposalPage() {
                   Our First Plans Together
                 </h2>
                 <p className="bday-stagger bday-stagger-2 text-xs sm:text-sm text-rose-900/85 mb-5 max-w-md px-2">
-                  Pick the one you’d love to do first—I’ll include it when you message me back!
+                  Pick what we should do together first-it gets added automatically when you message me back!
                 </p>
 
                 <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
@@ -1320,7 +1320,7 @@ export default function ProposalPage() {
               <span className="mb-2.5 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm max-w-full">
                 {noCount === 1
                   ? "Taking a second to think ✨"
-                  : `${noCount} tries — still hoping you’ll choose me 💕`}
+                  : `${noCount} tries - still hoping you’ll choose me 💕`}
               </span>
             )}
 
@@ -1336,11 +1336,11 @@ export default function ProposalPage() {
 
             <h1 className="text-2xl sm:text-4xl md:text-5xl leading-tight mt-4 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] max-w-full break-words">
               {recipientName
-                ? `${recipientName}, would you choose me & give us a chance?`
-                : "Would you choose me & give us a chance?"}
+                ? `${recipientName}, will you choose me & give us a chance?`
+                : "Will you choose me & give us a chance?"}
             </h1>
             <p className="text-sm sm:text-base md:text-lg mb-4 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
-              I know we’ve just started talking, but talking to you already means so much to me ✨
+              I’ve been wanting to tell you something from the bottom of my heart ✨
             </p>
 
             <div

@@ -1,18 +1,18 @@
 import { useState } from "react";
 
 const SENTENCES = [
-  "I was honestly nervous to say this, but I’m so glad I did.",
-  "Thank you for giving me a chance to know you.",
-  "Out of everyone, I really hoped you’d choose me.",
-  "I can’t wait for our first real conversations and shared laughs.",
+  "You just turned a quiet wish into my favorite memory.",
+  "Honestly, my heart is still smiling right now.",
+  "Out of everyone, I was secretly hoping it would be you.",
+  "There’s a whole letter waiting for you in the very next step.",
   "I promise to listen, care, and always respect your heart.",
-  "Every great story starts with a simple ‘hi’ — and this is ours.",
-  "You have the warmest, most genuine vibe I’ve ever felt.",
-  "Just talking to you already feels like my favorite part of the day.",
-  "I’m genuinely excited to learn all the little things you love.",
-  "No rush, no pressure — just honest feelings from the start.",
-  "You just turned a quiet wish into a memory I’ll never forget.",
-  "Here’s to new beginnings and making you smile every day. ✨",
+  "No rush, no pressure - just real feelings from the start.",
+  "Thank you for trusting me with one honest chance.",
+  "Take your time scrolling through every note I saved for you.",
+  "You have no idea how much this little Yes means to me.",
+  "I’ll always give my best to keep that smile on your face.",
+  "Here’s to starting something sweet, honest, and real.",
+  "Thank you from the bottom of my heart for choosing me today. ✨",
 ];
 
 const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => {
