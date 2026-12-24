@@ -986,7 +986,7 @@ export default function ProposalPage() {
 
           {activePlaylist && (
             <div className="flex items-center gap-2 px-0.5 pb-0.5 min-w-0">
-              <span className="text-[11px] font-medium tabular-nums text-rose-800 w-8 shrink-0">
+              <span className="text-xs font-semibold tabular-nums text-rose-900 w-9 shrink-0">
                 {formatTrackTime(trackTime)}
               </span>
               <input
@@ -999,7 +999,7 @@ export default function ProposalPage() {
                 aria-label="Seek song playback time"
                 className="flex-1 min-w-0 h-1.5 rounded-full accent-rose-600 cursor-pointer bg-rose-200/80"
               />
-              <span className="text-[11px] font-medium tabular-nums text-rose-700/80 w-8 shrink-0 text-right">
+              <span className="text-xs font-semibold tabular-nums text-rose-800 w-9 shrink-0 text-right">
                 {formatTrackTime(trackDuration)}
               </span>
             </div>
@@ -1007,7 +1007,7 @@ export default function ProposalPage() {
         </div>
 
         {accepted && (
-          <div className="pointer-events-auto flex items-center gap-1.5 bg-white/85 backdrop-blur-md border border-rose-200 shadow-md rounded-full px-2.5 py-1 shrink-0">
+          <div className="pointer-events-auto flex items-center gap-1.5 bg-white/85 backdrop-blur-md border border-rose-200 shadow-md rounded-full px-3 py-1 shrink-0">
             <button
               type="button"
               disabled={acceptedStep === 0}
@@ -1015,9 +1015,9 @@ export default function ProposalPage() {
               aria-label="Previous step"
               className="p-1 rounded-full text-rose-700 hover:bg-rose-100 disabled:opacity-35 disabled:pointer-events-none transition-colors"
             >
-              <BsChevronLeft size={13} />
+              <BsChevronLeft size={14} />
             </button>
-            <span className="text-[11px] sm:text-xs font-semibold text-rose-900 px-1 whitespace-nowrap">
+            <span className="text-xs sm:text-sm font-semibold text-rose-950 px-1 whitespace-nowrap">
               {currentAcceptedStep.label}
             </span>
             <button
@@ -1027,7 +1027,7 @@ export default function ProposalPage() {
               aria-label="Next step"
               className="p-1 rounded-full text-rose-700 hover:bg-rose-100 disabled:opacity-35 disabled:pointer-events-none transition-colors"
             >
-              <BsChevronRight size={13} />
+              <BsChevronRight size={14} />
             </button>
           </div>
         )}
@@ -1155,7 +1155,7 @@ export default function ProposalPage() {
                     Message me back 💕
                   </a>
                 </div>
-                <p className="bday-stagger bday-stagger-4 mt-2.5 text-[11px] sm:text-xs text-rose-800/80 font-medium">
+                <p className="bday-stagger bday-stagger-4 mt-3 text-sm sm:text-base text-rose-950 font-semibold">
                   Scroll or swipe through the 4 chapters ✨
                 </p>
               </div>
@@ -1168,7 +1168,7 @@ export default function ProposalPage() {
               }`}
             >
               <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
-                <p className="bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.26em] font-semibold text-rose-700 mb-1">
+                <p className="bday-stagger bday-stagger-1 text-xs sm:text-sm uppercase tracking-[0.22em] font-bold text-rose-800 mb-1">
                   Chapter Two
                 </p>
                 <h2
@@ -1177,7 +1177,7 @@ export default function ProposalPage() {
                 >
                   A Note From My Heart
                 </h2>
-                <p className="bday-stagger bday-stagger-2 text-xs sm:text-sm text-rose-900/85 mb-6 max-w-md px-2">
+                <p className="bday-stagger bday-stagger-2 text-sm sm:text-base font-medium text-rose-950/90 mb-6 max-w-md px-2">
                   {envelopeOpen
                     ? "Take your time reading every word."
                     : "Tap the wax seal to open what I wrote for you."}
@@ -1200,10 +1200,10 @@ export default function ProposalPage() {
                   <button
                     type="button"
                     onClick={() => goToAcceptedStep(2)}
-                    className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-all"
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-3 text-sm sm:text-base shadow-lg hover:scale-105 active:scale-95 transition-all"
                   >
                     <span>6 Reasons You Stand Out</span>
-                    <BsHeartFill size={12} />
+                    <BsHeartFill size={14} />
                   </button>
                 </div>
               </div>
@@ -1216,7 +1216,7 @@ export default function ProposalPage() {
               }`}
             >
               <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
-                <p className="bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.26em] font-semibold text-rose-700 mb-1">
+                <p className="bday-stagger bday-stagger-1 text-xs sm:text-sm uppercase tracking-[0.22em] font-bold text-rose-800 mb-1">
                   Chapter Three
                 </p>
                 <h2
@@ -1227,19 +1227,19 @@ export default function ProposalPage() {
                 </h2>
 
                 <div className="bday-stagger bday-stagger-2 flex flex-wrap items-center justify-center gap-2.5 mb-5">
-                  <span className="px-3.5 py-1 rounded-full text-xs font-medium bg-white/80 text-rose-900 border border-rose-200 shadow-sm">
+                  <span className="px-4 py-1.5 rounded-full text-sm font-semibold bg-white/85 text-rose-950 border border-rose-200 shadow-sm">
                     {unlockedReasonsCount} / 6 notes unlocked
                   </span>
                   <button
                     type="button"
                     onClick={handleRevealAllReasons}
-                    className="px-3.5 py-1 rounded-full text-xs font-semibold bg-white/90 hover:bg-white text-rose-800 border border-rose-300 shadow-sm transition-all"
+                    className="px-4 py-1.5 rounded-full text-sm font-semibold bg-white/95 hover:bg-white text-rose-900 border border-rose-300 shadow-sm transition-all"
                   >
                     Reveal All ✨
                   </button>
                 </div>
 
-                <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+                <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-1 min-[420px]:grid-cols-2 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
                   {PROPOSAL_REASONS.map((reason, idx) => (
                     <div
                       key={idx}
@@ -1258,21 +1258,21 @@ export default function ProposalPage() {
                       <div className="love-card-inner">
                         <div className="love-card-face love-card-front">
                           <span
-                            className="text-2xl sm:text-3xl mb-1 text-white"
+                            className="text-3xl sm:text-4xl font-bold mb-1.5 text-white"
                             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                           >
                             0{idx + 1}
                           </span>
-                          <span className="text-[10px] uppercase tracking-[0.2em] text-rose-100">
+                          <span className="text-xs sm:text-sm font-semibold uppercase tracking-[0.16em] text-rose-50">
                             Tap to unlock
                           </span>
                         </div>
                         <div className="love-card-face love-card-back">
-                          <span className="text-[10px] uppercase tracking-[0.18em] font-semibold mb-1 text-rose-600">
+                          <span className="text-xs sm:text-sm uppercase tracking-[0.15em] font-bold mb-1.5 text-rose-700">
                             Note 0{idx + 1}
                           </span>
                           <p
-                            className="italic text-xs sm:text-[15px] leading-snug text-rose-950"
+                            className="text-[15px] sm:text-[18px] font-semibold leading-snug text-rose-950"
                             style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                           >
                             {reason}
@@ -1287,7 +1287,7 @@ export default function ProposalPage() {
                   <button
                     type="button"
                     onClick={() => goToAcceptedStep(3)}
-                    className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-all"
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-3 text-sm sm:text-base shadow-lg hover:scale-105 active:scale-95 transition-all"
                   >
                     <span>Pick Our First Plan ✨</span>
                   </button>
@@ -1302,7 +1302,7 @@ export default function ProposalPage() {
               }`}
             >
               <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
-                <p className="bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.26em] font-semibold text-rose-700 mb-1">
+                <p className="bday-stagger bday-stagger-1 text-xs sm:text-sm uppercase tracking-[0.22em] font-bold text-rose-800 mb-1">
                   Final Chapter
                 </p>
                 <h2
@@ -1311,32 +1311,32 @@ export default function ProposalPage() {
                 >
                   Our First Plans Together
                 </h2>
-                <p className="bday-stagger bday-stagger-2 text-xs sm:text-sm text-rose-900/85 mb-5 max-w-md px-2">
+                <p className="bday-stagger bday-stagger-2 text-sm sm:text-base font-medium text-rose-950/90 mb-5 max-w-lg px-2">
                   Pick what we should do together first-it gets added automatically when you message me back!
                 </p>
 
-                <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+                <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 mb-6">
                   {PROPOSAL_PLANS.map((plan, idx) => {
                     const isPicked = claimedPlans[idx];
                     return (
                       <div
                         key={plan.title}
-                        className={`coupon-card p-4 sm:p-5 flex flex-col justify-between text-left ${
+                        className={`coupon-card p-5 flex flex-col justify-between text-left ${
                           isPicked ? "redeemed" : ""
                         }`}
                       >
                         <div>
-                          <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-rose-600">
+                          <span className="text-xs uppercase tracking-[0.16em] font-bold text-rose-700">
                             Plan 0{idx + 1}
                           </span>
                           <h3
-                            className="text-base sm:text-lg mt-1 mb-1 leading-snug text-rose-950 font-semibold"
+                            className="text-lg sm:text-xl mt-1 mb-1.5 leading-snug text-rose-950 font-bold"
                             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
                           >
                             {plan.title}
                           </h3>
                           <p
-                            className="italic text-sm leading-snug text-rose-900/85"
+                            className="text-base sm:text-[18px] font-semibold leading-snug text-rose-950/90"
                             style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
                           >
                             {plan.desc}
@@ -1346,16 +1346,16 @@ export default function ProposalPage() {
                         <button
                           type="button"
                           onClick={(e) => handlePickPlan(idx, e)}
-                          className={`mt-4 w-full py-2 rounded-full text-xs font-semibold transition-all ${
+                          className={`mt-4 w-full py-2.5 rounded-full text-sm font-semibold transition-all ${
                             isPicked
-                              ? "bg-rose-100 hover:bg-rose-200/80 text-rose-700"
+                              ? "bg-rose-100 hover:bg-rose-200/80 text-rose-800"
                               : "bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 text-white shadow-sm hover:brightness-105"
                           }`}
                         >
                           {isPicked ? "Picked 💕 (Tap to change)" : "Pick This Plan ✨"}
                         </button>
 
-                        <div className="coupon-stamp px-3.5 py-1 rounded-full border-2 border-[#e6c38d] bg-rose-600 text-white text-[10px] uppercase tracking-[0.18em] font-bold shadow-xl whitespace-nowrap">
+                        <div className="coupon-stamp px-3.5 py-1 rounded-full border-2 border-[#e6c38d] bg-rose-600 text-white text-xs uppercase tracking-[0.15em] font-bold shadow-xl whitespace-nowrap">
                           Locked In 💖
                         </div>
                       </div>
@@ -1363,9 +1363,9 @@ export default function ProposalPage() {
                   })}
                 </div>
 
-                <div className="bday-stagger bday-stagger-4 w-full max-w-xl mb-3 px-3.5 py-2 rounded-2xl bg-white/75 backdrop-blur-md border border-rose-200/90 text-xs sm:text-sm text-rose-900 shadow-sm">
-                  <span className="font-semibold text-rose-700">Message to send: </span>
-                  <span className="italic break-words">{sweetReplyText}</span>
+                <div className="bday-stagger bday-stagger-4 w-full max-w-xl mb-3.5 px-4 py-2.5 rounded-2xl bg-white/85 backdrop-blur-md border border-rose-200/90 text-sm sm:text-base text-rose-950 shadow-sm">
+                  <span className="font-bold text-rose-800">Message to send: </span>
+                  <span className="font-medium break-words">{sweetReplyText}</span>
                 </div>
 
                 <div className="bday-stagger bday-stagger-4 flex flex-col items-center gap-2.5 px-2 max-w-full">
@@ -1375,14 +1375,14 @@ export default function ProposalPage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={handleInstagramReplyClick}
-                      className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
+                      className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-3 text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
                     >
                       Message me back 💕
                     </a>
                     <button
                       type="button"
                       onClick={handleCopyReply}
-                      className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
+                      className="inline-flex items-center justify-center bg-white/90 hover:bg-white text-rose-950 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-3 text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
                     >
                       {replyCopied ? "Copied! Paste in DM 💌" : "Copy sweet reply 💌"}
                     </button>
@@ -1393,9 +1393,9 @@ export default function ProposalPage() {
                       type="button"
                       disabled={exportingType !== null}
                       onClick={() => handleSaveKeepsake("image")}
-                      className="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-4 py-2 text-xs sm:text-sm shadow-sm hover:shadow-md transition-all disabled:opacity-60"
+                      className="inline-flex items-center gap-2 bg-white/90 hover:bg-white text-rose-950 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-sm hover:shadow-md transition-all disabled:opacity-60"
                     >
-                      <BsImage size={14} />
+                      <BsImage size={16} />
                       <span>
                         {exportingType === "image" ? "Saving Image..." : "Save Image"}
                       </span>
@@ -1404,9 +1404,9 @@ export default function ProposalPage() {
                       type="button"
                       disabled={exportingType !== null}
                       onClick={() => handleSaveKeepsake("pdf")}
-                      className="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-4 py-2 text-xs sm:text-sm shadow-sm hover:shadow-md transition-all disabled:opacity-60"
+                      className="inline-flex items-center gap-2 bg-white/90 hover:bg-white text-rose-950 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-sm hover:shadow-md transition-all disabled:opacity-60"
                     >
-                      <BsFileEarmarkPdf size={14} />
+                      <BsFileEarmarkPdf size={16} />
                       <span>
                         {exportingType === "pdf" ? "Saving PDF..." : "Save PDF"}
                       </span>
@@ -1419,7 +1419,7 @@ export default function ProposalPage() {
         ) : (
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
             {noCount > 0 && (
-              <span className="mb-2.5 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm max-w-full">
+              <span className="mb-2.5 px-4 py-1.5 rounded-full text-sm sm:text-base font-medium bg-rose-100/90 backdrop-blur-sm text-rose-900 border border-rose-300 shadow-sm max-w-full">
                 {noCount === 1
                   ? "Taking a second to think ✨"
                   : `${noCount} tries - still hoping you’ll choose me 💕`}
@@ -1436,12 +1436,12 @@ export default function ProposalPage() {
               alt="Cute cat animation"
             />
 
-            <h1 className="text-2xl sm:text-4xl md:text-5xl leading-tight mt-4 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] max-w-full break-words">
+            <h1 className="text-3xl sm:text-4xl md:text-5xl leading-tight mt-4 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] max-w-full break-words">
               {recipientName
                 ? `${recipientName}, will you choose me & give us a chance?`
                 : "Will you choose me & give us a chance?"}
             </h1>
-            <p className="text-sm sm:text-base md:text-lg mb-4 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
+            <p className="text-base sm:text-lg md:text-xl font-medium mb-5 px-4 text-rose-950 drop-shadow-[0_1px_8px_rgba(255,255,255,0.9)] max-w-xl">
               I’ve been wanting to tell you something from the bottom of my heart ✨
             </p>
 

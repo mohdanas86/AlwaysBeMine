@@ -44,8 +44,8 @@ export default function EnvelopeLetter({
       >
         <div>
           <div
-            className={`bday-letter-line bday-letter-line-1 flex items-center justify-between text-[10px] uppercase tracking-[0.2em] font-bold mb-2 ${
-              isMidnight ? "text-[#c94c65]" : "text-rose-500"
+            className={`bday-letter-line bday-letter-line-1 flex items-center justify-between text-xs sm:text-sm uppercase tracking-[0.16em] font-bold mb-2 ${
+              isMidnight ? "text-[#c94c65]" : "text-rose-700"
             }`}
           >
             <span>Private Letter</span>
@@ -56,10 +56,10 @@ export default function EnvelopeLetter({
                   e.stopPropagation();
                   onSkipTypewriter?.();
                 }}
-                className={`underline font-semibold ${
+                className={`underline font-bold ${
                   isMidnight
                     ? "text-[#8f1d35] hover:text-[#1a070d]"
-                    : "text-rose-700 hover:text-rose-950"
+                    : "text-rose-800 hover:text-rose-950"
                 }`}
               >
                 Show Full Letter
@@ -69,20 +69,20 @@ export default function EnvelopeLetter({
             )}
           </div>
           <p
-            className={`bday-letter-line bday-letter-line-1 text-lg sm:text-xl font-medium mb-2 ${
+            className={`bday-letter-line bday-letter-line-1 text-xl sm:text-2xl font-semibold mb-2 ${
               isMidnight ? "text-[#1a070d]" : "text-rose-950"
             }`}
             style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
           >
             My dearest{" "}
-            <span className={isMidnight ? "italic text-[#8f1d35]" : "italic text-rose-600"}>
+            <span className={isMidnight ? "italic text-[#8f1d35]" : "italic text-rose-700"}>
               {recipientName || "Maya"}
             </span>
             ,
           </p>
           <p
-            className={`bday-letter-line bday-letter-line-2 text-base sm:text-[1.08rem] leading-relaxed italic ${
-              isMidnight ? "text-[#1a070d]/90" : "text-rose-900/90"
+            className={`bday-letter-line bday-letter-line-2 text-[18px] sm:text-[21px] leading-relaxed font-semibold ${
+              isMidnight ? "text-[#1a070d]" : "text-rose-950"
             } ${isTyping ? "type-cursor" : ""}`}
             style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
           >
@@ -91,13 +91,13 @@ export default function EnvelopeLetter({
         </div>
 
         <div
-          className={`bday-letter-line bday-letter-line-3 pt-3 mt-3 border-t flex items-end justify-between text-xs ${
+          className={`bday-letter-line bday-letter-line-3 pt-3 mt-3 border-t flex items-end justify-between text-sm ${
             isMidnight
-              ? "border-[#c49a5c]/30 text-[#1a070d]/60"
-              : "border-rose-200/80 text-rose-700/85"
+              ? "border-[#c49a5c]/30 text-[#1a070d]/80"
+              : "border-rose-200/80 text-rose-900"
           }`}
         >
-          <span className="text-[11px]">Forever yours,</span>
+          <span className="text-sm font-semibold">Forever yours,</span>
           <span
             className={`text-3xl leading-none ${
               isMidnight ? "text-[#8f1d35]" : "text-rose-950"

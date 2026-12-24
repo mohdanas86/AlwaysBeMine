@@ -71,7 +71,7 @@ export function drawBackgroundAndFrame(ctx, w, h, p) {
   ctx.stroke();
 }
 
-function drawRoundRectPath(ctx, x, y, w, h, r) {
+export function drawRoundRectPath(ctx, x, y, w, h, r) {
   const radius = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + radius, y);
