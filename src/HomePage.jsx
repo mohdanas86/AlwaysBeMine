@@ -54,8 +54,54 @@ export default function HomePage() {
   }, []);
 
   return (
-    <main className="relative z-10 min-h-screen w-full flex flex-col items-center px-4 pt-12 pb-20 sm:py-14 text-zinc-900">
-      <div className="w-full max-w-4xl mx-auto space-y-8">
+    <div className="relative z-10 min-h-screen w-full max-w-full overflow-x-hidden flex flex-col px-4 pt-4 pb-8 sm:pt-6 sm:pb-10 text-zinc-900">
+      {/* Site Header */}
+      <header className="sticky top-3 z-30 w-full max-w-4xl mx-auto mb-6">
+        <div className="rounded-2xl sm:rounded-full bg-white/85 backdrop-blur-xl border border-rose-200/90 shadow-[0_10px_30px_-10px_rgba(190,18,60,0.22)] px-4 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 text-rose-950 font-bold text-base sm:text-lg tracking-tight shrink-0"
+          >
+            <img
+              src="/pookietap-icon.png"
+              alt="PookieTap logo"
+              width={28}
+              height={28}
+              decoding="async"
+              className="w-7 h-7 rounded-lg object-cover shadow-sm"
+            />
+            <span style={{ fontFamily: "Charm, Georgia, serif" }}>PookieTap</span>
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="flex flex-wrap items-center gap-1.5 sm:gap-2"
+          >
+            <a
+              href="/proposal"
+              className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-rose-900 hover:bg-rose-100/80 transition-colors"
+            >
+              Proposal
+            </a>
+            <a
+              href="/birthday"
+              className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium text-rose-900 hover:bg-rose-100/80 transition-colors"
+            >
+              Birthday
+            </a>
+            <a
+              href="/hash"
+              className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white shadow-sm transition-all"
+            >
+              <span>Create Link</span>
+              <span aria-hidden="true">✨</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full">
+        <div className="w-full max-w-4xl mx-auto space-y-8">
         {/* Hero Card */}
         <section className="p-[1.5px] rounded-3xl bg-gradient-to-br from-rose-300 via-pink-100 to-rose-400 shadow-[0_22px_55px_-16px_rgba(190,18,60,0.42)]">
           <div className="rounded-[22px] bg-white/85 backdrop-blur-xl px-6 py-8 sm:px-10 sm:py-10 text-center flex flex-col items-center">
@@ -228,17 +274,65 @@ export default function HomePage() {
             </div>
           </div>
         </section>
-      </div>
+        </div>
+      </main>
 
-      {/* Credit Badge */}
-      <a
-        href="https://anasalamportfolio.netlify.app/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="fixed bottom-4 left-4 z-30 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
-      >
-        Developed by Anas
-      </a>
-    </main>
+      {/* Site Footer */}
+      <footer className="w-full max-w-4xl mx-auto mt-10">
+        <div className="rounded-3xl bg-white/80 backdrop-blur-xl border border-rose-200 shadow-lg px-6 py-6 sm:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-rose-200/70">
+            <div className="space-y-1.5 max-w-md">
+              <a
+                href="/"
+                className="inline-flex items-center gap-2 text-rose-950 font-bold text-lg"
+              >
+                <img
+                  src="/pookietap-icon.png"
+                  alt=""
+                  width={24}
+                  height={24}
+                  decoding="async"
+                  className="w-6 h-6 rounded-md object-cover shadow-sm"
+                />
+                <span style={{ fontFamily: "Charm, Georgia, serif" }}>PookieTap</span>
+              </a>
+              <p className="text-xs sm:text-sm text-rose-900/80 leading-relaxed">
+                Cute interactive cat proposals, birthday keepsakes, and personalized surprise links — free with no login needed.
+              </p>
+            </div>
+
+            <nav
+              aria-label="Footer links"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-medium text-rose-900"
+            >
+              <a href="/" className="hover:text-rose-600 transition-colors">
+                Home
+              </a>
+              <a href="/proposal" className="hover:text-rose-600 transition-colors">
+                Proposal
+              </a>
+              <a href="/birthday" className="hover:text-rose-600 transition-colors">
+                Birthday
+              </a>
+              <a href="/hash" className="hover:text-rose-600 transition-colors">
+                Link Maker
+              </a>
+            </nav>
+          </div>
+
+          <div className="pt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-rose-800/85">
+            <span>© {new Date().getFullYear()} PookieTap • pookietap.online</span>
+            <a
+              href="https://anasalamportfolio.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-rose-900 hover:text-rose-600 underline decoration-rose-300 underline-offset-2 transition-colors"
+            >
+              Developed by Anas
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }

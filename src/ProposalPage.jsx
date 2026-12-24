@@ -3,15 +3,22 @@ import Swal from "sweetalert2";
 import {
   BsVolumeUpFill,
   BsVolumeMuteFill,
+  BsSkipBackwardFill,
   BsSkipForwardFill,
   BsArrowCounterclockwise,
   BsMusicNoteBeamed,
   BsPlayFill,
   BsPauseFill,
+  BsChevronLeft,
+  BsChevronRight,
+  BsHeartFill,
+  BsImage,
+  BsFileEarmarkPdf,
 } from "react-icons/bs";
 
 import Preloader from "./Preloaders/preloader1.jsx";
 import MouseStealing from "./MouseStealer.jsx";
+import EnvelopeLetter from "./components/EnvelopeLetter.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
 import lovesvg from "./assets/All You Need Is Love SVG Cut File.svg";
 import loveInTheAirSvg from "./assets/Love In The Air SVG Cut File.svg";
@@ -65,12 +72,9 @@ import yesmusic5 from "./assets/AudioTracks/Love_UntilIFoundYou.mp3";
 import yesmusic6 from "./assets/AudioTracks/Love_TheWalters.mp3";
 
 // No Music
-import nomusic1 from "./assets/AudioTracks/Rejection_WeDontTalkAnyMore.mp3";
-import nomusic2 from "./assets/AudioTracks/Rejection_LoseYouToLoveMe.mp3";
-import nomusic3 from "./assets/AudioTracks/Reject_withoutMe.mp3";
-import nomusic4 from "./assets/AudioTracks/Neutral_Base_IHateU.mp3";
-import nomusic5 from "./assets/AudioTracks/Reject1_TooGood.mp3";
-import nomusic6 from "./assets/AudioTracks/Rejection_DieWithASmile.mp3";
+import nomusic1 from "./assets/AudioTracks/Rejection_StereoHearts.mp3";
+import nomusic2 from "./assets/AudioTracks/Rejection_SomewhereOnlyWeKnow.mp3";
+import nomusic3 from "./assets/AudioTracks/Rejection_MaryOnACross.mp3";
 
 const YES_GIFS = [
   peachCatLift,
@@ -116,21 +120,18 @@ const YES_MUSIC = [
 ];
 
 const NO_MUSIC = [
-  { src: nomusic1, title: "We Don't Talk Anymore" },
-  { src: nomusic2, title: "Lose You to Love Me" },
-  { src: nomusic3, title: "Without Me" },
-  { src: nomusic4, title: "I Hate U" },
-  { src: nomusic5, title: "Too Good" },
-  { src: nomusic6, title: "Die With A Smile" },
+  { src: nomusic1, title: "Stereo Hearts" },
+  { src: nomusic2, title: "Somewhere Only We Know" },
+  { src: nomusic3, title: "Mary On A Cross" },
 ];
 
 const NO_PHRASES = [
   "Not yet",
   "Are you sure?",
-  "Even for just one chat?",
-  "Give me one chance? ✨",
-  "Just getting to know me?",
-  "I promise I’m worth talking to 😊",
+  "Wait… won’t you hear me out? 😊",
+  "Give me one little chance? ✨",
+  "I put something special after Yes! 💌",
+  "Just tap Yes and see why 😊",
   "Think about it once more! 💭",
   "What if we actually click? ✨",
   "Still shy? That’s kinda cute 💕",
@@ -140,14 +141,14 @@ const NO_PHRASES = [
   "Even a tiny maybe?",
   "My courage took all day for this! 😅",
   "Pretty please, give us a shot? 🌸",
-  "I’ll always be honest & respectful ✨",
+  "I wrote something from my heart inside 💌",
   "What if I bring your favorite snack? 🍫",
   "Still thinking? Take your time 💕",
   "My heart’s kinda rooting for us ❤️",
   "Don’t leave me hanging like that! 😬",
-  "Just tap Yes and see what happens ✨",
+  "Just tap Yes and read what I wrote ✨",
   "I’m smiling just waiting on you 🥰",
-  "One little Yes starts something sweet 💖",
+  "One little Yes starts something real 💖",
   "I really hope you’ll pick me 🌟",
   "Okay, final plea… choose me? 🥺💕",
 ];
@@ -164,6 +165,47 @@ const CELEBRATION_HEARTS = Array.from({ length: 16 }, (_, i) => ({
 const BURST_SYMBOLS = ["💖", "✨", "💕", "🤍", "❤️", "💘"];
 const POSITIVE_BURST_SYMBOLS = ["💖", "💕", "🥰", "✨", "💘", "🌹"];
 const NEGATIVE_BURST_SYMBOLS = ["🥺", "💔", "😢", "😿", "🥀", "💭"];
+
+const ACCEPTED_STEPS = [
+  { id: 0, label: "01 / Yes!", navLabel: "Celebration" },
+  { id: 1, label: "02 / Letter", navLabel: "Love Letter" },
+  { id: 2, label: "03 / Reasons", navLabel: "6 Reasons" },
+  { id: 3, label: "04 / Plans", navLabel: "First Plans" },
+];
+
+const PROPOSAL_REASONS = [
+  "Your presence alone brightens an entire room the second you walk in.",
+  "That effortless smile of yours that stays in my mind long after the day ends.",
+  "Your calm, genuine warmth-you don’t even try, yet you outshine everyone.",
+  "The way you make even an ordinary day feel worth looking forward to.",
+  "How just catching a glimpse of you can instantly turn a heavy mood around.",
+  "Because you’re rare, thoughtful, and someone I’d truly feel lucky to care for.",
+];
+
+const PROPOSAL_PLANS = [
+  {
+    title: "Coffee & Long Walk",
+    desc: "Just the two of us-your favorite drink on me, zero rush, and hours to talk.",
+  },
+  {
+    title: "Quiet Dinner & Honest Talks",
+    desc: "Good food, warm laughs, and saying everything face-to-face without rushing.",
+  },
+  {
+    title: "Anything For Your Smile",
+    desc: "A movie, cozy drive, or favorite treat-tell me what you love and I’ll make it happen.",
+  },
+];
+
+const PROPOSAL_LETTER =
+  "I can talk to anyone else in the office without a second thought, yet the moment you’re nearby my heart forgets every word. Being shy and introverted, I tried so many times to walk over-stealing quiet glances, holding back my nerves, and thinking of you even long after coming home, picturing how we’d look together. Honestly, seeing you is the only reason I still come to this office; if it wasn’t for you, I would have left this job a long time ago. I’ve liked you since the very first day I saw you, and day by day it’s only grown deeper. Please choose me-from the bottom of my heart, I’ll do everything for you.";
+
+const formatTrackTime = (seconds) => {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+};
 
 const generateRandomPositionWithSpacing = (existingPositions) => {
   const minDistance = 15;
@@ -212,20 +254,38 @@ export default function ProposalPage() {
   const [tapBursts, setTapBursts] = useState([]);
   const [replyCopied, setReplyCopied] = useState(false);
 
+  const [acceptedStep, setAcceptedStep] = useState(0);
+  const [envelopeOpen, setEnvelopeOpen] = useState(false);
+  const [typedLetter, setTypedLetter] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
+  const [flippedReasons, setFlippedReasons] = useState(() =>
+    Array(6).fill(false)
+  );
+  const [claimedPlans, setClaimedPlans] = useState(() =>
+    PROPOSAL_PLANS.map(() => false)
+  );
+  const [exportingType, setExportingType] = useState(null);
+
   const [activePlaylist, setActivePlaylist] = useState(null);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [trackTime, setTrackTime] = useState(0);
+  const [trackDuration, setTrackDuration] = useState(0);
 
   const audioRef = useRef(null);
   const isMutedRef = useRef(false);
   const shakeTimerRef = useRef(null);
   const burstTimersRef = useRef([]);
   const copyTimerRef = useRef(null);
+  const typeTimerRef = useRef(null);
+  const wheelLockRef = useRef(false);
+  const stageRef = useRef(null);
+  const touchStartRef = useRef({ x: 0, y: 0, ignore: false });
   const preloadedGifsRef = useRef(new Set());
 
-  // Responsive size and proportional padding so Yes grows smoothly without squishing or jumping
-  const yesButtonFontSize = `min(${18 + noCount * 5}px, 11vw, 64px)`;
-  const yesButtonPadding = `min(${11 + noCount * 1.4}px, 3vw, 24px) min(${28 + noCount * 3}px, 7vw, 56px)`;
+  // Responsive size and proportional padding so Yes grows smoothly without overflowing phone or desktop frames
+  const yesButtonFontSize = `min(${18 + noCount * 3.5}px, 8.5vw, 44px)`;
+  const yesButtonPadding = `min(${10 + noCount * 1.1}px, 2.5vw, 18px) min(${26 + noCount * 2.2}px, 6.5vw, 44px)`;
 
   // Smooth preloader fade out
   useEffect(() => {
@@ -250,6 +310,9 @@ export default function ProposalPage() {
       }
       if (copyTimerRef.current) {
         clearTimeout(copyTimerRef.current);
+      }
+      if (typeTimerRef.current) {
+        clearInterval(typeTimerRef.current);
       }
       burstTimers.forEach((timerId) => clearTimeout(timerId));
     };
@@ -276,16 +339,37 @@ export default function ProposalPage() {
 
     setActivePlaylist(playlist);
     setCurrentTrackIndex(index);
+    setTrackTime(0);
+    setTrackDuration(0);
 
-    audio.addEventListener("play", () => setIsPlaying(true));
-    audio.addEventListener("pause", () => setIsPlaying(false));
+    const syncDuration = () => {
+      if (audioRef.current !== audio) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setTrackDuration(audio.duration);
+      }
+    };
+
+    audio.addEventListener("loadedmetadata", syncDuration);
+    audio.addEventListener("durationchange", syncDuration);
+    audio.addEventListener("timeupdate", () => {
+      if (audioRef.current !== audio) return;
+      setTrackTime(audio.currentTime || 0);
+      syncDuration();
+    });
+    audio.addEventListener("play", () => {
+      if (audioRef.current === audio) setIsPlaying(true);
+    });
+    audio.addEventListener("pause", () => {
+      if (audioRef.current === audio) setIsPlaying(false);
+    });
     audio.addEventListener("ended", () => {
+      if (audioRef.current !== audio) return;
       const nextIndex = (index + 1) % playlist.length;
       playTrack(playlist, nextIndex);
     });
 
     audio.play().catch(() => {
-      setIsPlaying(false);
+      if (audioRef.current === audio) setIsPlaying(false);
     });
   }, []);
 
@@ -328,7 +412,7 @@ export default function ProposalPage() {
       const leadIn = recipientName ? `${recipientName}, I` : "I";
       Swal.fire({
         titleText:
-          `${leadIn} know we’re just starting to talk, and I truly respect whatever you feel. 🌸 I just didn’t want to keep wondering ‘what if’ without telling you how genuine my intentions are. Whenever you’re ready to give me a chance, I’m right here. ✨`,
+          `${leadIn} really wanted to tell you what’s in my heart without rushing you. 🌸 Whenever you’re ready to open the letter I wrote for you inside, just tap Yes-I’m right here. ✨`,
         width: "min(92vw, 760px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -352,7 +436,7 @@ export default function ProposalPage() {
         : "You just made my whole day!! 💖";
       Swal.fire({
         titleText:
-          `${headline} Thank you for choosing me and giving us a chance. I can’t wait to talk, laugh, and get to know the real you!`,
+          `${headline} Thank you for choosing me and opening your heart to this. I’ll do everything I can to make you glad you picked me!`,
         width: "min(92vw, 740px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -406,10 +490,9 @@ export default function ProposalPage() {
     if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
     shakeTimerRef.current = setTimeout(() => setShakeNo(false), 400);
 
-    // Play song on first press or every 7th press after
-    if (nextCount === 1 || (nextCount - 1) % 7 === 0) {
-      const nextSongIndex = Math.floor(nextCount / 7) % NO_MUSIC.length;
-      playTrack(NO_MUSIC, nextSongIndex);
+    // Start the No playlist only if no track is active; let the song finish or be skipped manually
+    if (!audioRef.current) {
+      playTrack(NO_MUSIC, 0);
     }
   };
 
@@ -418,11 +501,11 @@ export default function ProposalPage() {
     if (noCount < 4 && !teasePopupShown) {
       setTeasePopupShown(true);
       const teaseIntro = recipientName
-        ? `Wait, ${recipientName}—you really clicked Yes that fast?! 🥰✨`
-        : "Wait—you really clicked Yes that fast?! 🥰✨";
+        ? `Wait, ${recipientName}-you really clicked Yes that fast?! 🥰✨`
+        : "Wait-you really clicked Yes that fast?! 🥰✨";
       Swal.fire({
         titleText:
-          `${teaseIntro} My heart is racing right now! I was so nervous to finally talk to you… tap Yes one more time so I know I’m not dreaming! 💕`,
+          `${teaseIntro} My heart is racing right now! I was so nervous to finally send this… tap Yes one more time so I know I’m not dreaming! 💕`,
         width: "min(92vw, 680px)",
         padding: "1.75em",
         color: "#9f1239",
@@ -447,8 +530,9 @@ export default function ProposalPage() {
 
   const handleNoDodge = () => {
     if (noCount < 12 || accepted) return;
-    const x = Math.round((Math.random() - 0.5) * 150);
-    const y = Math.round((Math.random() - 0.5) * 72);
+    const maxX = typeof window !== "undefined" && window.innerWidth < 640 ? 64 : 140;
+    const x = Math.round((Math.random() - 0.5) * maxX);
+    const y = Math.round((Math.random() - 0.5) * 48);
     setNoDodgeOffset({ x, y });
   };
 
@@ -488,32 +572,234 @@ export default function ProposalPage() {
   };
 
   const handleBackgroundBurst = (event) => {
-    if (event.target.closest("button, a, .grab-zone, .swal2-container")) return;
+    if (
+      event.target.closest(
+        "button, a, input, [role='button'], .music-dock, .grab-zone, .swal2-container"
+      )
+    ) {
+      return;
+    }
     spawnBurstAt(event.clientX, event.clientY, BURST_SYMBOLS);
   };
 
+  const goToAcceptedStep = useCallback((idx) => {
+    const clamped = Math.max(0, Math.min(ACCEPTED_STEPS.length - 1, idx));
+    setAcceptedStep(clamped);
+  }, []);
+
+  // Keyboard & mouse-wheel scrolling between accepted steps
+  useEffect(() => {
+    if (!accepted || showPreloader) return undefined;
+
+    const onKeyDown = (e) => {
+      if (document.querySelector(".swal2-container")) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown") {
+        goToAcceptedStep(acceptedStep + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
+        goToAcceptedStep(acceptedStep - 1);
+      }
+    };
+
+    const onWheel = (e) => {
+      if (document.querySelector(".swal2-container")) return;
+      if (e.target.closest?.(".bday-letter-paper, .music-dock")) return;
+      if (wheelLockRef.current || Math.abs(e.deltaY) < 28) return;
+
+      const activeScene = stageRef.current?.querySelector(".bday-scene.active");
+      if (activeScene) {
+        const canScrollUp = activeScene.scrollTop > 4;
+        const canScrollDown =
+          activeScene.scrollTop + activeScene.clientHeight <
+          activeScene.scrollHeight - 4;
+        if (e.deltaY > 0 && canScrollDown) return;
+        if (e.deltaY < 0 && canScrollUp) return;
+      }
+
+      wheelLockRef.current = true;
+      goToAcceptedStep(acceptedStep + (e.deltaY > 0 ? 1 : -1));
+      setTimeout(() => {
+        wheelLockRef.current = false;
+      }, 750);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("wheel", onWheel, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("wheel", onWheel);
+    };
+  }, [accepted, showPreloader, acceptedStep, goToAcceptedStep]);
+
+  const handleStageTouchStart = (e) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    const ignore = Boolean(
+      e.target.closest?.("input, button, a, .music-dock, .bday-letter-paper, .swal2-container")
+    );
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY, ignore };
+  };
+
+  const handleStageTouchEnd = (e) => {
+    if (!accepted || touchStartRef.current.ignore) return;
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dx = touch.clientX - touchStartRef.current.x;
+    const dy = touch.clientY - touchStartRef.current.y;
+
+    // Horizontal swipe always advances; vertical swipe respects inner scene scroll edges
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      goToAcceptedStep(acceptedStep + (dx < 0 ? 1 : -1));
+      return;
+    }
+
+    if (Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.25) {
+      const activeScene = stageRef.current?.querySelector(".bday-scene.active");
+      if (activeScene) {
+        const canScrollUp = activeScene.scrollTop > 4;
+        const canScrollDown =
+          activeScene.scrollTop + activeScene.clientHeight <
+          activeScene.scrollHeight - 4;
+        if (dy < 0 && canScrollDown) return;
+        if (dy > 0 && canScrollUp) return;
+      }
+      goToAcceptedStep(acceptedStep + (dy < 0 ? 1 : -1));
+    }
+  };
+
+  const handleToggleEnvelope = () => {
+    const nextOpen = !envelopeOpen;
+    setEnvelopeOpen(nextOpen);
+    if (typeTimerRef.current) clearInterval(typeTimerRef.current);
+
+    if (nextOpen) {
+      spawnBurstAt(window.innerWidth / 2, window.innerHeight * 0.45, POSITIVE_BURST_SYMBOLS);
+      setTypedLetter("");
+      setIsTyping(true);
+      let idx = 0;
+      typeTimerRef.current = setInterval(() => {
+        idx += 1;
+        setTypedLetter(PROPOSAL_LETTER.slice(0, idx));
+        if (idx >= PROPOSAL_LETTER.length) {
+          clearInterval(typeTimerRef.current);
+          setIsTyping(false);
+        }
+      }, 22);
+    } else {
+      setIsTyping(false);
+    }
+  };
+
+  const handleSkipTypewriter = () => {
+    if (typeTimerRef.current) clearInterval(typeTimerRef.current);
+    setTypedLetter(PROPOSAL_LETTER);
+    setIsTyping(false);
+  };
+
+  const handleFlipReason = (idx, event) => {
+    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
+    setFlippedReasons((prev) => {
+      const next = [...prev];
+      next[idx] = !next[idx];
+      return next;
+    });
+  };
+
+  const handleRevealAllReasons = (event) => {
+    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
+    setFlippedReasons(Array(6).fill(true));
+  };
+
+  const handlePickPlan = (idx, event) => {
+    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
+    setClaimedPlans((prev) => {
+      const next = [...prev];
+      next[idx] = !next[idx];
+      return next;
+    });
+  };
+
+  const handleSaveKeepsake = async (type) => {
+    if (exportingType) return;
+    setExportingType(type);
+    try {
+      const { downloadProposalStoryImage, downloadProposalStoryPdf } = await import(
+        "./utils/proposalStoryExport.js"
+      );
+      const payload = {
+        to: recipientName || "Gorgeous",
+        from: "Anas",
+        letter: PROPOSAL_LETTER,
+        reasons: PROPOSAL_REASONS,
+        flippedReasons,
+        plans: PROPOSAL_PLANS.map((plan, idx) => ({
+          ...plan,
+          picked: Boolean(claimedPlans[idx]),
+        })),
+        noCount,
+        heroImgSrc: currentGifSrc,
+      };
+      if (type === "pdf") {
+        await downloadProposalStoryPdf(payload);
+      } else {
+        await downloadProposalStoryImage(payload);
+      }
+    } finally {
+      setExportingType(null);
+    }
+  };
+
+  const pickedPlanTitles = PROPOSAL_PLANS.filter((_, idx) => claimedPlans[idx]).map(
+    (plan) => plan.title
+  );
+  const planSuffix = pickedPlanTitles.length
+    ? ` (First plan: ${pickedPlanTitles.join(", ")})`
+    : "";
   const sweetReplyText = recipientName
-    ? `Hey Anas! It's ${recipientName} — I tapped Yes 💖 Let's talk!`
-    : "Hey Anas! I tapped Yes 💖 Let's talk!";
-  const replyWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(sweetReplyText)}`;
+    ? `Hey Anas! It's ${recipientName} - I tapped Yes 💖 Let's talk!${planSuffix}`
+    : `Hey Anas! I tapped Yes 💖 Let's talk!${planSuffix}`;
+  const replyInstagramUrl = "https://www.instagram.com/direct/new/";
+
+  const copySweetReply = async () => {
+    await navigator.clipboard.writeText(sweetReplyText);
+    setReplyCopied(true);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setReplyCopied(false), 3000);
+  };
+
+  const handleInstagramReplyClick = (event) => {
+    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
+    // Instagram DMs do not support ?text= URL prefill, so copy the message for quick pasting
+    copySweetReply().catch(() => {});
+  };
 
   const handleCopyReply = async (event) => {
     spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
     try {
-      await navigator.clipboard.writeText(sweetReplyText);
-      setReplyCopied(true);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setReplyCopied(false), 2200);
+      await copySweetReply();
     } catch {
-      // Fallback: open WhatsApp share link if clipboard is unavailable
-      window.open(replyWhatsAppUrl, "_blank", "noopener,noreferrer");
+      // Fallback: open Instagram DM if clipboard is unavailable
+      window.open(replyInstagramUrl, "_blank", "noopener,noreferrer");
     }
+  };
+
+  const handlePrevTrack = () => {
+    if (!activePlaylist) return;
+    const prevIndex = (currentTrackIndex - 1 + activePlaylist.length) % activePlaylist.length;
+    playTrack(activePlaylist, prevIndex);
   };
 
   const handleNextTrack = () => {
     if (!activePlaylist) return;
     const nextIndex = (currentTrackIndex + 1) % activePlaylist.length;
     playTrack(activePlaylist, nextIndex);
+  };
+
+  const handleSeekTrack = (event) => {
+    const nextTime = Number(event.target.value);
+    if (!audioRef.current || !Number.isFinite(nextTime)) return;
+    audioRef.current.currentTime = nextTime;
+    setTrackTime(nextTime);
   };
 
   const handleTogglePlayPause = () => {
@@ -533,6 +819,16 @@ export default function ProposalPage() {
     setActivePlaylist(null);
     setCurrentTrackIndex(0);
     setIsPlaying(false);
+    setTrackTime(0);
+    setTrackDuration(0);
+    if (typeTimerRef.current) clearInterval(typeTimerRef.current);
+    setAcceptedStep(0);
+    setEnvelopeOpen(false);
+    setTypedLetter("");
+    setIsTyping(false);
+    setFlippedReasons(Array(6).fill(false));
+    setClaimedPlans(PROPOSAL_PLANS.map(() => false));
+    setExportingType(null);
     setNoCount(0);
     setAccepted(false);
     setTeasePopupShown(false);
@@ -553,6 +849,9 @@ export default function ProposalPage() {
     : noCount >= 1
     ? NO_GIFS[(noCount - 1) % NO_GIFS.length]
     : Lovegif;
+
+  const unlockedReasonsCount = flippedReasons.filter(Boolean).length;
+  const currentAcceptedStep = ACCEPTED_STEPS[acceptedStep] || ACCEPTED_STEPS[0];
 
   const noButtonText = NO_PHRASES[Math.min(noCount, NO_PHRASES.length - 1)];
   const currentTrackTitle = activePlaylist
@@ -598,9 +897,57 @@ export default function ProposalPage() {
 
       <img
         src={accepted ? loveInTheAirSvg : lovesvg}
-        className="fixed animate-pulse top-4 left-4 sm:top-8 sm:left-10 w-24 sm:w-32 md:w-40 pointer-events-none select-none z-10 opacity-95"
+        className={`fixed animate-pulse top-3 left-3 sm:top-6 sm:left-8 pointer-events-none select-none z-10 opacity-95 ${
+          accepted ? "w-20 sm:w-28 md:w-32" : "w-24 sm:w-32 md:w-40"
+        }`}
         alt={accepted ? "Love Is In The Air" : "All You Need Is Love"}
       />
+
+      {accepted && (
+        <>
+          {/* Compact Top-Right Step Pill Bar */}
+          <div className="fixed top-3 right-3 sm:top-5 sm:right-6 z-30 flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-rose-200 shadow-md rounded-full px-2.5 py-1">
+            <button
+              type="button"
+              disabled={acceptedStep === 0}
+              onClick={() => goToAcceptedStep(acceptedStep - 1)}
+              aria-label="Previous step"
+              className="p-1 rounded-full text-rose-700 hover:bg-rose-100 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+            >
+              <BsChevronLeft size={13} />
+            </button>
+            <span className="text-[11px] sm:text-xs font-semibold text-rose-900 px-1 whitespace-nowrap">
+              {currentAcceptedStep.label}
+            </span>
+            <button
+              type="button"
+              disabled={acceptedStep === ACCEPTED_STEPS.length - 1}
+              onClick={() => goToAcceptedStep(acceptedStep + 1)}
+              aria-label="Next step"
+              className="p-1 rounded-full text-rose-700 hover:bg-rose-100 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+            >
+              <BsChevronRight size={13} />
+            </button>
+          </div>
+
+          {/* Right-Side Vertical Scroll Dots on Desktop */}
+          <nav
+            aria-label="Proposal celebration steps"
+            className="hidden md:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-2.5"
+          >
+            {ACCEPTED_STEPS.map((step) => (
+              <button
+                key={step.id}
+                type="button"
+                onClick={() => goToAcceptedStep(step.id)}
+                aria-label={`Go to ${step.navLabel}`}
+                title={step.navLabel}
+                className={`bday-nav-dot ${acceptedStep === step.id ? "active" : ""}`}
+              />
+            ))}
+          </nav>
+        </>
+      )}
 
       {!accepted && floatingGifs.length > 0 && (
         <div className="fixed inset-4 pointer-events-none overflow-hidden z-20">
@@ -643,79 +990,357 @@ export default function ProposalPage() {
       )}
 
       <main
+        ref={stageRef}
         onClick={handleBackgroundBurst}
-        className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 pt-20 pb-20 sm:py-10 selection:bg-rose-600 selection:text-white text-zinc-900"
+        onTouchStart={handleStageTouchStart}
+        onTouchEnd={handleStageTouchEnd}
+        className={`relative z-10 w-full max-w-full text-zinc-900 selection:bg-rose-600 selection:text-white ${
+          accepted
+            ? "bday-stage h-[100dvh] overflow-hidden"
+            : "min-h-[100dvh] overflow-x-hidden flex flex-col items-center justify-center px-4 pt-16 pb-32 sm:pt-8 sm:pb-24"
+        }`}
       >
         {accepted ? (
-          <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
-            <img
-              className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
-              width={230}
-              height={230}
-              fetchPriority="high"
-              decoding="async"
-              src={currentGifSrc}
-              alt="Happy Valentine celebration"
-            />
-            <h1
-              className="text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-2 text-rose-950 drop-shadow-[0_2px_12px_rgba(255,224,238,0.9)]"
-              style={{ fontFamily: "Charm, serif" }}
+          <>
+            {/* STEP 1: CELEBRATION + SCROLLING NOTES MARQUEE */}
+            <section
+              className={`bday-scene text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+                acceptedStep === 0 ? "active" : "before"
+              }`}
             >
-              {recipientName ? `You Chose Me, ${recipientName}!! 💖` : "You Chose Me!! 💖"}
-            </h1>
-            <p
-              className="text-2xl sm:text-3xl md:text-4xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] px-2"
-              style={{ fontFamily: "Beau Rivage, serif" }}
+              <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
+                <img
+                  className="bday-stagger bday-stagger-1 w-32 h-32 sm:w-44 sm:h-44 md:w-[190px] md:h-[190px] shrink-0 object-cover object-center rounded-2xl"
+                  width={190}
+                  height={190}
+                  fetchPriority="high"
+                  decoding="async"
+                  src={currentGifSrc}
+                  alt="Happy Valentine celebration"
+                />
+                <h1
+                  className="bday-stagger bday-stagger-1 text-3xl sm:text-5xl md:text-[52px] leading-tight font-bold mt-3 mb-1 text-rose-950 drop-shadow-[0_2px_12px_rgba(255,224,238,0.9)] max-w-full break-words"
+                  style={{ fontFamily: "Charm, serif" }}
+                >
+                  {recipientName ? `You Chose Me, ${recipientName}!! 💖` : "You Chose Me!! 💖"}
+                </h1>
+                <p
+                  className="bday-stagger bday-stagger-2 text-xl sm:text-3xl font-medium text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] px-2 max-w-full"
+                  style={{ fontFamily: "Beau Rivage, serif" }}
+                >
+                  Thank you for choosing me - I’ll do everything to make you smile.
+                </p>
+
+                <div className="bday-stagger bday-stagger-2 w-full flex justify-center">
+                  <WordMarquee />
+                </div>
+
+                <div className="bday-stagger bday-stagger-3 mt-4 flex flex-wrap items-center justify-center gap-2.5 px-2 max-w-full">
+                  <button
+                    type="button"
+                    onClick={() => goToAcceptedStep(1)}
+                    className="btn-gold-shimmer inline-flex items-center gap-2 text-white font-semibold rounded-full px-6 py-2.5 text-sm sm:text-base shadow-lg"
+                  >
+                    <span>Open My Letter 💌</span>
+                  </button>
+                  <a
+                    href={replyInstagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={handleInstagramReplyClick}
+                    className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
+                  >
+                    Message me back 💕
+                  </a>
+                </div>
+                <p className="bday-stagger bday-stagger-4 mt-2.5 text-[11px] sm:text-xs text-rose-800/80 font-medium">
+                  Scroll or swipe through the 4 chapters ✨
+                </p>
+              </div>
+            </section>
+
+            {/* STEP 2: WAX-SEAL LETTER */}
+            <section
+              className={`bday-scene bday-scene-curtain text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+                acceptedStep === 1 ? "active" : acceptedStep > 1 ? "before" : "after"
+              }`}
             >
-              Thank you for giving me a chance — I promise to make you smile.
-            </p>
-            <div className="mt-5 mb-2 flex flex-wrap items-center justify-center gap-3 px-2">
-              <a
-                href={replyWhatsAppUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(event) => spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS)}
-                className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
-              >
-                Message me back 💕
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyReply}
-                className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
-              >
-                {replyCopied ? "Copied! 💌" : "Copy sweet reply 💌"}
-              </button>
-            </div>
-            <WordMarquee />
-          </div>
+              <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
+                <p className="bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.26em] font-semibold text-rose-700 mb-1">
+                  Chapter Two
+                </p>
+                <h2
+                  className="bday-stagger bday-stagger-2 text-3xl sm:text-5xl font-bold text-rose-950 mb-1.5 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
+                  style={{ fontFamily: "Charm, serif" }}
+                >
+                  A Note From My Heart
+                </h2>
+                <p className="bday-stagger bday-stagger-2 text-xs sm:text-sm text-rose-900/85 mb-6 max-w-md px-2">
+                  {envelopeOpen
+                    ? "Take your time reading every word."
+                    : "Tap the wax seal to open what I wrote for you."}
+                </p>
+
+                <div className="bday-stagger bday-stagger-3 w-full flex justify-center mb-5">
+                  <EnvelopeLetter
+                    theme="pink"
+                    isOpen={envelopeOpen}
+                    onToggle={handleToggleEnvelope}
+                    recipientName={recipientName || "Gorgeous"}
+                    senderName="Anas"
+                    displayedText={typedLetter || PROPOSAL_LETTER}
+                    isTyping={isTyping}
+                    onSkipTypewriter={handleSkipTypewriter}
+                  />
+                </div>
+
+                <div className="bday-stagger bday-stagger-4 flex flex-wrap items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => goToAcceptedStep(2)}
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-all"
+                  >
+                    <span>6 Reasons You Stand Out</span>
+                    <BsHeartFill size={12} />
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* STEP 3: 6 INTERACTIVE FLIP CARDS */}
+            <section
+              className={`bday-scene text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+                acceptedStep === 2 ? "active" : acceptedStep > 2 ? "before" : "after"
+              }`}
+            >
+              <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
+                <p className="bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.26em] font-semibold text-rose-700 mb-1">
+                  Chapter Three
+                </p>
+                <h2
+                  className="bday-stagger bday-stagger-2 text-3xl sm:text-5xl font-bold text-rose-950 mb-2 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
+                  style={{ fontFamily: "Charm, serif" }}
+                >
+                  Why I Hoped You’d Say Yes
+                </h2>
+
+                <div className="bday-stagger bday-stagger-2 flex flex-wrap items-center justify-center gap-2.5 mb-5">
+                  <span className="px-3.5 py-1 rounded-full text-xs font-medium bg-white/80 text-rose-900 border border-rose-200 shadow-sm">
+                    {unlockedReasonsCount} / 6 notes unlocked
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleRevealAllReasons}
+                    className="px-3.5 py-1 rounded-full text-xs font-semibold bg-white/90 hover:bg-white text-rose-800 border border-rose-300 shadow-sm transition-all"
+                  >
+                    Reveal All ✨
+                  </button>
+                </div>
+
+                <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+                  {PROPOSAL_REASONS.map((reason, idx) => (
+                    <div
+                      key={idx}
+                      role="button"
+                      tabIndex={0}
+                      onClick={(e) => handleFlipReason(idx, e)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleFlipReason(idx, e);
+                        }
+                      }}
+                      aria-label={`Flip reason card ${idx + 1}`}
+                      className={`love-card-wrap ${flippedReasons[idx] ? "flipped" : ""}`}
+                    >
+                      <div className="love-card-inner">
+                        <div className="love-card-face love-card-front">
+                          <span
+                            className="text-2xl sm:text-3xl mb-1 text-white"
+                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                          >
+                            0{idx + 1}
+                          </span>
+                          <span className="text-[10px] uppercase tracking-[0.2em] text-rose-100">
+                            Tap to unlock
+                          </span>
+                        </div>
+                        <div className="love-card-face love-card-back">
+                          <span className="text-[10px] uppercase tracking-[0.18em] font-semibold mb-1 text-rose-600">
+                            Note 0{idx + 1}
+                          </span>
+                          <p
+                            className="italic text-xs sm:text-[15px] leading-snug text-rose-950"
+                            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                          >
+                            {reason}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bday-stagger bday-stagger-4">
+                  <button
+                    type="button"
+                    onClick={() => goToAcceptedStep(3)}
+                    className="inline-flex items-center gap-2 bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-xs sm:text-sm shadow-lg hover:scale-105 active:scale-95 transition-all"
+                  >
+                    <span>Pick Our First Plan ✨</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* STEP 4: OUR FIRST PLANS + INSTAGRAM DM FINALE */}
+            <section
+              className={`bday-scene text-center px-3 sm:px-4 pt-16 pb-36 sm:pt-14 sm:pb-24 ${
+                acceptedStep === 3 ? "active" : "after"
+              }`}
+            >
+              <div className="max-w-3xl mx-auto my-auto w-full flex flex-col items-center">
+                <p className="bday-stagger bday-stagger-1 text-[11px] uppercase tracking-[0.26em] font-semibold text-rose-700 mb-1">
+                  Final Chapter
+                </p>
+                <h2
+                  className="bday-stagger bday-stagger-2 text-3xl sm:text-5xl font-bold text-rose-950 mb-1.5 drop-shadow-[0_2px_10px_rgba(255,255,255,0.85)]"
+                  style={{ fontFamily: "Charm, serif" }}
+                >
+                  Our First Plans Together
+                </h2>
+                <p className="bday-stagger bday-stagger-2 text-xs sm:text-sm text-rose-900/85 mb-5 max-w-md px-2">
+                  Pick what we should do together first-it gets added automatically when you message me back!
+                </p>
+
+                <div className="bday-stagger bday-stagger-3 w-full grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6">
+                  {PROPOSAL_PLANS.map((plan, idx) => {
+                    const isPicked = claimedPlans[idx];
+                    return (
+                      <div
+                        key={plan.title}
+                        className={`coupon-card p-4 sm:p-5 flex flex-col justify-between text-left ${
+                          isPicked ? "redeemed" : ""
+                        }`}
+                      >
+                        <div>
+                          <span className="text-[10px] uppercase tracking-[0.2em] font-semibold text-rose-600">
+                            Plan 0{idx + 1}
+                          </span>
+                          <h3
+                            className="text-base sm:text-lg mt-1 mb-1 leading-snug text-rose-950 font-semibold"
+                            style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
+                          >
+                            {plan.title}
+                          </h3>
+                          <p
+                            className="italic text-sm leading-snug text-rose-900/85"
+                            style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                          >
+                            {plan.desc}
+                          </p>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={(e) => handlePickPlan(idx, e)}
+                          className={`mt-4 w-full py-2 rounded-full text-xs font-semibold transition-all ${
+                            isPicked
+                              ? "bg-rose-100 hover:bg-rose-200/80 text-rose-700"
+                              : "bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 text-white shadow-sm hover:brightness-105"
+                          }`}
+                        >
+                          {isPicked ? "Picked 💕 (Tap to change)" : "Pick This Plan ✨"}
+                        </button>
+
+                        <div className="coupon-stamp px-3.5 py-1 rounded-full border-2 border-[#e6c38d] bg-rose-600 text-white text-[10px] uppercase tracking-[0.18em] font-bold shadow-xl whitespace-nowrap">
+                          Locked In 💖
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="bday-stagger bday-stagger-4 w-full max-w-xl mb-3 px-3.5 py-2 rounded-2xl bg-white/75 backdrop-blur-md border border-rose-200/90 text-xs sm:text-sm text-rose-900 shadow-sm">
+                  <span className="font-semibold text-rose-700">Message to send: </span>
+                  <span className="italic break-words">{sweetReplyText}</span>
+                </div>
+
+                <div className="bday-stagger bday-stagger-4 flex flex-col items-center gap-2.5 px-2 max-w-full">
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <a
+                      href={replyInstagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleInstagramReplyClick}
+                      className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
+                    >
+                      Message me back 💕
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyReply}
+                      className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
+                    >
+                      {replyCopied ? "Copied! Paste in DM 💌" : "Copy sweet reply 💌"}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={exportingType !== null}
+                      onClick={() => handleSaveKeepsake("image")}
+                      className="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-4 py-2 text-xs sm:text-sm shadow-sm hover:shadow-md transition-all disabled:opacity-60"
+                    >
+                      <BsImage size={14} />
+                      <span>
+                        {exportingType === "image" ? "Saving Image..." : "Save Image"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={exportingType !== null}
+                      onClick={() => handleSaveKeepsake("pdf")}
+                      className="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-4 py-2 text-xs sm:text-sm shadow-sm hover:shadow-md transition-all disabled:opacity-60"
+                    >
+                      <BsFileEarmarkPdf size={14} />
+                      <span>
+                        {exportingType === "pdf" ? "Saving PDF..." : "Save PDF"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </>
         ) : (
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
             {noCount > 0 && (
-              <span className="mb-3 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm">
+              <span className="mb-2.5 px-3.5 py-1 rounded-full text-xs sm:text-sm bg-rose-100/85 backdrop-blur-sm text-rose-700 border border-rose-300 shadow-sm max-w-full">
                 {noCount === 1
                   ? "Taking a second to think ✨"
-                  : `${noCount} tries — still hoping you’ll choose me 💕`}
+                  : `${noCount} tries - still hoping you’ll choose me 💕`}
               </span>
             )}
 
             <img
-              className="w-44 h-44 sm:w-52 sm:h-52 md:w-[230px] md:h-[230px] object-cover object-center rounded-2xl"
-              width={230}
-              height={230}
+              className="w-40 h-40 sm:w-48 sm:h-48 md:w-[220px] md:h-[220px] shrink-0 object-cover object-center rounded-2xl"
+              width={220}
+              height={220}
               fetchPriority="high"
               decoding="async"
               src={currentGifSrc}
               alt="Cute cat animation"
             />
 
-            <h1 className="text-3xl sm:text-5xl md:text-6xl mt-5 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)]">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl leading-tight mt-4 mb-2 px-2 text-center text-rose-950 drop-shadow-[0_2px_12px_rgba(255,255,255,0.9)] max-w-full break-words">
               {recipientName
-                ? `${recipientName}, would you choose me & give us a chance?`
-                : "Would you choose me & give us a chance?"}
+                ? `${recipientName}, will you choose me & give us a chance?`
+                : "Will you choose me & give us a chance?"}
             </h1>
-            <p className="text-sm sm:text-lg mb-5 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
-              I know we’ve just started talking, but talking to you already means so much to me ✨
+            <p className="text-sm sm:text-base md:text-lg mb-4 px-4 text-rose-950/90 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)] max-w-xl">
+              I’ve been wanting to tell you something from the bottom of my heart ✨
             </p>
 
             <div
@@ -782,73 +1407,119 @@ export default function ProposalPage() {
           </div>
         )}
 
-        {/* Credit Badge */}
-        <a
-          href="https://anasalamportfolio.netlify.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="fixed bottom-4 left-4 z-30 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
+        {/* Credit Badge & Audio Dock */}
+        <div
+          className={`fixed inset-x-3 sm:inset-x-4 bottom-3 sm:bottom-4 z-30 flex ${
+            activePlaylist ? "flex-col-reverse sm:flex-row items-stretch sm:items-end" : "flex-row items-center"
+          } justify-between gap-2 pointer-events-none max-w-full`}
         >
-          Developed by Anas
-        </a>
-
-        {/* Audio & Playback Control Dock */}
-        <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 bg-white/75 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3 py-1.5">
-          {currentTrackTitle && (
-            <div className="hidden sm:flex items-center gap-1.5 pr-1 text-xs text-rose-800 max-w-[160px] truncate">
-              <BsMusicNoteBeamed className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`} />
-              <span className="truncate">{currentTrackTitle}</span>
-            </div>
-          )}
-
-          {activePlaylist && (
-            <>
-              <button
-                type="button"
-                onClick={handleTogglePlayPause}
-                aria-label={isPlaying ? "Pause music" : "Play music"}
-                title={isPlaying ? "Pause music" : "Play music"}
-                className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-              >
-                {isPlaying ? <BsPauseFill size={19} /> : <BsPlayFill size={19} />}
-              </button>
-              <button
-                type="button"
-                onClick={handleNextTrack}
-                aria-label="Next song"
-                title="Next song"
-                className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-              >
-                <BsSkipForwardFill size={18} />
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setIsMuted((prev) => !prev)}
-            aria-label={isMuted ? "Unmute music" : "Mute music"}
-            title={isMuted ? "Unmute music" : "Mute music"}
-            className="p-1.5 rounded-full text-zinc-800 hover:bg-rose-100 transition-colors"
+          <a
+            href="https://anasalamportfolio.netlify.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto self-start shrink-0 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
           >
-            {isMuted ? (
-              <BsVolumeMuteFill size={20} />
-            ) : (
-              <BsVolumeUpFill size={20} />
-            )}
-          </button>
+            Developed by Anas
+          </a>
 
-          {accepted && (
-            <button
-              type="button"
-              onClick={handleReset}
-              aria-label="Replay proposal"
-              title="Replay proposal"
-              className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-            >
-              <BsArrowCounterclockwise size={18} />
-            </button>
-          )}
+          {/* Audio & Playback Control Dock */}
+          <div
+            className={`music-dock pointer-events-auto self-end flex flex-col gap-1.5 bg-white/80 backdrop-blur-md border border-rose-200 shadow-lg px-3 py-1.5 ${
+              activePlaylist
+                ? "rounded-2xl w-[min(290px,calc(100vw-1.5rem))] sm:w-[300px] shrink-0"
+                : "rounded-full shrink-0"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              {currentTrackTitle && (
+                <div className="flex items-center gap-1.5 pr-1 text-xs text-rose-900 font-medium min-w-0 flex-1">
+                  <BsMusicNoteBeamed className={`shrink-0 text-rose-600 ${isPlaying ? "animate-pulse" : ""}`} />
+                  <span className="truncate">{currentTrackTitle}</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
+                {activePlaylist && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevTrack}
+                      aria-label="Previous song"
+                      title="Previous song"
+                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                    >
+                      <BsSkipBackwardFill size={17} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleTogglePlayPause}
+                      aria-label={isPlaying ? "Pause music" : "Play music"}
+                      title={isPlaying ? "Pause music" : "Play music"}
+                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                    >
+                      {isPlaying ? <BsPauseFill size={19} /> : <BsPlayFill size={19} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextTrack}
+                      aria-label="Next song"
+                      title="Next song"
+                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                    >
+                      <BsSkipForwardFill size={17} />
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsMuted((prev) => !prev)}
+                  aria-label={isMuted ? "Unmute music" : "Mute music"}
+                  title={isMuted ? "Unmute music" : "Mute music"}
+                  className="p-1.5 rounded-full text-zinc-800 hover:bg-rose-100 transition-colors"
+                >
+                  {isMuted ? (
+                    <BsVolumeMuteFill size={19} />
+                  ) : (
+                    <BsVolumeUpFill size={19} />
+                  )}
+                </button>
+
+                {accepted && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    aria-label="Replay proposal"
+                    title="Replay proposal"
+                    className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                  >
+                    <BsArrowCounterclockwise size={17} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {activePlaylist && (
+              <div className="flex items-center gap-2 px-0.5 pb-0.5 min-w-0">
+                <span className="text-[11px] font-medium tabular-nums text-rose-800 w-8 shrink-0">
+                  {formatTrackTime(trackTime)}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={trackDuration > 0 ? trackDuration : 1}
+                  step={0.1}
+                  value={trackDuration > 0 ? Math.min(trackTime, trackDuration) : 0}
+                  onChange={handleSeekTrack}
+                  aria-label="Seek song playback time"
+                  className="flex-1 min-w-0 h-1.5 rounded-full accent-rose-600 cursor-pointer bg-rose-200/80"
+                />
+                <span className="text-[11px] font-medium tabular-nums text-rose-700/80 w-8 shrink-0 text-right">
+                  {formatTrackTime(trackDuration)}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </>

@@ -22,7 +22,6 @@ import yesmusic5 from "../assets/AudioTracks/Love_UntilIFoundYou.mp3";
 import yesmusic6 from "../assets/AudioTracks/Love_TheWalters.mp3";
 
 import nomusic6 from "../assets/AudioTracks/Rejection_DieWithASmile.mp3";
-import nomusic2 from "../assets/AudioTracks/Rejection_LoseYouToLoveMe.mp3";
 
 export {
   Lovegif,
@@ -56,5 +55,4 @@ export const CELEBRATION_MUSIC = [
 
 export const SOOTHING_CARE_MUSIC = [
   { src: nomusic6, title: "Die With A Smile" },
-  { src: nomusic2, title: "Lose You to Love Me" },
 ];

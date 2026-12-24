@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BsX } from "react-icons/bs";
 import {
   DEFAULT_POLAROID_PHOTOS,
@@ -34,18 +34,32 @@ export default function CustomizeKeepsakeDrawer({
   const [photos, setPhotos] = useState(config.photos);
   const [coupons, setCoupons] = useState(config.coupons);
   const [uploadState, setUploadState] = useState({});
+  const wasOpenRef = useRef(false);
 
+  // Sync draft fields ONLY when drawer transitions from closed -> open
   useEffect(() => {
-    if (!isOpen) return;
-    setTo(config.to);
-    setFrom(config.from);
-    setShowSince(config.showSince);
-    setSinceDate(config.sinceDate);
-    setLetter(config.letter);
-    setReasons(config.reasons);
-    setPhotos(config.photos);
-    setCoupons(config.coupons);
+    if (isOpen && !wasOpenRef.current) {
+      setTo(config.to);
+      setFrom(config.from);
+      setShowSince(config.showSince);
+      setSinceDate(config.sinceDate);
+      setLetter(config.letter);
+      setReasons(config.reasons);
+      setPhotos(config.photos);
+      setCoupons(config.coupons);
+    }
+    wasOpenRef.current = isOpen;
   }, [isOpen, config]);
+
+  const handlePresetClick = (presetId) => {
+    const p = KEEPSAKE_PRESETS[presetId];
+    if (!p) return;
+    setShowSince(p.showSince);
+    setLetter(p.letter);
+    setReasons([...p.reasons]);
+    setCoupons(p.coupons.map((c) => ({ ...c, redeemed: false })));
+    onApplyPreset?.(presetId);
+  };
 
   if (!isOpen) return null;
 
@@ -226,7 +240,7 @@ export default function CustomizeKeepsakeDrawer({
                 <button
                   key={preset.id}
                   type="button"
-                  onClick={() => onApplyPreset(preset.id)}
+                  onClick={() => handlePresetClick(preset.id)}
                   className="py-2 rounded-xl bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-xs font-semibold text-zinc-800 transition-colors"
                 >
                   {preset.label}
