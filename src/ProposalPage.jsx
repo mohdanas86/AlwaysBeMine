@@ -65,12 +65,9 @@ import yesmusic5 from "./assets/AudioTracks/Love_UntilIFoundYou.mp3";
 import yesmusic6 from "./assets/AudioTracks/Love_TheWalters.mp3";
 
 // No Music
-import nomusic1 from "./assets/AudioTracks/Rejection_WeDontTalkAnyMore.mp3";
-import nomusic2 from "./assets/AudioTracks/Rejection_LoseYouToLoveMe.mp3";
-import nomusic3 from "./assets/AudioTracks/Reject_withoutMe.mp3";
-import nomusic4 from "./assets/AudioTracks/Neutral_Base_IHateU.mp3";
-import nomusic5 from "./assets/AudioTracks/Reject1_TooGood.mp3";
-import nomusic6 from "./assets/AudioTracks/Rejection_DieWithASmile.mp3";
+import nomusic1 from "./assets/AudioTracks/Rejection_StereoHearts.mp3";
+import nomusic2 from "./assets/AudioTracks/Rejection_SomewhereOnlyWeKnow.mp3";
+import nomusic3 from "./assets/AudioTracks/Rejection_MaryOnACross.mp3";
 
 const YES_GIFS = [
   peachCatLift,
@@ -116,12 +113,9 @@ const YES_MUSIC = [
 ];
 
 const NO_MUSIC = [
-  { src: nomusic1, title: "We Don't Talk Anymore" },
-  { src: nomusic2, title: "Lose You to Love Me" },
-  { src: nomusic3, title: "Without Me" },
-  { src: nomusic4, title: "I Hate U" },
-  { src: nomusic5, title: "Too Good" },
-  { src: nomusic6, title: "Die With A Smile" },
+  { src: nomusic1, title: "Stereo Hearts" },
+  { src: nomusic2, title: "Somewhere Only We Know" },
+  { src: nomusic3, title: "Mary On A Cross" },
 ];
 
 const NO_PHRASES = [
@@ -406,10 +400,9 @@ export default function ProposalPage() {
     if (shakeTimerRef.current) clearTimeout(shakeTimerRef.current);
     shakeTimerRef.current = setTimeout(() => setShakeNo(false), 400);
 
-    // Play song on first press or every 7th press after
-    if (nextCount === 1 || (nextCount - 1) % 7 === 0) {
-      const nextSongIndex = Math.floor(nextCount / 7) % NO_MUSIC.length;
-      playTrack(NO_MUSIC, nextSongIndex);
+    // Start the No playlist only if no track is active; let the song finish or be skipped manually
+    if (!audioRef.current) {
+      playTrack(NO_MUSIC, 0);
     }
   };
 
@@ -495,18 +488,28 @@ export default function ProposalPage() {
   const sweetReplyText = recipientName
     ? `Hey Anas! It's ${recipientName} — I tapped Yes 💖 Let's talk!`
     : "Hey Anas! I tapped Yes 💖 Let's talk!";
-  const replyWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(sweetReplyText)}`;
+  const replyInstagramUrl = "https://www.instagram.com/direct/new/";
+
+  const copySweetReply = async () => {
+    await navigator.clipboard.writeText(sweetReplyText);
+    setReplyCopied(true);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setReplyCopied(false), 3000);
+  };
+
+  const handleInstagramReplyClick = (event) => {
+    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
+    // Instagram DMs do not support ?text= URL prefill, so copy the message for quick pasting
+    copySweetReply().catch(() => {});
+  };
 
   const handleCopyReply = async (event) => {
     spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
     try {
-      await navigator.clipboard.writeText(sweetReplyText);
-      setReplyCopied(true);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setReplyCopied(false), 2200);
+      await copySweetReply();
     } catch {
-      // Fallback: open WhatsApp share link if clipboard is unavailable
-      window.open(replyWhatsAppUrl, "_blank", "noopener,noreferrer");
+      // Fallback: open Instagram DM if clipboard is unavailable
+      window.open(replyInstagramUrl, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -671,10 +674,10 @@ export default function ProposalPage() {
             </p>
             <div className="mt-5 mb-2 flex flex-wrap items-center justify-center gap-3 px-2">
               <a
-                href={replyWhatsAppUrl}
+                href={replyInstagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={(event) => spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS)}
+                onClick={handleInstagramReplyClick}
                 className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
               >
                 Message me back 💕
@@ -684,7 +687,7 @@ export default function ProposalPage() {
                 onClick={handleCopyReply}
                 className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
               >
-                {replyCopied ? "Copied! 💌" : "Copy sweet reply 💌"}
+                {replyCopied ? "Copied! Paste in DM 💌" : "Copy sweet reply 💌"}
               </button>
             </div>
             <WordMarquee />
