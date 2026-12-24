@@ -12,6 +12,8 @@ import {
   BsChevronLeft,
   BsChevronRight,
   BsHeartFill,
+  BsImage,
+  BsFileEarmarkPdf,
 } from "react-icons/bs";
 
 import Preloader from "./Preloaders/preloader1.jsx";
@@ -262,6 +264,7 @@ export default function ProposalPage() {
   const [claimedPlans, setClaimedPlans] = useState(() =>
     PROPOSAL_PLANS.map(() => false)
   );
+  const [exportingType, setExportingType] = useState(null);
 
   const [activePlaylist, setActivePlaylist] = useState(null);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
@@ -710,11 +713,40 @@ export default function ProposalPage() {
   const handlePickPlan = (idx, event) => {
     spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
     setClaimedPlans((prev) => {
-      if (prev[idx]) return prev;
       const next = [...prev];
-      next[idx] = true;
+      next[idx] = !next[idx];
       return next;
     });
+  };
+
+  const handleSaveKeepsake = async (type) => {
+    if (exportingType) return;
+    setExportingType(type);
+    try {
+      const { downloadProposalStoryImage, downloadProposalStoryPdf } = await import(
+        "./utils/proposalStoryExport.js"
+      );
+      const payload = {
+        to: recipientName || "Gorgeous",
+        from: "Anas",
+        letter: PROPOSAL_LETTER,
+        reasons: PROPOSAL_REASONS,
+        flippedReasons,
+        plans: PROPOSAL_PLANS.map((plan, idx) => ({
+          ...plan,
+          picked: Boolean(claimedPlans[idx]),
+        })),
+        noCount,
+        heroImgSrc: currentGifSrc,
+      };
+      if (type === "pdf") {
+        await downloadProposalStoryPdf(payload);
+      } else {
+        await downloadProposalStoryImage(payload);
+      }
+    } finally {
+      setExportingType(null);
+    }
   };
 
   const pickedPlanTitles = PROPOSAL_PLANS.filter((_, idx) => claimedPlans[idx]).map(
@@ -796,6 +828,7 @@ export default function ProposalPage() {
     setIsTyping(false);
     setFlippedReasons(Array(6).fill(false));
     setClaimedPlans(PROPOSAL_PLANS.map(() => false));
+    setExportingType(null);
     setNoCount(0);
     setAccepted(false);
     setTeasePopupShown(false);
@@ -1210,15 +1243,14 @@ export default function ProposalPage() {
 
                         <button
                           type="button"
-                          disabled={isPicked}
                           onClick={(e) => handlePickPlan(idx, e)}
                           className={`mt-4 w-full py-2 rounded-full text-xs font-semibold transition-all ${
                             isPicked
-                              ? "bg-rose-100 text-rose-500 cursor-default"
+                              ? "bg-rose-100 hover:bg-rose-200/80 text-rose-700"
                               : "bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 text-white shadow-sm hover:brightness-105"
                           }`}
                         >
-                          {isPicked ? "Picked 💕" : "Pick This Plan ✨"}
+                          {isPicked ? "Picked 💕 (Tap to change)" : "Pick This Plan ✨"}
                         </button>
 
                         <div className="coupon-stamp px-3.5 py-1 rounded-full border-2 border-[#e6c38d] bg-rose-600 text-white text-[10px] uppercase tracking-[0.18em] font-bold shadow-xl whitespace-nowrap">
@@ -1229,23 +1261,55 @@ export default function ProposalPage() {
                   })}
                 </div>
 
-                <div className="bday-stagger bday-stagger-4 flex flex-wrap items-center justify-center gap-3 px-2 max-w-full">
-                  <a
-                    href={replyInstagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={handleInstagramReplyClick}
-                    className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
-                  >
-                    Message me back 💕
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyReply}
-                    className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
-                  >
-                    {replyCopied ? "Copied! Paste in DM 💌" : "Copy sweet reply 💌"}
-                  </button>
+                <div className="bday-stagger bday-stagger-4 w-full max-w-xl mb-3 px-3.5 py-2 rounded-2xl bg-white/75 backdrop-blur-md border border-rose-200/90 text-xs sm:text-sm text-rose-900 shadow-sm">
+                  <span className="font-semibold text-rose-700">Message to send: </span>
+                  <span className="italic break-words">{sweetReplyText}</span>
+                </div>
+
+                <div className="bday-stagger bday-stagger-4 flex flex-col items-center gap-2.5 px-2 max-w-full">
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <a
+                      href={replyInstagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={handleInstagramReplyClick}
+                      className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-2.5 text-sm sm:text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
+                    >
+                      Message me back 💕
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyReply}
+                      className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
+                    >
+                      {replyCopied ? "Copied! Paste in DM 💌" : "Copy sweet reply 💌"}
+                    </button>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                    <button
+                      type="button"
+                      disabled={exportingType !== null}
+                      onClick={() => handleSaveKeepsake("image")}
+                      className="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-4 py-2 text-xs sm:text-sm shadow-sm hover:shadow-md transition-all disabled:opacity-60"
+                    >
+                      <BsImage size={14} />
+                      <span>
+                        {exportingType === "image" ? "Saving Image..." : "Save Image"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={exportingType !== null}
+                      onClick={() => handleSaveKeepsake("pdf")}
+                      className="inline-flex items-center gap-1.5 bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-4 py-2 text-xs sm:text-sm shadow-sm hover:shadow-md transition-all disabled:opacity-60"
+                    >
+                      <BsFileEarmarkPdf size={14} />
+                      <span>
+                        {exportingType === "pdf" ? "Saving PDF..." : "Save PDF"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </section>

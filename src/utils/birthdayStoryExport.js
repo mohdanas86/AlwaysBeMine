@@ -1,4 +1,4 @@
-function getExportPalette(theme) {
+export function getExportPalette(theme) {
   if (theme === "midnight") {
     return {
       isMidnight: true,
@@ -46,7 +46,7 @@ function getExportPalette(theme) {
   };
 }
 
-function drawBackgroundAndFrame(ctx, w, h, p) {
+export function drawBackgroundAndFrame(ctx, w, h, p) {
   const grad = ctx.createLinearGradient(0, 0, w * 0.65, h);
   grad.addColorStop(0, p.bgTop);
   grad.addColorStop(0.52, p.bgMid);
@@ -86,7 +86,7 @@ function drawRoundRectPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-function fillRoundedCard(ctx, x, y, w, h, r, fill, stroke, lineWidth = 2) {
+export function fillRoundedCard(ctx, x, y, w, h, r, fill, stroke, lineWidth = 2) {
   drawRoundRectPath(ctx, x, y, w, h, r);
   ctx.fillStyle = fill;
   ctx.fill();
@@ -97,7 +97,7 @@ function fillRoundedCard(ctx, x, y, w, h, r, fill, stroke, lineWidth = 2) {
   }
 }
 
-function drawWrappedLines(
+export function drawWrappedLines(
   ctx,
   text,
   centerX,
@@ -132,7 +132,7 @@ function drawWrappedLines(
   return startY + lines.length * lineHeight;
 }
 
-function drawImageCover(ctx, img, x, y, w, h) {
+export function drawImageCover(ctx, img, x, y, w, h) {
   const iw = img.naturalWidth || img.width || 1;
   const ih = img.naturalHeight || img.height || 1;
   const scale = Math.max(w / iw, h / ih);
@@ -147,7 +147,7 @@ function drawImageCover(ctx, img, x, y, w, h) {
   ctx.restore();
 }
 
-function loadImageSafe(src) {
+export function loadImageSafe(src) {
   return new Promise((resolve) => {
     if (!src || typeof Image === "undefined") {
       resolve(null);
@@ -168,7 +168,7 @@ function loadImageSafe(src) {
   });
 }
 
-function paintStepHeader(ctx, x, y, w, eyebrow, title, p) {
+export function paintStepHeader(ctx, x, y, w, eyebrow, title, p) {
   ctx.textAlign = "center";
   ctx.fillStyle = p.accent;
   ctx.font = '600 18px Inter, "Segoe UI", sans-serif';
@@ -253,7 +253,7 @@ function paintStep1Timer(ctx, x, y, w, h, p, data) {
   }
 }
 
-function paintStep2Reasons(ctx, x, y, w, h, p, data) {
+export function paintStep2Reasons(ctx, x, y, w, h, p, data) {
   paintStepHeader(ctx, x, y + 36, w, "CHAPTER TWO", "6 Reasons I Adore You", p);
 
   const unlockedCount = (data.flippedReasons || []).filter(Boolean).length;
@@ -340,7 +340,7 @@ function paintStep3Polaroids(ctx, x, y, w, h, p, data, loadedImgs) {
   });
 }
 
-function paintStep4Letter(ctx, x, y, w, h, p, data) {
+export function paintStep4Letter(ctx, x, y, w, h, p, data) {
   paintStepHeader(ctx, x, y + 36, w, "CHAPTER FOUR", "Words From My Heart", p);
 
   const cardX = x + 70;
@@ -507,7 +507,7 @@ function concatByteChunks(chunks) {
   return out;
 }
 
-function dataUrlToUint8Array(dataUrl) {
+export function dataUrlToUint8Array(dataUrl) {
   const base64 = dataUrl.split(",")[1] || "";
   const bin = atob(base64);
   const bytes = new Uint8Array(bin.length);
@@ -520,7 +520,7 @@ function dataUrlToUint8Array(dataUrl) {
 /**
  * Minimal spec-compliant PDF 1.4 writer embedding crisp JPEG canvas pages as A4 sheets.
  */
-function buildPdfFromJpegPages(pages) {
+export function buildPdfFromJpegPages(pages) {
   const pageCount = pages.length;
   const pageIds = [];
   const objects = [];
@@ -607,7 +607,7 @@ function buildPdfFromJpegPages(pages) {
   return new Blob([concatByteChunks(chunks)], { type: "application/pdf" });
 }
 
-function triggerDownloadUrl(url, filename) {
+export function triggerDownloadUrl(url, filename) {
   const link = document.createElement("a");
   link.download = filename;
   link.href = url;
