@@ -758,19 +758,110 @@ export default function ProposalPage() {
   const sweetReplyText = recipientName
     ? `Hey Anas! It's ${recipientName} - I tapped Yes 💖 Let's talk!${planSuffix}`
     : `Hey Anas! I tapped Yes 💖 Let's talk!${planSuffix}`;
-  const replyInstagramUrl = "https://www.instagram.com/direct/new/";
+  const replyInstagramUrl = "https://www.instagram.com/direct/inbox/";
 
   const copySweetReply = async () => {
-    await navigator.clipboard.writeText(sweetReplyText);
+    let copied = false;
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(sweetReplyText);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+
+    if (!copied && typeof document !== "undefined") {
+      const textarea = document.createElement("textarea");
+      textarea.value = sweetReplyText;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch {
+        copied = false;
+      }
+      document.body.removeChild(textarea);
+    }
+
+    if (!copied) {
+      throw new Error("Clipboard unavailable");
+    }
+
     setReplyCopied(true);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => setReplyCopied(false), 3000);
+    copyTimerRef.current = setTimeout(() => setReplyCopied(false), 3200);
   };
 
-  const handleInstagramReplyClick = (event) => {
+  const handleInstagramReplyClick = async (event) => {
     spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
-    // Instagram DMs do not support ?text= URL prefill, so copy the message for quick pasting
-    copySweetReply().catch(() => {});
+    let copiedOk = false;
+    try {
+      await copySweetReply();
+      copiedOk = true;
+    } catch {
+      copiedOk = false;
+    }
+
+    const canNativeShare =
+      typeof navigator !== "undefined" && typeof navigator.share === "function";
+
+    const container = document.createElement("div");
+    container.style.textAlign = "center";
+
+    const note = document.createElement("p");
+    note.textContent = copiedOk
+      ? "Instagram blocks websites from auto-filling DM text, so I copied your message—just tap below, pick who to message, and paste!"
+      : "Tap below to open Instagram DMs, pick who to message, and send this reply:";
+    note.style.marginBottom = "12px";
+    note.style.fontSize = "15px";
+    note.style.lineHeight = "1.5";
+    note.style.color = "#881337";
+
+    const msgBox = document.createElement("div");
+    msgBox.textContent = sweetReplyText;
+    msgBox.style.padding = "10px 14px";
+    msgBox.style.borderRadius = "14px";
+    msgBox.style.background = "#fff1f6";
+    msgBox.style.border = "1px solid #fda4af";
+    msgBox.style.color = "#4c0519";
+    msgBox.style.fontSize = "14px";
+    msgBox.style.fontWeight = "600";
+    msgBox.style.wordBreak = "break-word";
+
+    container.appendChild(note);
+    container.appendChild(msgBox);
+
+    Swal.fire({
+      title: copiedOk ? "Copied for Instagram DM! 💌" : "Send on Instagram DM 💌",
+      html: container,
+      width: "min(92vw, 480px)",
+      padding: "1.6em",
+      color: "#4c0519",
+      background: `#fff url(${swalbg})`,
+      showCancelButton: true,
+      showDenyButton: canNativeShare,
+      confirmButtonText: "Open Instagram DM 💕",
+      denyButtonText: "Share via Phone 📲",
+      cancelButtonText: "Close",
+      confirmButtonColor: "#e11d48",
+      denyButtonColor: "#be185d",
+      cancelButtonColor: "#9ca3af",
+      preConfirm: () => {
+        const opened = window.open(replyInstagramUrl, "_blank", "noopener,noreferrer");
+        if (!opened) {
+          window.location.assign(replyInstagramUrl);
+        }
+      },
+      preDeny: () => {
+        if (canNativeShare) {
+          navigator.share({ text: sweetReplyText }).catch(() => {});
+        }
+      },
+    });
   };
 
   const handleCopyReply = async (event) => {
@@ -1145,15 +1236,13 @@ export default function ProposalPage() {
                   >
                     <span>Open My Letter 💌</span>
                   </button>
-                  <a
-                    href={replyInstagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <button
+                    type="button"
                     onClick={handleInstagramReplyClick}
                     className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
                   >
                     Message me back 💕
-                  </a>
+                  </button>
                 </div>
                 <p className="bday-stagger bday-stagger-4 mt-3 text-sm sm:text-base text-rose-950 font-semibold">
                   Scroll or swipe through the 4 chapters ✨
@@ -1370,15 +1459,13 @@ export default function ProposalPage() {
 
                 <div className="bday-stagger bday-stagger-4 flex flex-col items-center gap-2.5 px-2 max-w-full">
                   <div className="flex flex-wrap items-center justify-center gap-3">
-                    <a
-                      href={replyInstagramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
                       onClick={handleInstagramReplyClick}
                       className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-3 text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
                     >
                       Message me back 💕
-                    </a>
+                    </button>
                     <button
                       type="button"
                       onClick={handleCopyReply}
