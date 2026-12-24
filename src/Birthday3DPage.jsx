@@ -211,15 +211,15 @@ export default function Birthday3DPage() {
     };
   }, []);
 
-  // Live "Time We've Shared" counter ticking every second
+  // Live "Time We've Shared" counter ticking every second while visible on Chapter 1
   useEffect(() => {
     setSharedTime(computeSharedTime(sinceDate));
-    if (!showSince) return undefined;
+    if (!showSince || scene !== 0) return undefined;
     const timer = setInterval(() => {
       setSharedTime(computeSharedTime(sinceDate));
     }, 1000);
     return () => clearInterval(timer);
-  }, [showSince, sinceDate]);
+  }, [showSince, sinceDate, scene]);
 
   useEffect(() => {
     soundEnabledRef.current = soundEnabled;
@@ -531,7 +531,7 @@ export default function Birthday3DPage() {
       from: fromName,
       showSince,
       sinceDate,
-      sharedTime,
+      sharedTime: computeSharedTime(sinceDate),
       reasons,
       flippedReasons,
       photos,
