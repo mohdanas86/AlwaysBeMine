@@ -425,7 +425,7 @@ body {
 
 .bday-envelope-container.is-open .bday-letter-paper {
   transform: translateY(-76px);
-  height: 296px;
+  height: 325px;
   box-shadow: 0 28px 65px -14px rgba(159, 18, 57, 0.32);
   z-index: 6;
 }
@@ -433,7 +433,7 @@ body {
 @media (min-width: 640px) {
   .bday-envelope-container.is-open .bday-letter-paper {
     transform: translateY(-96px);
-    height: 335px;
+    height: 375px;
   }
 }
 
@@ -597,12 +597,12 @@ body {
 /* 6 Reasons 3D Flip Cards */
 .love-card-wrap {
   perspective: 1100px;
-  height: 138px;
+  height: 158px;
   cursor: pointer;
 }
 
 @media (min-width: 640px) {
-  .love-card-wrap { height: 175px; }
+  .love-card-wrap { height: 205px; }
 }
 
 /* Chapter 5: 5-Candle SVG Cake Flicker & Smoke Puffs */

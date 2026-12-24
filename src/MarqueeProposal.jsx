@@ -35,7 +35,7 @@ const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => 
         <div className="flex items-center justify-between px-4 pt-2.5 pb-1.5 border-b border-rose-200/60">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-rose-500 animate-pulse shadow-[0_0_8px_rgba(244,63,94,0.8)]" />
-            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-widest text-rose-700/90">
+            <span className="text-xs sm:text-sm font-bold uppercase tracking-widest text-rose-800">
               {label}
             </span>
           </div>
@@ -43,7 +43,7 @@ const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => 
             type="button"
             onClick={handleCycle}
             title="Show next note"
-            className="inline-flex items-center gap-1 rounded-full bg-rose-100/80 hover:bg-rose-200/80 border border-rose-200/80 px-2.5 py-0.5 text-[11px] sm:text-xs font-medium text-rose-800 transition-colors"
+            className="inline-flex items-center gap-1 rounded-full bg-rose-100 hover:bg-rose-200 border border-rose-200 px-3 py-1 text-xs sm:text-sm font-semibold text-rose-900 transition-colors"
           >
             <span>Next note</span>
             <span aria-hidden="true">✨</span>
@@ -52,7 +52,7 @@ const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => 
 
         {/* Marquee track with soft edge-fade mask */}
         <div
-          className="marquee-container relative h-11 sm:h-12 md:h-14 flex items-center overflow-hidden"
+          className="marquee-container relative h-14 sm:h-16 md:h-[72px] flex items-center overflow-hidden"
           style={{
             maskImage:
               "linear-gradient(to right, transparent 0%, black 8%, black 92%, transparent 100%)",
@@ -66,7 +66,7 @@ const MarqueeProposal = ({ sentences = SENTENCES, label = "From My Heart" }) => 
             className="marquee-track inline-block whitespace-nowrap pl-[100%]"
           >
             <span
-              className="text-xl sm:text-2xl md:text-[26px] font-bold text-rose-950 drop-shadow-sm pr-10"
+              className="text-2xl sm:text-3xl md:text-[30px] font-bold text-rose-950 drop-shadow-sm pr-10"
               style={{ fontFamily: "Charm, serif" }}
             >
               {sentences[currentIndex]}
