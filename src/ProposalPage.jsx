@@ -3,6 +3,7 @@ import Swal from "sweetalert2";
 import {
   BsVolumeUpFill,
   BsVolumeMuteFill,
+  BsSkipBackwardFill,
   BsSkipForwardFill,
   BsArrowCounterclockwise,
   BsMusicNoteBeamed,
@@ -159,6 +160,13 @@ const BURST_SYMBOLS = ["💖", "✨", "💕", "🤍", "❤️", "💘"];
 const POSITIVE_BURST_SYMBOLS = ["💖", "💕", "🥰", "✨", "💘", "🌹"];
 const NEGATIVE_BURST_SYMBOLS = ["🥺", "💔", "😢", "😿", "🥀", "💭"];
 
+const formatTrackTime = (seconds) => {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+};
+
 const generateRandomPositionWithSpacing = (existingPositions) => {
   const minDistance = 15;
   let position = { top: "50%", left: "50%" };
@@ -209,6 +217,8 @@ export default function ProposalPage() {
   const [activePlaylist, setActivePlaylist] = useState(null);
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [trackTime, setTrackTime] = useState(0);
+  const [trackDuration, setTrackDuration] = useState(0);
 
   const audioRef = useRef(null);
   const isMutedRef = useRef(false);
@@ -270,16 +280,37 @@ export default function ProposalPage() {
 
     setActivePlaylist(playlist);
     setCurrentTrackIndex(index);
+    setTrackTime(0);
+    setTrackDuration(0);
 
-    audio.addEventListener("play", () => setIsPlaying(true));
-    audio.addEventListener("pause", () => setIsPlaying(false));
+    const syncDuration = () => {
+      if (audioRef.current !== audio) return;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setTrackDuration(audio.duration);
+      }
+    };
+
+    audio.addEventListener("loadedmetadata", syncDuration);
+    audio.addEventListener("durationchange", syncDuration);
+    audio.addEventListener("timeupdate", () => {
+      if (audioRef.current !== audio) return;
+      setTrackTime(audio.currentTime || 0);
+      syncDuration();
+    });
+    audio.addEventListener("play", () => {
+      if (audioRef.current === audio) setIsPlaying(true);
+    });
+    audio.addEventListener("pause", () => {
+      if (audioRef.current === audio) setIsPlaying(false);
+    });
     audio.addEventListener("ended", () => {
+      if (audioRef.current !== audio) return;
       const nextIndex = (index + 1) % playlist.length;
       playTrack(playlist, nextIndex);
     });
 
     audio.play().catch(() => {
-      setIsPlaying(false);
+      if (audioRef.current === audio) setIsPlaying(false);
     });
   }, []);
 
@@ -481,7 +512,7 @@ export default function ProposalPage() {
   };
 
   const handleBackgroundBurst = (event) => {
-    if (event.target.closest("button, a, .grab-zone, .swal2-container")) return;
+    if (event.target.closest("button, a, input, .music-dock, .grab-zone, .swal2-container")) return;
     spawnBurstAt(event.clientX, event.clientY, BURST_SYMBOLS);
   };
 
@@ -513,10 +544,23 @@ export default function ProposalPage() {
     }
   };
 
+  const handlePrevTrack = () => {
+    if (!activePlaylist) return;
+    const prevIndex = (currentTrackIndex - 1 + activePlaylist.length) % activePlaylist.length;
+    playTrack(activePlaylist, prevIndex);
+  };
+
   const handleNextTrack = () => {
     if (!activePlaylist) return;
     const nextIndex = (currentTrackIndex + 1) % activePlaylist.length;
     playTrack(activePlaylist, nextIndex);
+  };
+
+  const handleSeekTrack = (event) => {
+    const nextTime = Number(event.target.value);
+    if (!audioRef.current || !Number.isFinite(nextTime)) return;
+    audioRef.current.currentTime = nextTime;
+    setTrackTime(nextTime);
   };
 
   const handleTogglePlayPause = () => {
@@ -536,6 +580,8 @@ export default function ProposalPage() {
     setActivePlaylist(null);
     setCurrentTrackIndex(0);
     setIsPlaying(false);
+    setTrackTime(0);
+    setTrackDuration(0);
     setNoCount(0);
     setAccepted(false);
     setTeasePopupShown(false);
@@ -647,7 +693,7 @@ export default function ProposalPage() {
 
       <main
         onClick={handleBackgroundBurst}
-        className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 pt-20 pb-20 sm:py-10 selection:bg-rose-600 selection:text-white text-zinc-900"
+        className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 pt-20 pb-32 sm:pt-10 sm:pb-24 selection:bg-rose-600 selection:text-white text-zinc-900"
       >
         {accepted ? (
           <div className="animate-fade-in-up flex flex-col items-center justify-center text-center w-full max-w-3xl mx-auto">
@@ -786,72 +832,112 @@ export default function ProposalPage() {
         )}
 
         {/* Credit Badge */}
-        <a
-          href="https://anasalamportfolio.netlify.app/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="fixed bottom-4 left-4 z-30 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
-        >
-          Developed by Anas
-        </a>
-
-        {/* Audio & Playback Control Dock */}
-        <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 bg-white/75 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3 py-1.5">
-          {currentTrackTitle && (
-            <div className="hidden sm:flex items-center gap-1.5 pr-1 text-xs text-rose-800 max-w-[160px] truncate">
-              <BsMusicNoteBeamed className={`shrink-0 ${isPlaying ? "animate-pulse" : ""}`} />
-              <span className="truncate">{currentTrackTitle}</span>
-            </div>
-          )}
-
-          {activePlaylist && (
-            <>
-              <button
-                type="button"
-                onClick={handleTogglePlayPause}
-                aria-label={isPlaying ? "Pause music" : "Play music"}
-                title={isPlaying ? "Pause music" : "Play music"}
-                className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-              >
-                {isPlaying ? <BsPauseFill size={19} /> : <BsPlayFill size={19} />}
-              </button>
-              <button
-                type="button"
-                onClick={handleNextTrack}
-                aria-label="Next song"
-                title="Next song"
-                className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-              >
-                <BsSkipForwardFill size={18} />
-              </button>
-            </>
-          )}
-
-          <button
-            type="button"
-            onClick={() => setIsMuted((prev) => !prev)}
-            aria-label={isMuted ? "Unmute music" : "Mute music"}
-            title={isMuted ? "Unmute music" : "Mute music"}
-            className="p-1.5 rounded-full text-zinc-800 hover:bg-rose-100 transition-colors"
+        <div className="fixed inset-x-3 sm:inset-x-4 bottom-3 sm:bottom-4 z-30 flex flex-col-reverse sm:flex-row items-center sm:items-end justify-between gap-2 pointer-events-none">
+          <a
+            href="https://anasalamportfolio.netlify.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto self-start bg-white/75 hover:bg-white/95 backdrop-blur-md border border-rose-200 shadow-lg rounded-full px-3.5 py-1.5 text-xs sm:text-sm text-rose-900 font-medium transition-colors"
           >
-            {isMuted ? (
-              <BsVolumeMuteFill size={20} />
-            ) : (
-              <BsVolumeUpFill size={20} />
-            )}
-          </button>
+            Developed by Anas
+          </a>
 
-          {accepted && (
-            <button
-              type="button"
-              onClick={handleReset}
-              aria-label="Replay proposal"
-              title="Replay proposal"
-              className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
-            >
-              <BsArrowCounterclockwise size={18} />
-            </button>
-          )}
+          {/* Audio & Playback Control Dock */}
+          <div
+            className={`music-dock pointer-events-auto self-end flex flex-col gap-1.5 bg-white/80 backdrop-blur-md border border-rose-200 shadow-lg px-3 py-1.5 ${
+              activePlaylist ? "rounded-2xl max-w-full sm:max-w-xs" : "rounded-full"
+            }`}
+          >
+            <div className="flex items-center justify-between gap-1.5">
+              {currentTrackTitle && (
+                <div className="flex items-center gap-1.5 pr-1 text-xs text-rose-900 font-medium max-w-[115px] sm:max-w-[140px] truncate">
+                  <BsMusicNoteBeamed className={`shrink-0 text-rose-600 ${isPlaying ? "animate-pulse" : ""}`} />
+                  <span className="truncate">{currentTrackTitle}</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-0.5 sm:gap-1">
+                {activePlaylist && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevTrack}
+                      aria-label="Previous song"
+                      title="Previous song"
+                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                    >
+                      <BsSkipBackwardFill size={17} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleTogglePlayPause}
+                      aria-label={isPlaying ? "Pause music" : "Play music"}
+                      title={isPlaying ? "Pause music" : "Play music"}
+                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                    >
+                      {isPlaying ? <BsPauseFill size={19} /> : <BsPlayFill size={19} />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextTrack}
+                      aria-label="Next song"
+                      title="Next song"
+                      className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                    >
+                      <BsSkipForwardFill size={17} />
+                    </button>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsMuted((prev) => !prev)}
+                  aria-label={isMuted ? "Unmute music" : "Mute music"}
+                  title={isMuted ? "Unmute music" : "Mute music"}
+                  className="p-1.5 rounded-full text-zinc-800 hover:bg-rose-100 transition-colors"
+                >
+                  {isMuted ? (
+                    <BsVolumeMuteFill size={19} />
+                  ) : (
+                    <BsVolumeUpFill size={19} />
+                  )}
+                </button>
+
+                {accepted && (
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    aria-label="Replay proposal"
+                    title="Replay proposal"
+                    className="p-1.5 rounded-full text-rose-700 hover:bg-rose-100 transition-colors"
+                  >
+                    <BsArrowCounterclockwise size={17} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {activePlaylist && (
+              <div className="flex items-center gap-2 px-0.5 pb-0.5">
+                <span className="text-[11px] font-medium tabular-nums text-rose-800 min-w-[30px]">
+                  {formatTrackTime(trackTime)}
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={trackDuration > 0 ? trackDuration : 1}
+                  step={0.1}
+                  value={trackDuration > 0 ? Math.min(trackTime, trackDuration) : 0}
+                  onChange={handleSeekTrack}
+                  aria-label="Seek song playback time"
+                  className="w-28 sm:w-32 h-1.5 rounded-full accent-rose-600 cursor-pointer bg-rose-200/80"
+                />
+                <span className="text-[11px] font-medium tabular-nums text-rose-700/80 min-w-[30px] text-right">
+                  {formatTrackTime(trackDuration)}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </>
