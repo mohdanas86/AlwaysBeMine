@@ -198,7 +198,7 @@ const PROPOSAL_PLANS = [
 ];
 
 const PROPOSAL_LETTER =
-  "I can talk to anyone else in the office without a second thought, yet the moment you’re nearby my heart forgets every word. Being shy and introverted, I tried so many times to walk over-stealing quiet glances, holding back my nerves, and thinking of you even long after coming home, picturing how we’d look together. Honestly, seeing you is the only reason I still come to this office; if it wasn’t for you, I would have left this job a long time ago. I’ve liked you since the very first day I saw you, and day by day it’s only grown deeper. Please choose me-from the bottom of my heart, I’ll do everything for you.";
+  "I can talk to anyone else without thinking twice, yet the moment you’re around my heart forgets every word. I’ve liked you since the very first day I saw you, and every day it only grows deeper. Thank you for choosing me—from the bottom of my heart, I’ll do everything to keep you smiling.";
 
 const formatTrackTime = (seconds) => {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -758,7 +758,7 @@ export default function ProposalPage() {
   const sweetReplyText = recipientName
     ? `Hey Anas! It's ${recipientName} - I tapped Yes 💖 Let's talk!${planSuffix}`
     : `Hey Anas! I tapped Yes 💖 Let's talk!${planSuffix}`;
-  const replyInstagramUrl = "https://www.instagram.com/direct/inbox/";
+  const replyWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(sweetReplyText)}`;
 
   const copySweetReply = async () => {
     let copied = false;
@@ -796,81 +796,13 @@ export default function ProposalPage() {
     copyTimerRef.current = setTimeout(() => setReplyCopied(false), 3200);
   };
 
-  const handleInstagramReplyClick = async (event) => {
-    spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
-    let copiedOk = false;
-    try {
-      await copySweetReply();
-      copiedOk = true;
-    } catch {
-      copiedOk = false;
-    }
-
-    const canNativeShare =
-      typeof navigator !== "undefined" && typeof navigator.share === "function";
-
-    const container = document.createElement("div");
-    container.style.textAlign = "center";
-
-    const note = document.createElement("p");
-    note.textContent = copiedOk
-      ? "Instagram blocks websites from auto-filling DM text, so I copied your message—just tap below, pick who to message, and paste!"
-      : "Tap below to open Instagram DMs, pick who to message, and send this reply:";
-    note.style.marginBottom = "12px";
-    note.style.fontSize = "15px";
-    note.style.lineHeight = "1.5";
-    note.style.color = "#881337";
-
-    const msgBox = document.createElement("div");
-    msgBox.textContent = sweetReplyText;
-    msgBox.style.padding = "10px 14px";
-    msgBox.style.borderRadius = "14px";
-    msgBox.style.background = "#fff1f6";
-    msgBox.style.border = "1px solid #fda4af";
-    msgBox.style.color = "#4c0519";
-    msgBox.style.fontSize = "14px";
-    msgBox.style.fontWeight = "600";
-    msgBox.style.wordBreak = "break-word";
-
-    container.appendChild(note);
-    container.appendChild(msgBox);
-
-    Swal.fire({
-      title: copiedOk ? "Copied for Instagram DM! 💌" : "Send on Instagram DM 💌",
-      html: container,
-      width: "min(92vw, 480px)",
-      padding: "1.6em",
-      color: "#4c0519",
-      background: `#fff url(${swalbg})`,
-      showCancelButton: true,
-      showDenyButton: canNativeShare,
-      confirmButtonText: "Open Instagram DM 💕",
-      denyButtonText: "Share via Phone 📲",
-      cancelButtonText: "Close",
-      confirmButtonColor: "#e11d48",
-      denyButtonColor: "#be185d",
-      cancelButtonColor: "#9ca3af",
-      preConfirm: () => {
-        const opened = window.open(replyInstagramUrl, "_blank", "noopener,noreferrer");
-        if (!opened) {
-          window.location.assign(replyInstagramUrl);
-        }
-      },
-      preDeny: () => {
-        if (canNativeShare) {
-          navigator.share({ text: sweetReplyText }).catch(() => {});
-        }
-      },
-    });
-  };
-
   const handleCopyReply = async (event) => {
     spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS);
     try {
       await copySweetReply();
     } catch {
-      // Fallback: open Instagram DM if clipboard is unavailable
-      window.open(replyInstagramUrl, "_blank", "noopener,noreferrer");
+      // Fallback: open WhatsApp share link if clipboard is unavailable
+      window.open(replyWhatsAppUrl, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -1236,13 +1168,15 @@ export default function ProposalPage() {
                   >
                     <span>Open My Letter 💌</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleInstagramReplyClick}
+                  <a
+                    href={replyWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS)}
                     className="inline-flex items-center justify-center bg-white/85 hover:bg-white text-rose-900 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-2.5 text-sm sm:text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
                   >
                     Message me back 💕
-                  </button>
+                  </a>
                 </div>
                 <p className="bday-stagger bday-stagger-4 mt-3 text-sm sm:text-base text-rose-950 font-semibold">
                   Scroll or swipe through the 4 chapters ✨
@@ -1384,7 +1318,7 @@ export default function ProposalPage() {
               </div>
             </section>
 
-            {/* STEP 4: OUR FIRST PLANS + INSTAGRAM DM FINALE */}
+            {/* STEP 4: OUR FIRST PLANS + WHATSAPP FINALE */}
             <section
               className={`bday-scene text-center px-3 sm:px-4 pt-32 pb-16 sm:pt-24 sm:pb-14 ${
                 acceptedStep === 3 ? "active" : "after"
@@ -1459,19 +1393,21 @@ export default function ProposalPage() {
 
                 <div className="bday-stagger bday-stagger-4 flex flex-col items-center gap-2.5 px-2 max-w-full">
                   <div className="flex flex-wrap items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleInstagramReplyClick}
+                    <a
+                      href={replyWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(event) => spawnBurstFromEvent(event, POSITIVE_BURST_SYMBOLS)}
                       className="inline-flex items-center justify-center bg-gradient-to-r from-rose-700 via-rose-600 to-pink-700 hover:from-rose-800 hover:via-rose-700 hover:to-pink-800 text-white font-semibold rounded-full border border-rose-200/60 px-6 py-3 text-base shadow-[0_10px_25px_-5px_rgba(190,18,60,0.5)] hover:scale-105 active:scale-95 transition-all duration-200"
                     >
                       Message me back 💕
-                    </button>
+                    </a>
                     <button
                       type="button"
                       onClick={handleCopyReply}
                       className="inline-flex items-center justify-center bg-white/90 hover:bg-white text-rose-950 font-semibold rounded-full border border-rose-300/80 backdrop-blur-md px-5 py-3 text-base shadow-md hover:shadow-lg hover:scale-105 active:scale-95 transition-all duration-200"
                     >
-                      {replyCopied ? "Copied! Paste in DM 💌" : "Copy sweet reply 💌"}
+                      {replyCopied ? "Copied! 💌" : "Copy sweet reply 💌"}
                     </button>
                   </div>
 
