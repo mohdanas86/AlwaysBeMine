@@ -18,7 +18,7 @@ export function SiteHeader({ activePath = "/" }) {
       <div className="rounded-2xl sm:rounded-full bg-white/85 backdrop-blur-xl border border-rose-200/90 shadow-[0_10px_30px_-10px_rgba(190,18,60,0.22)] px-4 py-2.5 sm:px-5 flex flex-wrap items-center justify-between gap-2.5">
         <a
           href="/"
-          className="inline-flex items-center gap-2 text-rose-950 font-bold text-base sm:text-lg tracking-tight shrink-0"
+          className="inline-flex items-center gap-2 text-rose-950 font-bold text-base sm:text-lg tracking-tight shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
         >
           <img
             src="/pookietap-icon.png"
@@ -93,7 +93,7 @@ export function SiteFooter({ activePath = "/" }) {
 
           <div className="flex flex-wrap gap-8 sm:gap-12">
             <nav aria-label="Surprise pages" className="space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-800">
                 Experiences
               </p>
               <ul className="space-y-1.5 text-xs sm:text-sm font-medium text-rose-900">
@@ -121,7 +121,7 @@ export function SiteFooter({ activePath = "/" }) {
             </nav>
 
             <nav aria-label="Trust and legal links" className="space-y-2">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-700">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-rose-800">
                 Info &amp; Trust
               </p>
               <ul className="space-y-1.5 text-xs sm:text-sm font-medium text-rose-900">

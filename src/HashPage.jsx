@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { BsArrowLeft, BsCheck2, BsClipboard, BsBoxArrowUpRight, BsShuffle } from "react-icons/bs";
 import { buildStealthQuery } from "./utils/getRecipientName.js";
+import { copyToClipboard } from "./utils/copyToClipboard.js";
 
 const SAMPLE_NAMES = ["Anas", "Sana", "John", "Priya"];
 const DEFAULT_PARAMS = { utmSource: "direct", sid: "84920", version: "2.4", ref: "web", ts: "99102" };
@@ -27,6 +28,7 @@ export default function HashPage() {
   const [capitalizeFirst, setCapitalizeFirst] = useState(false);
   const [linkParams, setLinkParams] = useState(DEFAULT_PARAMS);
   const [copiedMode, setCopiedMode] = useState(null);
+  const [copyError, setCopyError] = useState(false);
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
@@ -60,13 +62,16 @@ export default function HashPage() {
 
   const handleCopy = async (text, mode) => {
     if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
+    const ok = await copyToClipboard(text);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    if (ok) {
+      setCopyError(false);
       setCopiedMode(mode);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopiedMode(null), 2000);
-    } catch {
-      // Clipboard blocked in restricted browser contexts
+    } else {
+      setCopiedMode(null);
+      setCopyError(true);
+      copyTimerRef.current = setTimeout(() => setCopyError(false), 3500);
     }
   };
 
@@ -295,6 +300,11 @@ export default function HashPage() {
                   <BsBoxArrowUpRight size={13} />
                 </a>
               </div>
+              {copyError && (
+                <p role="alert" className="text-xs font-medium text-rose-800 pt-1">
+                  Could not auto-copy on this browser. Please select the link box above and copy it manually.
+                </p>
+              )}
             </div>
           ) : (
             <div className="rounded-2xl border border-dashed border-rose-300 bg-rose-50/50 p-6 text-center text-sm text-rose-800">
@@ -328,6 +338,31 @@ export default function HashPage() {
               </div>
             </div>
           </section>
+
+          <nav
+            aria-label="Site info links"
+            className="mt-5 pt-4 border-t border-rose-200/60 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-medium text-rose-800"
+          >
+            <a href="/blog" className="hover:text-rose-950 underline decoration-rose-300 underline-offset-2">
+              Blog
+            </a>
+            <span aria-hidden="true" className="text-rose-300">•</span>
+            <a href="/about" className="hover:text-rose-950 underline decoration-rose-300 underline-offset-2">
+              About
+            </a>
+            <span aria-hidden="true" className="text-rose-300">•</span>
+            <a href="/privacy" className="hover:text-rose-950 underline decoration-rose-300 underline-offset-2">
+              Privacy
+            </a>
+            <span aria-hidden="true" className="text-rose-300">•</span>
+            <a href="/terms" className="hover:text-rose-950 underline decoration-rose-300 underline-offset-2">
+              Terms
+            </a>
+            <span aria-hidden="true" className="text-rose-300">•</span>
+            <a href="/contact" className="hover:text-rose-950 underline decoration-rose-300 underline-offset-2">
+              Contact
+            </a>
+          </nav>
         </div>
       </div>
     </main>

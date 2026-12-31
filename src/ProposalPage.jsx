@@ -20,6 +20,7 @@ import Preloader from "./Preloaders/preloader1.jsx";
 import MouseStealing from "./MouseStealer.jsx";
 import EnvelopeLetter from "./components/EnvelopeLetter.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
+import { copyToClipboard } from "./utils/copyToClipboard.js";
 import lovesvg from "./assets/All You Need Is Love SVG Cut File.svg";
 import loveInTheAirSvg from "./assets/Love In The Air SVG Cut File.svg";
 import Lovegif from "./assets/GifData/main_temp.gif";
@@ -761,32 +762,7 @@ export default function ProposalPage() {
   const replyWhatsAppUrl = `https://wa.me/?text=${encodeURIComponent(sweetReplyText)}`;
 
   const copySweetReply = async () => {
-    let copied = false;
-    if (navigator.clipboard?.writeText) {
-      try {
-        await navigator.clipboard.writeText(sweetReplyText);
-        copied = true;
-      } catch {
-        copied = false;
-      }
-    }
-
-    if (!copied && typeof document !== "undefined") {
-      const textarea = document.createElement("textarea");
-      textarea.value = sweetReplyText;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        copied = document.execCommand("copy");
-      } catch {
-        copied = false;
-      }
-      document.body.removeChild(textarea);
-    }
-
+    const copied = await copyToClipboard(sweetReplyText);
     if (!copied) {
       throw new Error("Clipboard unavailable");
     }
@@ -1213,7 +1189,7 @@ export default function ProposalPage() {
                     onToggle={handleToggleEnvelope}
                     recipientName={recipientName || "Gorgeous"}
                     senderName="Anas"
-                    displayedText={typedLetter || PROPOSAL_LETTER}
+                    displayedText={isTyping ? typedLetter : typedLetter || PROPOSAL_LETTER}
                     isTyping={isTyping}
                     onSkipTypewriter={handleSkipTypewriter}
                   />

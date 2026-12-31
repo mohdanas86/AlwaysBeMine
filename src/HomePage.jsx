@@ -137,7 +137,7 @@ export default function HomePage() {
                 Free Surprise Links for Partner, Crush &amp; Besties 🎀
               </h2>
               <p className="text-xs sm:text-sm text-rose-950/85">
-                Start with a free cute cat yes-or-no proposal link today — birthdays &amp; bestie cards are coming soon.
+                Start with a free cute cat proposal or interactive birthday keepsake today — bestie cards are coming soon.
               </p>
             </div>
           </div>
@@ -181,7 +181,7 @@ export default function HomePage() {
                     <BsArrowRight size={14} />
                   </a>
                 ) : (
-                  <span className="text-xs font-medium text-rose-500">
+                  <span className="text-xs font-semibold text-rose-700">
                     Launching soon on PookieTap ✨
                   </span>
                 )}

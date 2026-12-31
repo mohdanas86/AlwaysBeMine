@@ -185,6 +185,7 @@ export default function Birthday3DPage() {
   trackIndexRef.current = currentTrackIndex;
   const toastTimerRef = useRef(null);
   const typeTimerRef = useRef(null);
+  const partyTimerRef = useRef(null);
   const blowTimersRef = useRef([]);
   const wheelLockRef = useRef(false);
   const micStreamRef = useRef(null);
@@ -258,6 +259,7 @@ export default function Birthday3DPage() {
       }
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (typeTimerRef.current) clearInterval(typeTimerRef.current);
+      if (partyTimerRef.current) clearTimeout(partyTimerRef.current);
       clearBlowTimers();
       stopMic();
     };
@@ -311,9 +313,19 @@ export default function Birthday3DPage() {
     setCurrentTrackIndex(idx);
 
     audio.addEventListener("play", () => {
+      if (audioRef.current !== audio) return;
       setIsPlaying(true);
-      let vol = 0.05;
+      if (fadeTimerRef.current) {
+        clearInterval(fadeTimerRef.current);
+        fadeTimerRef.current = null;
+      }
+      let vol = audio.volume;
       fadeTimerRef.current = setInterval(() => {
+        if (audioRef.current !== audio) {
+          clearInterval(fadeTimerRef.current);
+          fadeTimerRef.current = null;
+          return;
+        }
         vol = Math.min(0.72, vol + 0.06);
         audio.volume = vol;
         if (vol >= 0.72) {
@@ -322,12 +334,18 @@ export default function Birthday3DPage() {
         }
       }, 45);
     });
-    audio.addEventListener("pause", () => setIsPlaying(false));
+    audio.addEventListener("pause", () => {
+      if (audioRef.current !== audio) return;
+      setIsPlaying(false);
+    });
     audio.addEventListener("ended", () => {
+      if (audioRef.current !== audio) return;
       playMusicTrack((idx + 1) % MODERN_BIRTHDAY_SONGS.length);
     });
 
-    audio.play().catch(() => setIsPlaying(false));
+    audio.play().catch(() => {
+      if (audioRef.current === audio) setIsPlaying(false);
+    });
   }, []);
 
   const goToScene = useCallback(
@@ -335,10 +353,17 @@ export default function Birthday3DPage() {
       const clamped = Math.max(0, Math.min(5, idx));
       if (clamped === scene) return;
       if (scene === 4) stopMic();
+      if (partyTimerRef.current) {
+        clearTimeout(partyTimerRef.current);
+        partyTimerRef.current = null;
+      }
       setScene(clamped);
       playChapterGlideFx(soundEnabledRef.current);
       if (clamped === 5) {
-        setTimeout(() => firePartyCannons(themeRef.current), 340);
+        partyTimerRef.current = setTimeout(() => {
+          partyTimerRef.current = null;
+          firePartyCannons(themeRef.current);
+        }, 340);
       }
     },
     [scene, stopMic]
