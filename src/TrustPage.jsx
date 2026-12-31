@@ -151,7 +151,7 @@ export default function TrustPage({ page = "about" }) {
         <div className="w-full max-w-4xl mx-auto space-y-6">
           {/* Hero Card */}
           <section className="p-[1.5px] rounded-3xl bg-gradient-to-br from-rose-300 via-pink-100 to-rose-400 shadow-[0_22px_55px_-16px_rgba(190,18,60,0.42)]">
-            <div className="rounded-[22px] bg-white/85 backdrop-blur-xl px-6 py-7 sm:px-10 sm:py-9 text-center flex flex-col items-center">
+            <div className="rounded-[22px] bg-white px-6 py-7 sm:px-10 sm:py-9 text-center flex flex-col items-center">
               <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 mb-4">
                 <Icon size={13} />
                 <span>{config.badge}</span>
@@ -175,7 +175,7 @@ export default function TrustPage({ page = "about" }) {
             {config.sections.map((section) => (
               <div
                 key={section.title}
-                className="rounded-2xl bg-white/85 backdrop-blur-xl border border-rose-200 shadow-md p-5 sm:p-6 space-y-2"
+                className="rounded-2xl bg-white border border-rose-200 shadow-md p-5 sm:p-6 space-y-2"
               >
                 <h2
                   className="text-xl sm:text-2xl font-bold text-rose-950"
@@ -204,7 +204,7 @@ export default function TrustPage({ page = "about" }) {
           </section>
 
           {/* Summary Trust Highlights */}
-          <section className="rounded-3xl bg-white/80 backdrop-blur-xl border border-rose-200 shadow-lg p-6 sm:p-7">
+          <section className="rounded-3xl bg-white border border-rose-200 shadow-lg p-6 sm:p-7">
             <h2
               className="text-lg sm:text-xl font-bold text-rose-950 mb-3"
               style={{ fontFamily: "Charm, Georgia, serif" }}

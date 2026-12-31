@@ -45,7 +45,7 @@ function BlogIndexView() {
       <main className="flex-1 w-full">
         <div className="w-full max-w-4xl mx-auto space-y-5 sm:space-y-6">
           {/* Clean, compact Blog Hub Header */}
-          <section className="rounded-3xl bg-white/95 backdrop-blur-md border border-rose-200/90 shadow-[0_14px_38px_-16px_rgba(159,18,57,0.22)] px-5 py-6 sm:px-9 sm:py-8 text-center flex flex-col items-center">
+          <section className="rounded-3xl bg-white border border-rose-200 shadow-[0_14px_38px_-16px_rgba(159,18,57,0.22)] px-5 py-6 sm:px-9 sm:py-8 text-center flex flex-col items-center">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-rose-50 text-[#9f1239] border border-rose-200 mb-3">
               <BsBook size={12} />
               <span>PookieTap Blog</span>
@@ -93,7 +93,7 @@ function BlogIndexView() {
             {visiblePosts.map((post) => (
               <article
                 key={post.slug}
-                className="rounded-2xl bg-white/95 backdrop-blur-md border border-rose-200/90 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 sm:p-6 flex flex-col justify-between min-w-0"
+                className="rounded-2xl bg-white border border-rose-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 sm:p-6 flex flex-col justify-between min-w-0"
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -207,15 +207,15 @@ function BlogArticleView({ post }) {
           <nav aria-label="Breadcrumb">
             <a
               href="/blog"
-              className="inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#6e1f3a] hover:text-[#2d1019] bg-white/95 backdrop-blur-md border border-rose-200 rounded-full px-4 py-1.5 shadow-sm transition-colors"
+              className="inline-flex items-center gap-1.5 min-h-[38px] text-sm font-semibold text-[#6e1f3a] hover:text-[#2d1019] bg-white border border-rose-200 rounded-full px-4 py-1.5 shadow-sm transition-colors"
             >
               <BsArrowLeft size={14} />
               <span>All Guides</span>
             </a>
           </nav>
 
-          {/* Unified Clean Article Surface (not bulky double-stacked cards) */}
-          <div className="rounded-3xl bg-white/96 backdrop-blur-md border border-rose-200/90 shadow-[0_14px_38px_-16px_rgba(159,18,57,0.2)] px-5 py-6 sm:px-10 sm:py-9">
+          {/* Unified Clean Article Surface (solid white background for crisp readability) */}
+          <div className="rounded-3xl bg-white border border-rose-200 shadow-[0_14px_38px_-16px_rgba(159,18,57,0.2)] px-5 py-6 sm:px-10 sm:py-9">
             <header className="pb-6 mb-6 border-b border-rose-200/80 space-y-3.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6e1f3a]">
                 <span className="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[#9f1239]">
@@ -348,10 +348,10 @@ function BlogArticleView({ post }) {
           </div>
 
           {/* Related Guides */}
-          <section aria-labelledby="related-heading" className="space-y-3">
+          <section aria-labelledby="related-heading" className="rounded-3xl bg-white border border-rose-200 shadow-sm p-5 sm:p-6 space-y-4">
             <h2
               id="related-heading"
-              className="text-xl sm:text-2xl font-bold text-[#2d1019] px-1 drop-shadow-[0_1px_8px_rgba(255,255,255,0.85)]"
+              className="text-xl sm:text-2xl font-bold text-[#2d1019]"
               style={HEADING_FONT}
             >
               More PookieTap Guides
@@ -361,7 +361,7 @@ function BlogArticleView({ post }) {
                 <a
                   key={item.slug}
                   href={item.path}
-                  className="rounded-2xl bg-white/95 backdrop-blur-md border border-rose-200 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all p-5 flex flex-col justify-between gap-2.5 min-w-0"
+                  className="rounded-2xl bg-[#fff8fa] hover:bg-rose-50 border border-rose-200 transition-colors p-4 sm:p-5 flex flex-col justify-between gap-2.5 min-w-0"
                 >
                   <div className="min-w-0">
                     <span className="text-xs font-semibold text-[#6e1f3a]">
