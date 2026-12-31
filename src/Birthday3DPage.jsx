@@ -144,6 +144,7 @@ export default function Birthday3DPage() {
   // Story stage & UI state
   const [showPreloader, setShowPreloader] = useState(true);
   const [fadePreloader, setFadePreloader] = useState(false);
+  const [memoriesReady, setMemoriesReady] = useState(false);
   const [scene, setScene] = useState(0);
   const [memoryIndex, setMemoryIndex] = useState(0);
   const [lightboxIdx, setLightboxIdx] = useState(null);
@@ -204,13 +205,20 @@ export default function Birthday3DPage() {
   }, [toName]);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setFadePreloader(true), 1000);
-    const t2 = setTimeout(() => setShowPreloader(false), 1450);
+    const t1 = setTimeout(() => setFadePreloader(true), 550);
+    const t2 = setTimeout(() => setShowPreloader(false), 950);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
   }, []);
+
+  // Defer downloading large Polaroid GIFs until the visitor leaves Chapter 1
+  useEffect(() => {
+    if (!memoriesReady && (scene >= 1 || drawerOpen || lightboxIdx !== null)) {
+      setMemoriesReady(true);
+    }
+  }, [memoriesReady, scene, drawerOpen, lightboxIdx]);
 
   // Live "Time We've Shared" counter ticking every second while visible on Chapter 1
   useEffect(() => {
@@ -864,7 +872,7 @@ export default function Birthday3DPage() {
       {/* Desktop Right-Edge Progress Dots */}
       <nav
         aria-label="Chapters"
-        className="hidden sm:flex fixed z-40 right-6 top-1/2 -translate-y-1/2 flex-col items-center gap-2.5"
+        className="hidden sm:flex fixed z-40 right-4 top-1/2 -translate-y-1/2 flex-col items-center gap-1"
       >
         {CHAPTER_LIST.map((ch) => (
           <button
@@ -1176,6 +1184,7 @@ export default function Birthday3DPage() {
                 theme={theme}
                 photos={photos}
                 activeIndex={memoryIndex}
+                loadImages={memoriesReady}
                 onPrev={() => {
                   setMemoryIndex(
                     (prev) => (prev - 1 + photos.length) % photos.length
@@ -1579,6 +1588,9 @@ export default function Birthday3DPage() {
             <img
               src={photos[lightboxIdx].src}
               alt={photos[lightboxIdx].caption}
+              width={480}
+              height={360}
+              decoding="async"
               className={`w-full max-h-[60vh] object-contain rounded-xl mb-4 ${
                 isMidnight ? "bg-[#1a070d]" : "bg-rose-50"
               }`}
@@ -1748,7 +1760,7 @@ export default function Birthday3DPage() {
           by Anas
         </a>
 
-        <div aria-label="Chapters" className="flex items-center gap-1.5 shrink-0">
+        <div aria-label="Chapters" className="flex items-center gap-0 shrink-0">
           {CHAPTER_LIST.map((ch) => (
             <button
               key={ch.id}

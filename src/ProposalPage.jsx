@@ -290,8 +290,8 @@ export default function ProposalPage() {
 
   // Smooth preloader fade out
   useEffect(() => {
-    const fadeTimer = setTimeout(() => setFadePreloader(true), 1200);
-    const hideTimer = setTimeout(() => setShowPreloader(false), 1650);
+    const fadeTimer = setTimeout(() => setFadePreloader(true), 550);
+    const hideTimer = setTimeout(() => setShowPreloader(false), 950);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(hideTimer);
@@ -393,7 +393,7 @@ export default function ProposalPage() {
         const img = new Image();
         img.src = src;
       });
-    }, noCount === 0 && !accepted ? 1200 : 150);
+    }, noCount === 0 && !accepted ? 4500 : 150);
 
     return () => clearTimeout(timer);
   }, [accepted, noCount, currentGifIndex]);

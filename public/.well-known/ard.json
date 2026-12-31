@@ -14,7 +14,7 @@
       },
       "identifier": "urn:air:pookietap.online:web:link-builder",
       "displayName": "PookieTap Personalized Surprise Link Builder",
-      "type": "web-app",
+      "type": "text/html",
       "description": "Free no-login web tool to generate personalized cute cat proposal and surprise links for partners, crushes, friends, and besties.",
       "url": "https://pookietap.online/hash",
       "version": "1.0.0",
