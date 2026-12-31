@@ -554,22 +554,39 @@ body {
 
 /* Progress Navigation Dots */
 .bday-nav-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: rgba(159, 18, 57, 0.25);
-  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
 
-.bday-nav-dot.active {
-  height: 26px;
+.bday-nav-dot::after {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(159, 18, 57, 0.28);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease;
+}
+
+.bday-nav-dot.active::after {
+  height: 22px;
   background: #e11d48;
   box-shadow: 0 0 10px rgba(225, 29, 72, 0.45);
 }
 
 @media (max-width: 640px) {
-  .bday-nav-dot.active {
+  .bday-nav-dot.active::after {
     height: 7px;
     width: 18px;
   }
@@ -578,25 +595,62 @@ body {
 /* =====================================================================
    VIBRANT ROSE-GOLD SHIMMER, 3D FLIP CARDS, TYPEWRITER & LOVE COUPONS
 ===================================================================== */
-@keyframes goldShimmerSweep {
-  0% { background-position: -200% center; }
-  100% { background-position: 200% center; }
+@keyframes goldShimmerSheen {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(220%) skewX(-20deg); }
+}
+
+@keyframes goldHaloPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
 }
 
 .btn-gold-shimmer {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(
     110deg,
     #be123c 0%,
-    #e11d48 36%,
-    #fb7185 50%,
-    #db2777 64%,
+    #e11d48 40%,
+    #fb7185 52%,
+    #db2777 68%,
     #be123c 100%
   );
-  background-size: 250% auto;
-  animation:
-    goldShimmerSweep 4s linear infinite,
-    waxSealPulse 2.6s ease-in-out infinite;
+  box-shadow: 0 16px 34px -8px rgba(190, 24, 93, 0.5);
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-gold-shimmer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid rgba(255, 241, 242, 0.72);
+  pointer-events: none;
+  animation: goldHaloPulse 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.btn-gold-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.34) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: goldShimmerSheen 3.8s ease-in-out infinite;
+  will-change: transform;
 }
 
 .btn-gold-shimmer:hover { transform: scale(1.05); }
@@ -777,18 +831,22 @@ body {
   background: radial-gradient(circle at 50% 35%, #4a1525 0%, #240912 52%, #120408 100%);
 }
 
-.bday-theme-midnight .bday-nav-dot {
-  background: rgba(230, 195, 141, 0.28);
+.bday-theme-midnight .bday-nav-dot::after {
+  background: rgba(230, 195, 141, 0.32);
 }
 
-.bday-theme-midnight .bday-nav-dot.active {
+.bday-theme-midnight .bday-nav-dot.active::after {
   background: #e6c38d;
   box-shadow: 0 0 12px rgba(230, 195, 141, 0.65);
 }
 
 .bday-theme-midnight .btn-gold-shimmer {
   background: linear-gradient(110deg, #8f1d35 0%, #c94c65 40%, #e6c38d 52%, #c94c65 64%, #8f1d35 100%);
-  background-size: 250% auto;
+  box-shadow: 0 16px 34px -8px rgba(201, 76, 101, 0.45);
+}
+
+.bday-theme-midnight .btn-gold-shimmer::before {
+  border-color: rgba(230, 195, 141, 0.55);
 }
 
 .bday-theme-midnight .love-card-front {

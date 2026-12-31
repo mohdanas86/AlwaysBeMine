@@ -38,6 +38,7 @@ export default function PolaroidDeck({
   onNext,
   onOpenLightbox,
   actionButton = null,
+  loadImages = true,
 }) {
   const touchStartXRef = useRef(0);
   const total = photos.length;
@@ -82,11 +83,17 @@ export default function PolaroidDeck({
                     : item.bg || "#ffe4f0",
                 }}
               >
-                <img
-                  src={item.src}
-                  alt={item.caption || `Memory ${idx + 1}`}
-                  className="w-full h-full object-cover object-center"
-                />
+                {loadImages && (
+                  <img
+                    src={item.src}
+                    alt={item.caption || `Memory ${idx + 1}`}
+                    width={320}
+                    height={245}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center"
+                  />
+                )}
               </div>
 
               <div className="pt-3 text-left flex-1 flex flex-col justify-center">
