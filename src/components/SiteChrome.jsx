@@ -1,6 +1,7 @@
 const FEATURE_LINKS = [
   { href: "/proposal", label: "Proposal" },
   { href: "/birthday", label: "Birthday" },
+  { href: "/blog", label: "Blog" },
   { href: "/hash", label: "Link Maker" },
 ];
 
@@ -34,7 +35,7 @@ export function SiteHeader({ activePath = "/" }) {
           aria-label="Primary navigation"
           className="flex flex-wrap items-center gap-1.5 sm:gap-2"
         >
-          {FEATURE_LINKS.slice(0, 2).map(({ href, label }) => {
+          {FEATURE_LINKS.slice(0, 3).map(({ href, label }) => {
             const isActive = activePath === href;
             return (
               <a

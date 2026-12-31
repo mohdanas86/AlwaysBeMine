@@ -1,3 +1,5 @@
+import { BLOG_AUTHOR, BLOG_POSTS } from "../data/blogPosts.js";
+
 export const SITE_ORIGIN = "https://pookietap.online";
 
 export const ROUTE_SEO_META = {
@@ -73,4 +75,48 @@ export const ROUTE_SEO_META = {
     ogDescription:
       "Official contact details and support information for PookieTap (pookietap.online).",
   },
+  "/blog": {
+    canonicalPath: "/blog",
+    title: "PookieTap Blog: Proposal, Love Letter & Birthday Link Ideas",
+    description:
+      "Practical guides on asking your crush out on WhatsApp, cute birthday surprise links, short love letters, and the running No button trend.",
+    ogTitle: "PookieTap Blog: Proposal, Love Letter & Birthday Link Ideas",
+    ogDescription:
+      "Human-written guides and creative ideas for sending thoughtful proposal and birthday links.",
+  },
+  ...Object.fromEntries(
+    BLOG_POSTS.map((post) => [
+      post.path,
+      {
+        canonicalPath: post.path,
+        title: post.seoTitle,
+        description: post.description,
+        ogTitle: post.seoTitle,
+        ogDescription: post.description,
+        articleSchema: {
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          headline: post.title,
+          description: post.description,
+          datePublished: post.publishedAt,
+          dateModified: post.updatedAt,
+          keywords: post.keywords.join(", "),
+          mainEntityOfPage: {
+            "@type": "WebPage",
+            "@id": `${SITE_ORIGIN}${post.path}`,
+          },
+          author: {
+            "@type": "Person",
+            name: BLOG_AUTHOR.name,
+            url: BLOG_AUTHOR.url,
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "PookieTap",
+            url: SITE_ORIGIN,
+          },
+        },
+      },
+    ])
+  ),
 };

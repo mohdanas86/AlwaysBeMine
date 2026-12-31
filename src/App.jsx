@@ -3,10 +3,12 @@ import CustomCursor from "./CustomCursor.jsx";
 import HomePage from "./HomePage.jsx";
 import { getRecipientName } from "./utils/getRecipientName.js";
 import { ROUTE_SEO_META, SITE_ORIGIN } from "./utils/seoRoutes.js";
+import { BLOG_POSTS } from "./data/blogPosts.js";
 
 const ProposalPage = lazy(() => import("./ProposalPage.jsx"));
 const Birthday3DPage = lazy(() => import("./Birthday3DPage.jsx"));
 const HashPage = lazy(() => import("./HashPage.jsx"));
+const BlogPage = lazy(() => import("./BlogPage.jsx"));
 const TrustPage = lazy(() => import("./TrustPage.jsx"));
 const NotFoundPage = lazy(() => import("./NotFoundPage.jsx"));
 
@@ -107,6 +109,17 @@ const ROUTE_CONFIG = {
   "/privacy": { ...ROUTE_SEO_META["/privacy"], Component: TrustPage, props: { page: "privacy" } },
   "/terms": { ...ROUTE_SEO_META["/terms"], Component: TrustPage, props: { page: "terms" } },
   "/contact": { ...ROUTE_SEO_META["/contact"], Component: TrustPage, props: { page: "contact" } },
+  "/blog": { ...ROUTE_SEO_META["/blog"], Component: BlogPage },
+  ...Object.fromEntries(
+    BLOG_POSTS.map((post) => [
+      post.path,
+      {
+        ...ROUTE_SEO_META[post.path],
+        Component: BlogPage,
+        props: { slug: post.slug },
+      },
+    ])
+  ),
 };
 
 function upsertMetaTag(attrName, attrValue, content) {
