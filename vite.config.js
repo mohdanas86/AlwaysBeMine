@@ -57,9 +57,55 @@ function replaceMetaContent(html, attrName, attrVal, newContent) {
   return html.replace(reversePattern, `$1${escaped}$2`);
 }
 
+const ROUTE_ENTRY_MODULES = {
+  "/proposal": "ProposalPage.jsx",
+  "/birthday": "Birthday3DPage.jsx",
+  "/hash": "HashPage.jsx",
+  "/about": "TrustPage.jsx",
+  "/privacy": "TrustPage.jsx",
+  "/terms": "TrustPage.jsx",
+  "/contact": "TrustPage.jsx",
+  "/blog": "BlogPage.jsx",
+};
+
+function collectChunkPreloads(bundle, entryFileMatch) {
+  const chunks = Object.values(bundle).filter((item) => item.type === "chunk");
+  const entryChunk = chunks.find(
+    (chunk) =>
+      chunk.facadeModuleId && chunk.facadeModuleId.endsWith(`/${entryFileMatch}`)
+  );
+  if (!entryChunk) return { scripts: [], styles: [] };
+
+  const visited = new Set();
+  const scripts = [];
+  const styles = new Set();
+
+  function visit(fileName) {
+    if (visited.has(fileName)) return;
+    visited.add(fileName);
+    const chunk = bundle[fileName];
+    if (!chunk || chunk.type !== "chunk") return;
+    scripts.push(chunk.fileName);
+    if (chunk.viteMetadata?.importedCss) {
+      chunk.viteMetadata.importedCss.forEach((cssFile) => styles.add(cssFile));
+    }
+    if (Array.isArray(chunk.imports)) {
+      chunk.imports.forEach((imp) => visit(imp));
+    }
+  }
+
+  visit(entryChunk.fileName);
+  return { scripts, styles: Array.from(styles) };
+}
+
 function perRouteCanonicalHtmlPlugin() {
+  let capturedBundle = null;
+
   return {
     name: "pookietap-route-canonical-html",
+    generateBundle(_options, bundle) {
+      capturedBundle = bundle;
+    },
     closeBundle() {
       const distDir = path.resolve(process.cwd(), "dist");
       const baseHtmlPath = path.join(distDir, "index.html");
@@ -100,6 +146,33 @@ function perRouteCanonicalHtmlPlugin() {
           "twitter:description",
           meta.ogDescription
         );
+
+        const entryModule =
+          ROUTE_ENTRY_MODULES[routePath] ||
+          (routePath.startsWith("/blog/") ? "BlogPage.jsx" : null);
+        if (entryModule && capturedBundle) {
+          const { scripts, styles } = collectChunkPreloads(
+            capturedBundle,
+            entryModule
+          );
+          const preloadTags = [
+            ...scripts
+              .filter((file) => !baseHtml.includes(file))
+              .map(
+                (file) =>
+                  `  <link rel="modulepreload" crossorigin href="/${escapeHtmlAttr(file)}" />`
+              ),
+            ...styles
+              .filter((file) => !baseHtml.includes(file))
+              .map(
+                (file) =>
+                  `  <link rel="stylesheet" crossorigin href="/${escapeHtmlAttr(file)}" />`
+              ),
+          ].join("\n");
+          if (preloadTags) {
+            routeHtml = routeHtml.replace(/<\/head>/i, `${preloadTags}\n</head>`);
+          }
+        }
 
         if (meta.articleSchema) {
           const schemaTag = `<script type="application/ld+json">${JSON.stringify(

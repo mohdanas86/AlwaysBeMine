@@ -168,30 +168,38 @@ body {
 }
 
 .preloader-heart-trace {
-  stroke-dasharray: 180 120;
-  animation: heartTrace 2.4s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heartTraceGlow 1.6s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 .preloader-heart-trace-reverse {
-  stroke-dasharray: 140 160;
-  animation: heartTraceReverse 2.4s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: heartTracePulse 1.6s ease-in-out infinite reverse;
+  will-change: transform, opacity;
 }
 
-@keyframes heartTrace {
-  from {
-    stroke-dashoffset: 0;
+@keyframes heartTraceGlow {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(0.97);
   }
-  to {
-    stroke-dashoffset: -300;
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
   }
 }
 
-@keyframes heartTraceReverse {
-  from {
-    stroke-dashoffset: 150;
+@keyframes heartTracePulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.985);
   }
-  to {
-    stroke-dashoffset: 450;
+  50% {
+    opacity: 0.95;
+    transform: scale(1.045);
   }
 }
 
