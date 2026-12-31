@@ -39,6 +39,36 @@ export default function CustomCursor() {
     });
     setIsStolen(document.body.dataset.cursorStolen === "true");
 
+    const animateHalo = () => {
+      const dx = targetPos.current.x - haloPos.current.x;
+      const dy = targetPos.current.y - haloPos.current.y;
+
+      if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) {
+        haloPos.current.x = targetPos.current.x;
+        haloPos.current.y = targetPos.current.y;
+        if (haloRef.current) {
+          haloRef.current.style.transform = `translate3d(${haloPos.current.x}px, ${haloPos.current.y}px, 0) translate(-50%, -50%)`;
+        }
+        rafRef.current = null;
+        return;
+      }
+
+      haloPos.current.x += dx * 0.18;
+      haloPos.current.y += dy * 0.18;
+
+      if (haloRef.current) {
+        haloRef.current.style.transform = `translate3d(${haloPos.current.x}px, ${haloPos.current.y}px, 0) translate(-50%, -50%)`;
+      }
+
+      rafRef.current = requestAnimationFrame(animateHalo);
+    };
+
+    const scheduleHalo = () => {
+      if (rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(animateHalo);
+      }
+    };
+
     const handleMouseMove = (event) => {
       const { clientX, clientY } = event;
       targetPos.current = { x: clientX, y: clientY };
@@ -55,6 +85,7 @@ export default function CustomCursor() {
 
       const targetEl = event.target instanceof Element ? event.target : null;
       setIsHovering(Boolean(targetEl?.closest(INTERACTIVE_SELECTOR)));
+      scheduleHalo();
     };
 
     const handleMouseDown = () => setIsPressed(true);
@@ -63,24 +94,16 @@ export default function CustomCursor() {
       visibleRef.current = false;
       setVisible(false);
       setIsPressed(false);
-    };
-
-    const animateHalo = () => {
-      haloPos.current.x += (targetPos.current.x - haloPos.current.x) * 0.18;
-      haloPos.current.y += (targetPos.current.y - haloPos.current.y) * 0.18;
-
-      if (haloRef.current) {
-        haloRef.current.style.transform = `translate3d(${haloPos.current.x}px, ${haloPos.current.y}px, 0) translate(-50%, -50%)`;
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
       }
-
-      rafRef.current = requestAnimationFrame(animateHalo);
     };
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("mousedown", handleMouseDown);
     window.addEventListener("mouseup", handleMouseUp);
     document.documentElement.addEventListener("mouseleave", handleMouseLeave);
-    rafRef.current = requestAnimationFrame(animateHalo);
 
     return () => {
       observer.disconnect();
@@ -90,6 +113,7 @@ export default function CustomCursor() {
       document.documentElement.removeEventListener("mouseleave", handleMouseLeave);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
       }
     };
   }, [enabled]);

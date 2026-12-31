@@ -114,6 +114,51 @@
   status = 200
 
 [[redirects]]
+  from = "/about"
+  to = "/_routes/about.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/_routes/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/_routes/terms.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/_routes/contact.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/_routes/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/ask-crush-out-whatsapp-without-being-awkward"
+  to = "/_routes/blog/ask-crush-out-whatsapp-without-being-awkward.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/birthday-surprise-link-ideas-for-partner-bestie"
+  to = "/_routes/blog/birthday-surprise-link-ideas-for-partner-bestie.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/long-distance-digital-love-letter-ideas"
+  to = "/_routes/blog/long-distance-digital-love-letter-ideas.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog/running-no-button-proposal-link-trend"
+  to = "/_routes/blog/running-no-button-proposal-link-trend.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

@@ -101,7 +101,16 @@ function perRouteCanonicalHtmlPlugin() {
           meta.ogDescription
         );
 
-        fs.writeFileSync(path.join(outDir, `${slug}.html`), routeHtml, "utf8");
+        if (meta.articleSchema) {
+          const schemaTag = `<script type="application/ld+json">${JSON.stringify(
+            meta.articleSchema
+          )}</script>\n</head>`;
+          routeHtml = routeHtml.replace(/<\/head>/i, schemaTag);
+        }
+
+        const targetPath = path.join(outDir, `${slug}.html`);
+        fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+        fs.writeFileSync(targetPath, routeHtml, "utf8");
       });
     },
   };
