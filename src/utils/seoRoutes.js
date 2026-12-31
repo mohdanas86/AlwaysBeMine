@@ -37,4 +37,40 @@ export const ROUTE_SEO_META = {
     ogDescription:
       "Type their name, pick an occasion, and get a free shareable surprise link in seconds with no sign-up.",
   },
+  "/about": {
+    canonicalPath: "/about",
+    title: "About PookieTap | Free Surprise & Proposal Link Creator",
+    description:
+      "Learn how PookieTap (pookietap.online) lets you send free cute cat proposals and birthday keepsakes with zero login or trackers.",
+    ogTitle: "About PookieTap | Free Surprise & Proposal Link Creator",
+    ogDescription:
+      "PookieTap is a free, zero-login platform created by Anas Alam for cute proposal links and birthday keepsake cards.",
+  },
+  "/privacy": {
+    canonicalPath: "/privacy",
+    title: "Privacy Policy | PookieTap",
+    description:
+      "Read the PookieTap privacy policy. No accounts, no ad trackers, and custom names stay inside the share link URL you generate.",
+    ogTitle: "Privacy Policy | PookieTap",
+    ogDescription:
+      "How PookieTap handles custom link names, optional birthday photos, and your privacy.",
+  },
+  "/terms": {
+    canonicalPath: "/terms",
+    title: "Terms of Use | PookieTap",
+    description:
+      "Simple personal-use guidelines and terms for creating and sharing proposal and birthday surprise links on PookieTap.",
+    ogTitle: "Terms of Use | PookieTap",
+    ogDescription:
+      "Personal greeting guidelines and terms of use for PookieTap (pookietap.online).",
+  },
+  "/contact": {
+    canonicalPath: "/contact",
+    title: "Contact PookieTap & Creator Support",
+    description:
+      "Contact Anas Alam for PookieTap support, feedback, bug reports, or privacy requests for pookietap.online.",
+    ogTitle: "Contact PookieTap & Creator Support",
+    ogDescription:
+      "Official contact details and support information for PookieTap (pookietap.online).",
+  },
 };

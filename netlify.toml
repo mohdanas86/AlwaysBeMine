@@ -114,6 +114,26 @@
   status = 200
 
 [[redirects]]
+  from = "/about"
+  to = "/_routes/about.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/_routes/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/_routes/terms.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/_routes/contact.html"
+  status = 200
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

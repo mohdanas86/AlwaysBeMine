@@ -7,6 +7,7 @@ import { ROUTE_SEO_META, SITE_ORIGIN } from "./utils/seoRoutes.js";
 const ProposalPage = lazy(() => import("./ProposalPage.jsx"));
 const Birthday3DPage = lazy(() => import("./Birthday3DPage.jsx"));
 const HashPage = lazy(() => import("./HashPage.jsx"));
+const TrustPage = lazy(() => import("./TrustPage.jsx"));
 const NotFoundPage = lazy(() => import("./NotFoundPage.jsx"));
 
 const AMBIENT_SPARKLES = [
@@ -102,6 +103,10 @@ const ROUTE_CONFIG = {
   "/birthday": { ...ROUTE_SEO_META["/birthday"], Component: Birthday3DPage },
   "/birthday-3d": { ...ROUTE_SEO_META["/birthday"], Component: Birthday3DPage },
   "/hash": { ...ROUTE_SEO_META["/hash"], Component: HashPage },
+  "/about": { ...ROUTE_SEO_META["/about"], Component: TrustPage, props: { page: "about" } },
+  "/privacy": { ...ROUTE_SEO_META["/privacy"], Component: TrustPage, props: { page: "privacy" } },
+  "/terms": { ...ROUTE_SEO_META["/terms"], Component: TrustPage, props: { page: "terms" } },
+  "/contact": { ...ROUTE_SEO_META["/contact"], Component: TrustPage, props: { page: "contact" } },
 };
 
 function upsertMetaTag(attrName, attrValue, content) {
@@ -187,7 +192,7 @@ export default function App() {
       <PinkMeshBackground />
       {!isBirthdayRoute && <AmbientSparklesOverlay />}
       <Suspense fallback={null}>
-        <ActivePage />
+        <ActivePage {...(resolvedRoute?.props || {})} />
       </Suspense>
     </>
   );
